@@ -36,3 +36,4 @@
 | [0032](0032-offline-after-first-use.md) | Offline after first use: a small service worker of Pibbo's own, bounded to Pibbo's files | Accepted |
 | [0033](0033-publish-to-azure-static-web-apps-from-main.md) | Every commit to main is published to Azure Static Web Apps | Accepted |
 | [0034](0034-build-a-sentence-round.md) | Build a sentence: put the words on a strip, then Check | Accepted |
+| [0035](0035-content-backend.md) | A content backend that holds nothing about a child | Accepted; AGENTS.md and OIDC open for the repository owner |
