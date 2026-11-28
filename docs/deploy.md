@@ -4,7 +4,7 @@ Pibbo's app is a static site: `cd frontend && npm ci && npm run build` writes it
 `frontend/dist/pibbo/browser/`. It does not call the content service, which is deployed on its
 own: see [`backend/README.md`](../backend/README.md) for its settings and
 [`backend/deploy/`](../backend/deploy/) for the stack and the script that deploys it with a
-readiness gate and automatic rollback ([ADR 0034](adr/0034-content-backend.md)).
+readiness gate and automatic rollback ([ADR 0035](adr/0035-content-backend.md)).
 
 ## What the host must do
 
@@ -26,7 +26,7 @@ No other setting is needed.
 
 Every commit to main that passes CI is published to Azure Static Web Apps (`swa-pibbo`, resource
 group `rg-pibbo`) at <https://blue-ocean-09e66a70f.8.azurestaticapps.net>; see
-[ADR 0032](adr/0032-publish-to-azure-static-web-apps-from-main.md). The `deploy` job in
+[ADR 0033](adr/0033-publish-to-azure-static-web-apps-from-main.md). The `deploy` job in
 `.github/workflows/ci.yml` uploads the build the checks ran against. Its host settings,
 `staticwebapp.config.json`, are generated into the build from `security-headers.json` by
 `node tools/deploy/static-web-app-config.mjs`; never write that file by hand.
