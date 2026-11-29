@@ -43,6 +43,7 @@ export * from './lib/rounds/check-plan';
 export * from './lib/rounds/check-questions';
 export * from './lib/storage/activity-progress';
 export * from './lib/storage/child-name';
+export * from './lib/storage/tagline';
 export * from './lib/storage/stars';
 export * from './lib/rounds/check-round';
 export * from './lib/rounds/check-results';

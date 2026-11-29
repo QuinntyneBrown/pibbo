@@ -28,10 +28,17 @@
   } @else {
     <ellipse class="pibbo__white" cx="45" cy="57" rx="11" ry="12.5" />
     <ellipse class="pibbo__white" cx="75" cy="57" rx="11" ry="12.5" />
-    <circle class="pibbo__ink" cx="46" cy="58.5" r="6.5" />
-    <circle class="pibbo__ink" cx="76" cy="58.5" r="6.5" />
-    <circle class="pibbo__white" cx="48" cy="56" r="2.2" />
-    <circle class="pibbo__white" cx="78" cy="56" r="2.2" />
+    @if (mood() === 'think') {
+      <circle class="pibbo__ink" cx="47.5" cy="54" r="6.5" />
+      <circle class="pibbo__ink" cx="77.5" cy="54" r="6.5" />
+      <circle class="pibbo__white" cx="49.5" cy="51.5" r="2.2" />
+      <circle class="pibbo__white" cx="79.5" cy="51.5" r="2.2" />
+    } @else {
+      <circle class="pibbo__ink" cx="46" cy="58.5" r="6.5" />
+      <circle class="pibbo__ink" cx="76" cy="58.5" r="6.5" />
+      <circle class="pibbo__white" cx="48" cy="56" r="2.2" />
+      <circle class="pibbo__white" cx="78" cy="56" r="2.2" />
+    }
   }
   <circle class="pibbo__cheek" cx="30" cy="73" r="6" />
   <circle class="pibbo__cheek" cx="90" cy="73" r="6" />

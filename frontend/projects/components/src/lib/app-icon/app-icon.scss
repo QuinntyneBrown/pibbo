@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+.app-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-count);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+  }
+}
+
+.app-icon--lg {
+  width: var(--size-15);
+  height: var(--size-15);
+  border-radius: 2.2rem;
+  --pibbo-size: 7rem;
+}
+
+.app-icon--md {
+  width: var(--size-11);
+  height: var(--size-11);
+  border-radius: 1.3rem;
+  --pibbo-size: 4rem;
+}
+
+.app-icon--sm {
+  width: var(--size-6);
+  height: var(--size-6);
+  border-radius: var(--radius-sm);
+  --pibbo-size: 2rem;
+}

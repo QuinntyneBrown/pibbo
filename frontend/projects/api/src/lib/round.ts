@@ -11,5 +11,5 @@ export interface Instruction {
 /** The pictures an instruction can carry: a tapping hand, or a question tile. */
 export type InstructionPicture = 'tap' | 'ask';
 
-/** How Pibbo looks: at rest, cheering (praise), or saying "oh" (a hint). */
-export type PibboMood = 'rest' | 'cheer' | 'oh';
+/** How Pibbo looks: at rest, thinking (the brand sheet's Hmm), cheering (praise), or saying "oh" (a hint). */
+export type PibboMood = 'rest' | 'think' | 'cheer' | 'oh';

@@ -1,0 +1,21 @@
+<div class="moods" role="group" [attr.aria-labelledby]="labelledBy()">
+  @for (card of moods(); track card.mood) {
+    <button
+      type="button"
+      class="moods__card"
+      [attr.aria-pressed]="chosen() === card.mood"
+      (pbTap)="chose.emit(card.mood)"
+    >
+      <pb-pibbo class="moods__face" [mood]="card.mood" aria-hidden="true" />
+      <span class="moods__name">
+        @if (chosen() === card.mood) {
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        }
+        {{ card.name }}
+      </span>
+      <span class="moods__use">{{ card.use }}</span>
+    </button>
+  }
+</div>

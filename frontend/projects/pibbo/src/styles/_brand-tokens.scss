@@ -1,0 +1,27 @@
+/* The brand guide's own tokens, transcribed from docs/design-system/tokens/tokens.css as the
+   mock's `.brand-guide` and `.brand` read them (docs/mocks/assets/ui.css). Only the brand sheet's
+   stylesheet includes them, so they stay out of the initial styles (ADR 0046). */
+
+/* The marks keep their brand colours in both themes. */
+@mixin brand-guide {
+  --palette-brand-paper: #fff7e8;
+  --palette-brand-sky: #2e8fe8;
+  --color-brand-seed: var(--palette-mascot-sun);
+  --color-brand-leaf: var(--palette-mascot-leaf);
+  --color-art-ink: var(--palette-brand-ink);
+  --color-read-depth: var(--palette-mascot-beak);
+  --color-count: var(--palette-brand-sky);
+}
+
+/* In the light theme the sheet is on the brand guide's paper, with its ink, muted text and line. */
+@mixin brand-guide-light {
+  --palette-brand-muted: #645b78;
+  --palette-brand-line: #ecdcc0;
+  --color-bg: var(--palette-brand-paper);
+  --color-bg-canvas: var(--palette-brand-paper);
+  --color-fg: var(--palette-brand-ink);
+  --color-fg-default: var(--palette-brand-ink);
+  --color-fg-muted: var(--palette-brand-muted);
+  --color-border: var(--palette-brand-line);
+  --color-border-default: var(--palette-brand-line);
+}

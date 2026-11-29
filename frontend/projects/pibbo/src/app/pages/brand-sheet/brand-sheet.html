@@ -1,0 +1,88 @@
+<header class="brand__top">
+  <button type="button" class="chunky chunky--white" (click)="back()">Back to grown-ups</button>
+</header>
+<main class="brand" id="main" aria-labelledby="screen-title">
+  <section class="brand__section brand__section--hero">
+    <p class="brand__kicker">Pibbo · brand basics</p>
+    <div class="brand__lockup">
+      <pb-pibbo class="brand__hero" [mood]="mood()" [label]="heroLabel()" />
+      <div class="brand__name">
+        <h1 id="screen-title"><pb-wordmark size="hero" /></h1>
+        <p class="brand__tagline">{{ tagline() }}</p>
+      </div>
+    </div>
+  </section>
+  <section class="brand__section" aria-labelledby="lockups-title">
+    <h2 class="brand__h2" id="lockups-title">Lockups</h2>
+    <p class="brand__lead">
+      The mark leads and the wordmark follows. On colour, Pibbo keeps its own yellow except on sun,
+      where it sits on ink.
+    </p>
+    <div class="brand__grid">
+      <figure>
+        <div class="brand__tile brand__tile--sun">
+          <span class="brand__ring"><pb-pibbo aria-hidden="true" /></span>
+          <pb-wordmark size="lg" />
+        </div>
+        <figcaption class="brand__caption">Horizontal · on sun</figcaption>
+      </figure>
+      <figure>
+        <div class="brand__tile brand__tile--ink">
+          <pb-pibbo mood="cheer" aria-hidden="true" />
+          <pb-wordmark size="md" tone="white" />
+        </div>
+        <figcaption class="brand__caption">Stacked · on ink</figcaption>
+      </figure>
+      <figure>
+        <div class="brand__tile brand__tile--berry">
+          <pb-wordmark size="lg" tone="white" />
+        </div>
+        <figcaption class="brand__caption">Wordmark alone · on berry</figcaption>
+      </figure>
+    </div>
+    <div class="brand__icons">
+      <figure>
+        <pb-app-icon size="lg" />
+        <figcaption class="brand__caption">App icon</figcaption>
+      </figure>
+      <figure>
+        <pb-app-icon size="md" />
+        <figcaption class="brand__caption">Home screen</figcaption>
+      </figure>
+      <figure>
+        <pb-app-icon size="sm" />
+        <figcaption class="brand__caption">Small</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="brand__section" aria-labelledby="moods-title">
+    <h2 class="brand__h2" id="moods-title">Pibbo guides every game</h2>
+    <p class="brand__lead">
+      Four faces, each with one job. Pibbo never looks sad: a wrong answer gets curiosity, not
+      disappointment. Touch a face to show it in the lockup.
+    </p>
+    <pb-mood-cards labelledBy="moods-title" [moods]="moods" [chosen]="mood()" />
+  </section>
+  <section class="brand__section brand__split">
+    <div>
+      <h2 class="brand__h2">Colour does a job</h2>
+      <p class="brand__lead">
+        Each subject owns a colour, so a child knows where they are before they can read it.
+      </p>
+      <pb-swatches [swatches]="swatches" />
+    </div>
+    <div>
+      <h2 class="brand__h2">Two typefaces</h2>
+      <p class="brand__lead">
+        Fredoka speaks for Pibbo. Andika is for anything a child reads to learn — it was drawn for
+        early readers.
+      </p>
+      <pb-type-card sample="Let’s count!" note="Fredoka · buttons, titles, Pibbo’s voice" />
+      <pb-type-card
+        sample="a g sh oa"
+        note="Andika · single-storey a and g, as children learn to write them"
+        [read]="true"
+      />
+    </div>
+  </section>
+</main>
