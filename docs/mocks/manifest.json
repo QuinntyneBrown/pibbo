@@ -21,7 +21,8 @@
         "L2-035",
         "L2-033",
         "L2-037",
-        "L2-041"
+        "L2-041",
+        "L2-042"
       ],
       "states": [
         "default",
@@ -68,7 +69,8 @@
       "title": "Guided lesson",
       "route": "/lesson/:subject",
       "requirements": [
-        "L2-022"
+        "L2-022",
+        "L2-042"
       ],
       "states": [
         "default",
@@ -486,7 +488,8 @@
         "L2-025",
         "L2-026",
         "L2-040",
-        "L2-041"
+        "L2-041",
+        "L2-042"
       ],
       "states": [
         "default",
