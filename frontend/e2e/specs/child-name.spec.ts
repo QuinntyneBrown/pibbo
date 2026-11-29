@@ -106,12 +106,12 @@ test.describe('The child’s name in Add together', () => {
 
     await expect(add.line('Star')).toHaveText(/^\s*Maya\s+adds 0\s*$/);
     await expect(add.symbol('Star')).toHaveAccessibleName('Star');
-    await expect(add.instruction).toHaveText('Star’s turn. Add ducks to the pond.');
+    await expect(add.instruction).toHaveText('Star and Moon, add ducks to the pond.');
     await expect(add.takeAway('Maya')).toBeDisabled();
-    for (let i = 1; i <= 3; i++) await add.touch(add.add('Maya'));
+    await expect(add.controls('Star')).toHaveAccessibleName('Maya');
+    await add.addDucks('Star', 3, 'Maya');
     await expect(add.line('Star')).toHaveText(/^\s*Maya\s+adds 3\s*$/);
-    await add.touch(add.action);
-    await add.takeTurn('Moon', 4);
+    await add.addDucks('Moon', 4);
 
     await expect(add.line('Moon')).toHaveText(/^\s*adds 4\s*$/);
     await expect(add.name('Moon')).toHaveCount(0);
@@ -135,7 +135,7 @@ test.describe('The child’s name in Add together', () => {
     [640, 360],
     [568, 320],
   ] as const) {
-    test(`Given the longest name at ${width} x ${height}, when both sets are shown, then the round fits with nothing to scroll and the whole name is still read out`, async ({
+    test(`Given the longest name at ${width} x ${height}, when both players add 5 and then choose, then the round fits with nothing to scroll and the whole name is still read out`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
@@ -143,9 +143,10 @@ test.describe('The child’s name in Add together', () => {
       const add = new AddTogetherPage(page);
       await add.openFromHome();
 
-      for (let i = 1; i <= 5; i++) await add.touch(add.add('Wolfgang-Maximilian'));
+      await add.addDucks('Star', 5, 'Wolfgang-Maximilian');
+      await add.addDucks('Moon', 5);
+      expect(await add.scrolls()).toBe(false);
       await add.touch(add.action);
-      await add.takeTurn('Moon', 5);
 
       await expect(add.choices).toHaveCount(3);
       expect(await add.scrolls()).toBe(false);

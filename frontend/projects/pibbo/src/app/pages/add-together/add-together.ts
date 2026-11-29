@@ -25,7 +25,7 @@ import {
   checkTotal,
   chooseTotalAgain,
   numberRecording,
-  passTurn,
+  finishAdding,
   pickTotal,
   startAddRound,
   takeThing,
@@ -40,9 +40,9 @@ import {
 const PRAISE_MS = 1500;
 
 /**
- * Add together (docs/mocks/pages/add-together): two players take turns on one device, the star
- * then the moon, each adding ducks; then they choose how many there are altogether.
- * Orchestrates recordings and timers; every rule is in `@pibbo/domain` (ADR 0013).
+ * Add together (docs/mocks/pages/add-together): two players on one device add ducks at once,
+ * each with their own + and −; then they choose how many there are altogether.
+ * Orchestrates recordings and timers; every rule is in `@pibbo/domain` (ADR 0013, ADR 0042).
  */
 @Component({
   selector: 'pb-add-together',
@@ -71,14 +71,10 @@ export class AddTogether {
   protected readonly praising = signal(false);
   private endPraise: (() => void) | null = null;
 
-  protected readonly turn = computed(() => {
-    const round = this.round();
-    return round.phase === 'turn' ? round.turn : null;
-  });
-  protected readonly instruction = computed<Instruction>(() => {
-    const round = this.round();
-    return round.phase === 'turn' ? ADD_TOGETHER.turns[round.turn] : ADD_TOGETHER.ask;
-  });
+  protected readonly adding = computed(() => this.round().phase === 'adding');
+  protected readonly instruction = computed<Instruction>(() =>
+    this.adding() ? ADD_TOGETHER.adding : ADD_TOGETHER.ask,
+  );
   protected readonly mood = computed(() =>
     this.praising() ? 'cheer' : this.round().phase === 'retry' ? 'oh' : 'rest',
   );
@@ -87,8 +83,8 @@ export class AddTogether {
       const round = this.round();
       const { and, make, teamwork, retry } = ADD_TOGETHER;
       switch (round.phase) {
-        case 'turn':
-          return { kind: 'pass', message: '', ready: round.sets[round.turn] > 0 };
+        case 'adding':
+          return { kind: 'pass', message: '', ready: round.sets.star > 0 && round.sets.moon > 0 };
         case 'choosing':
           return { kind: 'check', message: '', ready: round.picked !== null };
         case 'retry':
@@ -128,12 +124,15 @@ export class AddTogether {
     }
   }
 
-  /** "Star's turn." or "How many altogether?" */
+  /** "Star and Moon, add ducks to the pond." or "How many altogether?" */
   private ask(round: AddRound): Promise<void> {
     return this.say(round, [this.instruction().recording]);
   }
 
-  /** One touch, one duck, one number: the set's new count is spoken. */
+  /**
+   * One touch, one duck, one number: the set's new count is spoken. A touch changes only its
+   * own player's set, so a stray touch on the other pair breaks nothing (ADR 0042).
+   */
   protected add(player: Player): void {
     const round = addThing(this.round(), player);
     if (round === this.round()) return;
@@ -161,8 +160,8 @@ export class AddTogether {
   protected action(): void {
     const round = this.round();
     switch (round.phase) {
-      case 'turn': {
-        const next = passTurn(round, this.random);
+      case 'adding': {
+        const next = finishAdding(round, this.random);
         if (next === round) return;
         this.round.set(next);
         void this.ask(next);
@@ -225,7 +224,7 @@ export class AddTogether {
     void this.ask(this.round());
   }
 
-  /** Hear it again: whose turn it is, or the question. */
+  /** Hear it again: the adding line, or the question. */
   protected replay(): void {
     void this.ask(this.round());
   }

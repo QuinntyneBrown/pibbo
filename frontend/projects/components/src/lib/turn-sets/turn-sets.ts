@@ -12,8 +12,8 @@ export interface TurnThing {
 
 /**
  * Add together (`.players`, `.sum-row`, docs/mocks/pages/add-together): the star's and the
- * moon's sets, the sum, + and − for the player whose turn it is, then the numerals for the total
- * (ADR 0013).
+ * moon's sets, the sum with each player's own + and − on its side while they add, then the
+ * numerals for the total (ADR 0013, ADR 0042).
  */
 @Component({
   selector: 'pb-turn-sets',
@@ -25,12 +25,12 @@ export interface TurnThing {
 export class TurnSets {
   /** How many things each player has added. */
   readonly sets = input.required<Readonly<Record<TurnPlayer, number>>>();
-  /** Whose turn it is, or none once both turns are over. */
-  readonly turn = input<TurnPlayer | null>(null);
+  /** Both players are adding: each has their own + and − (ADR 0042). */
+  readonly adding = input(false);
   /** The most things a set holds. */
   readonly most = input(5);
   readonly thing = input.required<TurnThing>();
-  /** The numerals offered for the total; none until both sets are shown. */
+  /** The numerals offered for the total; none until Done is touched. */
   readonly choices = input<readonly number[]>([]);
   readonly picked = input<number | null>(null);
   /** No numeral takes a touch. */
@@ -55,10 +55,5 @@ export class TurnSets {
       count: this.sets()[id],
       things: Array.from({ length: this.sets()[id] }, (_, i) => i),
     })),
-  );
-
-  /** The player whose turn it is: only they have + and − (ADR 0013). */
-  protected readonly current = computed(
-    () => this.players().find((p) => p.id === this.turn()) ?? null,
   );
 }

@@ -1,11 +1,8 @@
 import type { Instruction } from '@pibbo/api';
 import { COUNT_THE_TOYS } from './count-the-toys-content';
 
-/** The two players: shown by a symbol and colour, never by a name (L2-008, ADR 0013). */
+/** The two players, who add at once: shown by a symbol and colour (L2-008, ADR 0013, ADR 0042). */
 export type Player = 'star' | 'moon';
-
-/** The order players take their turns. */
-export const PLAYERS: readonly Player[] = ['star', 'moon'];
 
 /** What a recording says, and the recording. */
 interface Line {
@@ -21,18 +18,12 @@ export const ADD_TOGETHER = {
   most: 5,
   roundsPerPlay: 5,
   thing: COUNT_THE_TOYS.toys[1],
-  turns: {
-    star: {
-      text: 'Star’s turn. Add ducks to the pond.',
-      recording: '/recordings/count/star-turn.wav',
-      picture: 'tap',
-    },
-    moon: {
-      text: 'Moon’s turn. Add ducks to the pond.',
-      recording: '/recordings/count/moon-turn.wav',
-      picture: 'tap',
-    },
-  } satisfies Record<Player, Instruction>,
+  /** Both players add at once, each with their own + and − (ADR 0042). */
+  adding: {
+    text: 'Star and Moon, add ducks to the pond.',
+    recording: '/recordings/count/star-and-moon-add-ducks.wav',
+    picture: 'tap',
+  } satisfies Instruction,
   ask: {
     text: 'How many altogether?',
     recording: '/recordings/count/how-many-altogether.wav',

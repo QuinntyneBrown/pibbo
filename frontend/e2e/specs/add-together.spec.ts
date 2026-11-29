@@ -1,4 +1,4 @@
-// Traces to: L2-008, L2-025
+// Traces to: L2-008, L2-025, ADR 0042
 import { test, expect } from '../fixtures/test';
 import { AddTogetherPage } from '../pages/add-together.page';
 
@@ -12,7 +12,7 @@ const number = (n: number) => `/recordings/numbers/${n}.wav`;
 const upTo = (n: number) => Array.from({ length: n }, (_, i) => number(i + 1));
 
 test.describe('Add together', () => {
-  test("Given a new round, when it starts, then the star's turn is shown and spoken by a symbol, never a name, and only the star can add", async ({
+  test('Given a new round, when it starts, then both players are shown by a symbol, never a name, each with their own + and −, the line is spoken and shown, and Done waits for a duck in each set', async ({
     page,
     spoken,
   }) => {
@@ -22,28 +22,102 @@ test.describe('Add together', () => {
     await expect(add.players).toHaveCount(2);
     await expect(add.symbol('Star')).toHaveAttribute('aria-label', 'Star');
     await expect(add.symbol('Moon')).toHaveAttribute('aria-label', 'Moon');
-    await expect(add.turn).toHaveClass(/player--star/);
-    await expect(add.instruction).toHaveText('Star’s turn. Add ducks to the pond.');
-    await expect(add.add('Moon')).toHaveCount(0);
+    await expect(add.players.and(page.locator('[aria-current]'))).toHaveCount(0);
+    await expect(add.instruction).toHaveText('Star and Moon, add ducks to the pond.');
+    await expect(add.allControls).toHaveCount(4);
+    for (const who of ['Star', 'Moon'] as const) {
+      await expect(add.add(who)).toBeEnabled();
+      await expect(add.takeAway(who)).toBeDisabled();
+      await expect(add.controls(who)).toHaveAccessibleName(who);
+    }
     await expect(add.action).toHaveText(/Done/);
     await expect(add.action).toBeDisabled();
     await expect(add.choices).toHaveCount(0);
-    for (const target of [add.add('Star'), add.takeAway('Star'), add.action]) {
+    for (const target of [...(await add.allControls.all()), add.action]) {
       const box = (await target.boundingBox())!;
       expect(box.width).toBeGreaterThanOrEqual(60);
       expect(box.height).toBeGreaterThanOrEqual(60);
     }
     expect(await add.scrolls()).toBe(false);
-    await expect.poll(() => spoken.recordings()).toEqual([...HOME, rec('star-turn')]);
+    await expect.poll(() => spoken.recordings()).toEqual([...HOME, rec('star-and-moon-add-ducks')]);
 
-    await add.takeTurn('Star', 3);
-
-    await expect(add.turn).toHaveClass(/player--moon/);
-    await expect(add.add('Star')).toHaveCount(0);
-    await expect(add.instruction).toHaveText('Moon’s turn. Add ducks to the pond.');
+    await add.addDucks('Star', 3);
+    await expect(add.action).toBeDisabled();
+    await add.addDucks('Moon', 1);
+    await expect(add.action).toBeEnabled();
     await expect
       .poll(() => spoken.recordings())
-      .toEqual([...HOME, rec('star-turn'), ...upTo(3), rec('moon-turn')]);
+      .toEqual([...HOME, rec('star-and-moon-add-ducks'), ...upTo(3), number(1)]);
+  });
+
+  test("Given the star has added 3, when the moon's + and − are touched (a stray touch on the other panel), then only the moon's set changes, by one each touch, and nothing counts twice", async ({
+    page,
+    spoken,
+  }) => {
+    const add = new AddTogetherPage(page);
+    await add.openFromHome();
+    await add.addDucks('Star', 3);
+
+    await add.touch(add.add('Moon'));
+
+    await expect(add.ducks('Moon')).toHaveCount(1);
+    await expect(add.ducks('Star')).toHaveCount(3);
+    await expect(add.instruction).toHaveText('Star and Moon, add ducks to the pond.');
+
+    await add.touch(add.takeAway('Moon'));
+
+    await expect(add.ducks('Moon')).toHaveCount(0);
+    await expect(add.ducks('Star')).toHaveCount(3);
+    await expect(add.takeAway('Moon')).toBeDisabled();
+    await expect(add.add('Star')).toBeEnabled();
+    await expect(add.action).toBeDisabled();
+
+    await add.touch(add.add('Star'));
+
+    await expect(add.ducks('Star')).toHaveCount(4);
+    await expect
+      .poll(() => spoken.recordings())
+      .toEqual([...HOME, rec('star-and-moon-add-ducks'), ...upTo(3), number(1), number(4)]);
+  });
+
+  test('Given either player touches + or −, when the set changes, then the sum shows both numbers at once and the set’s new number is said; + stops at 5, − at 0, and after Done no + or − is shown', async ({
+    page,
+    spoken,
+  }) => {
+    const add = new AddTogetherPage(page);
+    await add.openFromHome();
+    await expect(add.sum).toHaveText(/0 \+ 0 =\s*\?/);
+    await expect(add.sum).toHaveAttribute('aria-live', 'polite');
+
+    await add.addDucks('Moon', 2);
+    await expect(add.sum).toHaveText(/0 \+ 2 =\s*\?/);
+    await add.addDucks('Star', 5);
+    await expect(add.sum).toHaveText(/5 \+ 2 =\s*\?/);
+    await expect(add.add('Star')).toBeDisabled();
+    await expect(add.add('Moon')).toBeEnabled();
+
+    await add.touch(add.takeAway('Star'));
+    await expect(add.sum).toHaveText(/4 \+ 2 =\s*\?/);
+    await expect(add.ducks('Star')).toHaveCount(4);
+    await expect
+      .poll(() => spoken.recordings())
+      .toEqual([...HOME, rec('star-and-moon-add-ducks'), ...upTo(2), ...upTo(5), number(4)]);
+
+    const star = (await add.controls('Star').boundingBox())!;
+    const moon = (await add.controls('Moon').boundingBox())!;
+    const starPanel = (await add.player('Star').boundingBox())!;
+    const moonPanel = (await add.player('Moon').boundingBox())!;
+    expect(star.x + star.width).toBeLessThan(moon.x);
+    expect(star.x).toBeLessThan(starPanel.x + starPanel.width);
+    expect(moon.x + moon.width).toBeGreaterThan(moonPanel.x);
+    expect(await add.scrolls()).toBe(false);
+
+    await add.touch(add.action);
+
+    await expect(add.allControls).toHaveCount(0);
+    await expect(add.sum).toHaveText(/4 \+ 2 =\s*\?/);
+    await expect(add.choices).toHaveCount(3);
+    await expect(add.ducks('Star')).toHaveCount(4);
   });
 
   test('Given the star added 3 and the moon 4, when both sets are shown, then "How many altogether?" is spoken, 7 is among three choices, and a wrong 6 counts all the ducks aloud from 1 to 7 before the players choose again', async ({
@@ -52,8 +126,7 @@ test.describe('Add together', () => {
   }) => {
     const add = new AddTogetherPage(page);
     await add.openFromHome();
-    await add.takeTurn('Star', 3);
-    await add.takeTurn('Moon', 4);
+    await add.addBoth(3, 4);
 
     await expect(add.instruction).toHaveText('How many altogether?');
     await expect(add.sum).toHaveText(/3 \+ 4 =\s*\?/);
@@ -89,8 +162,7 @@ test.describe('Add together', () => {
   }) => {
     const add = new AddTogetherPage(page);
     await add.openFromHome();
-    await add.takeTurn('Star', 3);
-    await add.takeTurn('Moon', 4);
+    await add.addBoth(3, 4);
 
     await add.touch(add.choice(7));
     await add.touch(add.action);
@@ -105,8 +177,11 @@ test.describe('Add together', () => {
     await add.touch(add.action);
 
     await expect(add.progress).toHaveAttribute('aria-valuenow', '1');
-    await expect(add.turn).toHaveClass(/player--star/);
     await expect(add.ducks('Star')).toHaveCount(0);
-    await expect.poll(async () => (await spoken.recordings()).at(-1)).toBe(rec('star-turn'));
+    await expect(add.ducks('Moon')).toHaveCount(0);
+    await expect(add.allControls).toHaveCount(4);
+    await expect
+      .poll(async () => (await spoken.recordings()).at(-1))
+      .toBe(rec('star-and-moon-add-ducks'));
   });
 });

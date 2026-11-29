@@ -4,10 +4,7 @@
       @if (!first) {
         <div class="plus" aria-hidden="true">+</div>
       }
-      <div
-        [class]="'player player--' + player.tone + ' player--' + player.id"
-        [attr.aria-current]="turn() === player.id ? 'step' : null"
-      >
+      <div [class]="'player player--' + player.tone + ' player--' + player.id">
         <p class="player__name" [class.player__name--named]="player.name !== null">
           <svg
             [class]="'turn turn--' + player.id"
@@ -35,51 +32,65 @@
     }
   </div>
   <div class="sum-row">
-    <p class="sum" aria-live="polite">
-      {{ sets().star }} + {{ sets().moon }} =
-      <span class="sum__answer" [class.sum__answer--right]="right()">{{ picked() ?? '?' }}</span>
-    </p>
-    @if (current(); as player) {
-      <div
-        [class]="'turn-controls turn-controls--' + player.id"
-        role="group"
-        [attr.aria-label]="player.label + '’s turn'"
-      >
-        <button
-          type="button"
-          class="round-btn"
-          [attr.aria-label]="player.label + ' takes one away'"
-          [disabled]="player.count === 0"
-          (pbTap)="took.emit(player.id)"
+    <!-- While they add, each player's own + and − stand on their side of the sum: a touch
+         changes only their set (ADR 0042). Then the numerals take their place. -->
+    @if (adding()) {
+      @for (player of players(); track player.id; let first = $first) {
+        @if (!first) {
+          <p class="sum" aria-live="polite">
+            {{ sets().star }} + {{ sets().moon }} =
+            <span class="sum__answer" [class.sum__answer--right]="right()">{{
+              picked() ?? '?'
+            }}</span>
+          </p>
+        }
+        <div
+          [class]="'turn-controls turn-controls--' + player.id"
+          role="group"
+          [attr.aria-label]="player.label"
         >
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
-        </button>
-        <button
-          type="button"
-          class="round-btn"
-          [attr.aria-label]="player.label + ' adds one'"
-          [disabled]="player.count >= most()"
-          (pbTap)="added.emit(player.id)"
-        >
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h14M12 5v14" />
-          </svg>
-        </button>
-      </div>
-    } @else if (choices().length > 0) {
-      <div class="choices" role="group" aria-label="How many altogether?">
-        @for (n of choices(); track n) {
           <button
             type="button"
-            class="numeral numeral--sm"
-            [attr.aria-pressed]="picked() === n"
-            [disabled]="locked()"
-            (pbTap)="chose.emit(n)"
+            class="round-btn"
+            [attr.aria-label]="player.label + ' takes one away'"
+            [disabled]="player.count === 0"
+            (pbTap)="took.emit(player.id)"
           >
-            {{ n }}
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
           </button>
-        }
-      </div>
+          <button
+            type="button"
+            class="round-btn"
+            [attr.aria-label]="player.label + ' adds one'"
+            [disabled]="player.count >= most()"
+            (pbTap)="added.emit(player.id)"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M12 5v14" />
+            </svg>
+          </button>
+        </div>
+      }
+    } @else {
+      <p class="sum" aria-live="polite">
+        {{ sets().star }} + {{ sets().moon }} =
+        <span class="sum__answer" [class.sum__answer--right]="right()">{{ picked() ?? '?' }}</span>
+      </p>
+      @if (choices().length > 0) {
+        <div class="choices" role="group" aria-label="How many altogether?">
+          @for (n of choices(); track n) {
+            <button
+              type="button"
+              class="numeral numeral--sm"
+              [attr.aria-pressed]="picked() === n"
+              [disabled]="locked()"
+              (pbTap)="chose.emit(n)"
+            >
+              {{ n }}
+            </button>
+          }
+        </div>
+      }
     }
   </div>
 </div>

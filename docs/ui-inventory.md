@@ -271,13 +271,13 @@ Frame `mkU449mJhaPU6ssfoBLky8`. Counting, played with someone.
 ### Layout
 - [ ] ActivityShell, counting (ActivityShell)
 - [ ] Prompt "Take turns adding ducks to the pond. How many altogether?"
-- [ ] Two player panels with "+" between; sum row below
+- [x] Two player panels with "+" between; sum row below (each player's + and − on their side of the sum, ADR 0042)
 
 ### Components
 - [x] Player panel (sky) "Maya adds 3" (the star's panel with the name a grown-up set, ADR 0041)
 - [ ] Player panel (sun) "Dad adds 4"
-- [ ] Minus button per player ("<name> takes one away"), disabled at 0
-- [ ] Plus button per player ("<name> adds one"), disabled at 5
+- [x] Minus button per player ("<name> takes one away"), disabled at 0 (both players at once, ADR 0042; "Star", "Moon", or the name a grown-up set for the star)
+- [x] Plus button per player ("<name> adds one"), disabled at 5 (both players at once, ADR 0042; a touch changes only that player's set)
 - [ ] Ducks in each panel, one per count (Picture)
 - [ ] Sum "3 + 4 = ?" with the answer box
 - [ ] Three numeral choices; selected fills sky and fills the answer box

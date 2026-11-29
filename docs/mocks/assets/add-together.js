@@ -2,12 +2,13 @@
 (function () {
   const groups = Array.from(document.querySelectorAll('.player__ducks'));
   const counts = groups.map(group => group.children.length);
-  const turn = document.querySelector('.player[aria-current="step"]');
-  const active = turn ? groups.indexOf(turn.querySelector('.player__ducks')) : -1;
+  // While the players add (start, adding, named), each has their own + and − at once (ADR 0042).
+  const pairs = Array.from(document.querySelectorAll('.turn-controls')).map(pair => Array.from(pair.querySelectorAll('button')));
+  const adding = pairs.length === 2;
   const params = new URLSearchParams(location.hash.slice(1));
   const valid = ['star', 'moon'].every(key => {
     const value = params.get(key);
-    return value !== null && /^[0-5]$/.test(value) && (Number(value) > 0 || active === 0 || (active === 1 && key === 'moon'));
+    return value !== null && /^[0-5]$/.test(value) && (Number(value) > 0 || adding);
   });
   if (valid) counts.splice(0, 2, Number(params.get('star')), Number(params.get('moon')));
   const answer = document.querySelector('.sum__answer');
@@ -16,7 +17,7 @@
   const total = () => counts[0] + counts[1];
   const correct = document.querySelector('.answer-bar--correct');
   const retry = document.querySelector('.answer-bar--retry a');
-  if (valid && active < 0) {
+  if (valid && !adding) {
     const savedPick = params.has('pick') ? Number(params.get('pick')) : NaN;
     const isOption = Number.isInteger(savedPick) && Math.abs(savedPick - total()) <= 1;
     if (correct) pick = total();
@@ -24,7 +25,6 @@
     else if (isOption) pick = savedPick;
     else if (pick !== null) pick = total();
   }
-  const controls = document.querySelectorAll('.turn-controls button');
   const action = document.querySelector('.answer-bar--check .chunky');
 
   function href(state) {
@@ -55,10 +55,13 @@
       option.textContent = value;
       option.setAttribute('aria-pressed', String(value === pick));
     });
-    if (turn) {
-      controls[0].disabled = action.disabled = counts[active] === 0;
-      controls[1].disabled = counts[active] === 5;
-      action.dataset.mockHref = href(active === 0 ? 'moon-turn' : 'default');
+    if (adding) {
+      pairs.forEach(([minus, plus], i) => {
+        minus.disabled = counts[i] === 0;
+        plus.disabled = counts[i] === 5;
+      });
+      action.disabled = counts.some(n => n === 0);
+      action.dataset.mockHref = href('default');
     } else if (action) {
       const target = href(pick === total() ? 'correct' : 'retry');
       if (action.tagName === 'A') action.href = target;
@@ -69,11 +72,12 @@
     }
   }
 
-  controls.forEach((button, i) => button.addEventListener('click', event => {
-    counts[active] += i === 0 ? -1 : 1;
+  // A touch on one pair changes only its own player's set; the other set stays as it is.
+  pairs.forEach((pair, p) => pair.forEach((button, i) => button.addEventListener('click', event => {
+    counts[p] += i === 0 ? -1 : 1;
     draw();
-    if (event.detail === 0 && button.disabled) controls[1 - i].focus();
-  }));
+    if (event.detail === 0 && button.disabled) pair[1 - i].focus();
+  })));
   options.forEach(option => option.addEventListener('click', () => {
     pick = Number(option.textContent);
     draw();
@@ -121,7 +125,7 @@
   const url = new URL(location.href);
   if (url.searchParams.get('focus') === 'pond') {
     let target = options[0];
-    if (turn) target = controls[1].disabled ? controls[0] : controls[1];
+    if (adding) target = pairs.flat().find(button => !button.disabled);
     else if (correct || retry) target = document.querySelector('.answer-bar a');
     target?.focus();
     url.searchParams.delete('focus');

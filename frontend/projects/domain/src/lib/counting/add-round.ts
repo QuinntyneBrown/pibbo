@@ -1,23 +1,21 @@
 import type { RandomSource } from '@pibbo/api';
-import { PLAYERS, type Player } from './add-together-content';
+import type { Player } from './add-together-content';
 
 /**
- * Where a round is: a player adds things on their turn (`turn`); both sets shown, the players
- * choose the total (`choosing`); a wrong total waits for Try again (`retry`); the right total
- * ends the round (`done`) (ADR 0013).
+ * Where a round is: both players add things at once, in no order (`adding`, ADR 0042); after
+ * Done the players choose the total (`choosing`); a wrong total waits for Try again (`retry`);
+ * the right total ends the round (`done`) (ADR 0013).
  */
-export type AddPhase = 'turn' | 'choosing' | 'retry' | 'done';
+export type AddPhase = 'adding' | 'choosing' | 'retry' | 'done';
 
 /** One Add together round. Immutable: every rule returns a new value. */
 export interface AddRound {
   readonly phase: AddPhase;
-  /** Whose turn it is; the moon's once both turns are over. */
-  readonly turn: Player;
   /** How many things each player has added. */
   readonly sets: Readonly<Record<Player, number>>;
   /** The most things a set holds. */
   readonly most: number;
-  /** The three numerals offered for the total; none until both turns are over. */
+  /** The three numerals offered for the total; none until Done is touched. */
   readonly choices: readonly number[];
   /** The numeral chosen, if any. */
   readonly picked: number | null;
@@ -42,12 +40,11 @@ export function totalChoices(random: RandomSource, sum: number): number[] {
   return ordered;
 }
 
-/** A new round: the star's turn, both sets empty. */
+/** A new round: both players adding, both sets empty. */
 export function startAddRound(most: number): AddRound {
   if (most < 1) throw new RangeError('a set needs room for a thing');
   return {
-    phase: 'turn',
-    turn: PLAYERS[0]!,
+    phase: 'adding',
     sets: { star: 0, moon: 0 },
     most,
     choices: [],
@@ -60,28 +57,26 @@ function setOf(round: AddRound, player: Player, n: number): AddRound {
   return { ...round, sets: { ...round.sets, [player]: n } };
 }
 
-/** The player adds one thing: only on their turn, and only while the set has room. */
+/**
+ * The player adds one thing to their own set: either player, at any time while adding, and only
+ * while the set has room. The other set never changes (L2-008 #5, ADR 0042).
+ */
 export function addThing(round: AddRound, player: Player): AddRound {
   const n = round.sets[player];
-  if (round.phase !== 'turn' || round.turn !== player || n >= round.most) return round;
+  if (round.phase !== 'adding' || n >= round.most) return round;
   return setOf(round, player, n + 1);
 }
 
-/** The player takes one thing away: only on their turn, and only from a set that has one. */
+/** The player takes one thing from their own set, while adding, if it has one. */
 export function takeThing(round: AddRound, player: Player): AddRound {
   const n = round.sets[player];
-  if (round.phase !== 'turn' || round.turn !== player || n <= 0) return round;
+  if (round.phase !== 'adding' || n <= 0) return round;
   return setOf(round, player, n - 1);
 }
 
-/**
- * Done: the turn passes once the set has a thing. After the last player, both sets are shown
- * and the choices are drawn from the random source.
- */
-export function passTurn(round: AddRound, random: RandomSource): AddRound {
-  if (round.phase !== 'turn' || round.sets[round.turn] < 1) return round;
-  const next = PLAYERS[PLAYERS.indexOf(round.turn) + 1];
-  if (next) return { ...round, turn: next };
+/** Done: once each set has a thing, the adding ends and the choices are drawn from the random source. */
+export function finishAdding(round: AddRound, random: RandomSource): AddRound {
+  if (round.phase !== 'adding' || round.sets.star < 1 || round.sets.moon < 1) return round;
   return { ...round, phase: 'choosing', choices: totalChoices(random, total(round)) };
 }
 

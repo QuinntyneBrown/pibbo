@@ -29,7 +29,7 @@ The [audit resolutions](audit-resolutions.md) record how each mock-vs-prototype 
 - What do I know? runs through five questions: ship, ducks, rhyme, the bigger number and sun. Feedback keeps the selected answer visible. A wrong answer says “Good try! On to the next one.” and Next goes on to the next question, as a right answer's does; nothing is asked again and no answer is shown (`retry`, ADR 0039). The fifth question leads to the results, which show only earned pictures and suggest one next game, spoken and shown, with a Try it that opens it beside Home: “You’re ready for Count and write” with nothing missed (`results`), “Let’s practise Which is bigger?” with something missed (`results-practise`) and “Let’s practise Count the toys” with nothing right (`results-none`). The rhyme and bigger-number questions also have their own states (`rhyme-question`, `number-question`).
 - On the brand sheet, add `#heroMood=think`, `cheer` or `oops` to draw the hero Pibbo in another mood, as in [the hero cheering](pages/brand/default.html#heroMood=cheer); `#tagline=` changes the line beneath the wordmark.
 - In Count and write, start with nothing counted, touch every toy, enter the total, and choose Check. Clear empties both boxes. A wrong answer demonstrates the digits in order. Next starts the next round with nothing counted.
-- Add together lets Star and Moon add or remove ducks in turn. Done passes the pond to the next player, then opens the total choices. A wrong answer highlights each duck before the players choose again.
+- Add together lets Star and Moon add or remove ducks at the same time, each with their own + and − (ADR 0042). Done, once each pond has a duck, opens the total choices. A wrong answer highlights each duck before the players choose again.
 - Counting dance previews the beat visually. Start or resume to advance the chant, pause to hold a number, and choose Slow or Fast to change tempo. The playing frame opens at beat thirteen for inspection. Set `beat` from 0 through 20 and `tempo` to slow or fast to inspect a specific moment, such as [beat seven at fast tempo](pages/counting-dance/playing.html?beat=7&tempo=fast).
 - Progress Check keeps the selected answer when a question is reloaded. To review a specific choice, open [the bat selected for the rhyme question](pages/progress-check/answered.html?choice=1#question=3).
 - Rocket countdown moves one notch per correct answer. Reloading resumes at the displayed number. Opening [a countdown at zero](pages/rocket-countdown/default.html#from=17&at=0) shows the completed track and launch. Short launch pads use smaller notches so the rocket stays visible until zero. Skip-count draws each hop and lets you restart the line by choosing a step size; the `by-tens` state shows the third step size. Its address keeps the step and hop on reload. To review them separately, open [four hops by tens](pages/skip-count/default.html#by=10) or [nine hops at the illustrated step size](pages/skip-count/default.html#hops=9). Both keep your place when you try again.
@@ -281,18 +281,25 @@ prototype component (`ActivityShell` is `.shell`, `Chunky` is `.chunky`, `PairMa
   no state drew. The number line, the three choices and the retry line stay as drawn, and
   `L2-007` was brought in line (ADR 0012). Home's Count group lists Skip-count.
 - **Add together reconciled with `AGENTS.md` and `L2-008` (journey 9).** The prototype named the
-  players "Maya" and "Dad"; `L2-008` #1 shows a turn by a symbol and colour, so the players are
-  a star and a moon (`.turn--star`, `.turn--moon`), and the player whose turn it is has a ring
-  (`.player[aria-current="step"]`). Since ADR 0041 a name a grown-up set follows the star
+  players "Maya" and "Dad"; `L2-008` #1 shows each player by a symbol and colour, so the players
+  are a star and a moon (`.turn--star`, `.turn--moon`). Since ADR 0041 a name a grown-up set follows the star
   ("Maya adds 3", `named`); the moon has no name, so the partner name the prototype made
-  editable is not drawn (a child never types). The + and − buttons (`.round-btn`) were 44 px, 8 px apart, on
-  both players at once; they are 64 px, 16 px apart, and only the player whose turn it is has
-  them, beside the sum (`.turn-controls`). The turns are taken one after the other: `start` is
-  the star's turn, the new `moon-turn` the moon's, each ended by Done (in the answer bar, where
-  Check later stands), which needs at least one duck in that set, so a sum is 2 to 10 as
-  `L2-008` asks. The three choices appear only when both sets are shown (`default`). Pibbo's
-  line follows the step, as it is spoken: "Star’s turn. Add ducks to the pond.", "Moon’s turn.
-  …", then "How many altogether?" (the prototype kept one sentence throughout). A wrong total
+  editable is not drawn (a child never types). The + and − buttons (`.round-btn`) were 44 px, 8 px apart;
+  they are 64 px, 16 px apart. As in the prototype, both players have them at once (issue
+  #285, ADR 0042, reversing audit #124 and #126, which gave them only to the player whose turn
+  it was): one pair on each side of the sum (`.turn-controls--star`, `.turn-controls--moon`),
+  under its player and tinted as its player, named for it ("Star adds one", "Moon takes one
+  away"). A touch on one pair changes only that player's set and says its new number; the
+  other set, Done and the step stay as they are, so a stray touch breaks nothing and − puts it
+  back. No player is marked as having the turn (the ring is gone). On a phone held upright the sum
+  takes its own line and the two pairs share the line under it, one at each side, so four
+  buttons and their gaps fit 320 px; on a phone on its side and from 640 px they stand in one
+  row with the sum. `start` draws both ponds empty, the new `adding` (was `moon-turn`) 3 and 4
+  with Done ready, and `named` the same with the name. Done (in the answer bar, where Check
+  later stands) needs at least one duck in each set, so a sum is 2 to 10 as `L2-008` asks;
+  it puts the + and − away and the three choices take their place (`default`). Pibbo's line
+  follows the step, as it is spoken: "Star and Moon, add ducks to the pond.", then "How many
+  altogether?" (the prototype kept one sentence throughout). A wrong total
   counts every duck aloud, lighting each in turn (`picture--recount`; `retry` draws the fourth),
   as `L2-008` #3 asks. The sum is a polite live region and the choices a group named by the
   question, so a screen reader hears each change. The two sets stay side by side at every
@@ -443,7 +450,7 @@ Legend: ✅ mock exists · ➖ not applicable (reason in manifest) · ❌ missin
 
 ### Pages
 
-| Screen | default | loading | empty | error | reading-more | counting | counting-more | first-visit | offline | named | start | done | counted | choose | correct | retry | modelled | written | hint | picked | by-twos | by-tens | moon-turn | playing | held | miss | set-mnhr | set-efqt | dress-up | ready | pick | magic-e | magic-e-on | syllables | groups | clusters | first-two | first-two-retry | full | all-chosen | model | answered | counting-question | rhyme-question | number-question | letter-question | adding-question | results | results-practise | results-none | results-named | gate | gate-progress | confirm | cleared | name-set | name-invalid | name-cleared | Requirements |
+| Screen | default | loading | empty | error | reading-more | counting | counting-more | first-visit | offline | named | start | done | counted | choose | correct | retry | modelled | written | hint | picked | by-twos | by-tens | adding | playing | held | miss | set-mnhr | set-efqt | dress-up | ready | pick | magic-e | magic-e-on | syllables | groups | clusters | first-two | first-two-retry | full | all-chosen | model | answered | counting-question | rhyme-question | number-question | letter-question | adding-question | results | results-practise | results-none | results-named | gate | gate-progress | confirm | cleared | name-set | name-invalid | name-cleared | Requirements |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Home · Choose an activity (`home`) | [✅](pages/home/default.html) | ➖ | ➖ | ➖ | [✅](pages/home/reading-more.html) | [✅](pages/home/counting.html) | [✅](pages/home/counting-more.html) | [✅](pages/home/first-visit.html) | [✅](pages/home/offline.html) | [✅](pages/home/named.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-023`, `L2-024`, `L2-035`, `L2-033`, `L2-037`, `L2-041` |
 | Activity placeholder (`activity-placeholder`) | [✅](pages/activity-placeholder/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-024` |
@@ -453,7 +460,7 @@ Legend: ✅ mock exists · ➖ not applicable (reason in manifest) · ❌ missin
 | Which is bigger? (`which-is-bigger`) | [✅](pages/which-is-bigger/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  |  |  |  |  | [✅](pages/which-is-bigger/correct.html) | [✅](pages/which-is-bigger/retry.html) |  |  |  | [✅](pages/which-is-bigger/picked.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-005`, `L2-025` |
 | Rocket countdown (`rocket-countdown`) | [✅](pages/rocket-countdown/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  | [✅](pages/rocket-countdown/start.html) |  |  |  | [✅](pages/rocket-countdown/correct.html) | [✅](pages/rocket-countdown/retry.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-006`, `L2-025` |
 | Skip-count (`skip-count`) | [✅](pages/skip-count/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  | [✅](pages/skip-count/start.html) |  |  |  | [✅](pages/skip-count/correct.html) | [✅](pages/skip-count/retry.html) |  |  |  |  | [✅](pages/skip-count/by-twos.html) | [✅](pages/skip-count/by-tens.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-007`, `L2-025` |
-| Add together (`add-together`) | [✅](pages/add-together/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  | [✅](pages/add-together/named.html) | [✅](pages/add-together/start.html) |  |  |  | [✅](pages/add-together/correct.html) | [✅](pages/add-together/retry.html) |  |  |  | [✅](pages/add-together/picked.html) |  |  | [✅](pages/add-together/moon-turn.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-008`, `L2-025`, `L2-041` |
+| Add together (`add-together`) | [✅](pages/add-together/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  | [✅](pages/add-together/named.html) | [✅](pages/add-together/start.html) |  |  |  | [✅](pages/add-together/correct.html) | [✅](pages/add-together/retry.html) |  |  |  | [✅](pages/add-together/picked.html) |  |  | [✅](pages/add-together/adding.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-008`, `L2-025`, `L2-041` |
 | Counting dance (`counting-dance`) | [✅](pages/counting-dance/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  | [✅](pages/counting-dance/start.html) |  |  |  | [✅](pages/counting-dance/correct.html) |  |  |  |  |  |  |  |  | [✅](pages/counting-dance/playing.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-009`, `L2-025` |
 | Letter sounds (`letter-sounds`) | [✅](pages/letter-sounds/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  | [✅](pages/letter-sounds/start.html) |  |  |  | [✅](pages/letter-sounds/correct.html) |  |  |  |  |  |  |  |  |  | [✅](pages/letter-sounds/held.html) | [✅](pages/letter-sounds/miss.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-010`, `L2-025`, `L2-026` |
 | Big and small letters (`big-and-small-letters`) | [✅](pages/big-and-small-letters/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  | [✅](pages/big-and-small-letters/start.html) |  |  |  | [✅](pages/big-and-small-letters/correct.html) |  |  |  |  |  |  |  |  |  | [✅](pages/big-and-small-letters/held.html) | [✅](pages/big-and-small-letters/miss.html) | [✅](pages/big-and-small-letters/set-mnhr.html) | [✅](pages/big-and-small-letters/set-efqt.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-011`, `L2-025`, `L2-026` |

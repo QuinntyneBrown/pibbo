@@ -28,14 +28,15 @@ enum TurnSymbol {
   Moon
 }
 class AddRound {
+  +phase: adding | choosing | retry | done
   +sets: Map<TurnSymbol, number>
-  +turn: TurnSymbol
   +total(): number
   +choices: number[]
 }
 class additionRules <<pure>> {
-  +addThing(r: AddRound): AddRound
-  +endTurn(r: AddRound): AddRound
+  +addThing(r: AddRound, p: TurnSymbol): AddRound
+  +takeThing(r: AddRound, p: TurnSymbol): AddRound
+  +finishAdding(r: AddRound, rnd: RandomSource): AddRound
   +choicesFor(total: number, rnd: RandomSource): number[]
   +judge(r: AddRound, n: number): Answer
 }

@@ -2,7 +2,7 @@
 
 **Status:** Accepted (issue #277, decided by the repository owner); supersedes the no-name parts
 of ADR 0006 #1, ADR 0013 (Add together's players), ADR 0028 #1 and the design
-`content-service/hold-nothing-about-a-child`, and amends ADR 0029 (what Clear progress erases)
+`content-service/hold-nothing-about-a-child`, and amends ADR 0029 (what Clear progress erases); #3's spoken turn amended by ADR 0042
 
 ## Context
 
@@ -44,7 +44,8 @@ types, while `AGENTS.md` asks that whatever Pibbo shows is also said.
    carries it is said by its recording without the name: the results title shows "Look what
    you can do, Maya!" and says "Look what you can do!". The child pill on Home is a label like
    the wordmark: not a button, it says nothing when touched. The star's controls carry the name
-   only for a screen reader ("Maya adds one"); the spoken turn stays "Star's turn" (`L2-008`).
+   only for a screen reader ("Maya adds one"); the spoken line stays "Star and Moon, add ducks
+   to the pond." (`L2-008`; it was "Star's turn" until ADR 0042).
 4. **Where it shows.** With a name: the child pill (`.pill--child`, `pb-child-pill`) under
    Home's top bar; after the star in Add together's star panel ("Maya adds 3"); and at the end
    of the check game's results title. Nowhere else, and not in any stored progress.
