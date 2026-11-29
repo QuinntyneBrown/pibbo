@@ -1,0 +1,26 @@
+{
+  "definitions": {
+    "roundsPerPlay": { "type": "integer", "min": 1, "max": 20, "title": "Rounds in one play" },
+    "line": {
+      "type": "object",
+      "title": "A line: what is shown, and the recording that says it",
+      "fields": {
+        "text": { "type": "text" },
+        "recording": { "type": "recording" }
+      }
+    },
+    "say": {
+      "type": "list",
+      "min": 1,
+      "max": 12,
+      "of": {
+        "type": "object",
+        "exactlyOne": ["recording", "slot"],
+        "fields": {
+          "recording": { "type": "recording", "required": false },
+          "slot": { "type": "text", "pattern": "^[a-z][A-Za-z0-9]{0,31}$", "required": false }
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Pibbo content administration API",
-    "description": "For staff only, with a bearer token carrying the content-editor role. Uploads pictures and recordings and publishes reviewed content versions. Errors are RFC 9457 problem details.",
+    "description": "For staff only, with a bearer token carrying the content-editor role: the kinds, the draft\u0027s documents, checks, previews and export, the asset library, and releases. Content problems are validation problem details with problems by document, path and code. Errors are RFC 9457 problem details.",
     "version": "v1"
   },
   "paths": {
@@ -11,8 +11,8 @@
         "tags": [
           "Administration"
         ],
-        "summary": "Stores a picture or a recording.",
-        "description": "The body is the file. Its type is found from its content, not from Content-Type: MP3 or Ogg audio (at most 1 MB) under /recordings, WebP or SVG pictures (at most 2 MB) under /pictures. An SVG is stored sanitised.",
+        "summary": "Keeps a picture or a recording in the asset library.",
+        "description": "The body is the file. Its type is found from its content, not from Content-Type: MP3, Ogg or WAV audio (at most 1 MB) under /recordings, WebP, JPEG or SVG pictures (at most 2 MB) under /pictures. An SVG is kept sanitised. The file is kept by its hash, and is public only once a release names it.",
         "operationId": "uploadAsset",
         "parameters": [
           {
@@ -70,7 +70,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AssetResponse"
+                  "$ref": "#/components/schemas/UploadedAssetResponse"
                 }
               }
             }
@@ -80,7 +80,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AssetResponse"
+                  "$ref": "#/components/schemas/UploadedAssetResponse"
                 }
               }
             }
@@ -116,21 +116,481 @@
             }
           }
         }
-      }
-    },
-    "/api/v1/admin/content/versions": {
-      "post": {
+      },
+      "get": {
         "tags": [
           "Administration"
         ],
-        "summary": "Publishes a reviewed content version, served from then on.",
-        "description": "Text is 1 to 80 characters of letters, digits, spaces and \u0027 \u2019 - ? ! . , \u002B _ \u266A. Every picture and recording named must already be uploaded. A published version is never changed: publish a new one.",
-        "operationId": "publishContentVersion",
+        "summary": "The bytes the asset library holds at a path, published or not.",
+        "operationId": "getDraftAsset",
+        "parameters": [
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not Modified"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Takes a path out of the asset library, unless a document still names it.",
+        "description": "409 carries usedBy: the documents to change first. The bytes are kept: a release may hold them.",
+        "operationId": "removeAsset",
+        "parameters": [
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/assets": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "One page of the asset library, by folder, with the documents that use each file.",
+        "description": "folder is pictures or recordings, or a folder below one; after is the last path of the page before; limit is 1 to 200, 100 when absent.",
+        "operationId": "listAssets",
+        "parameters": [
+          {
+            "name": "folder",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/kinds": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Every kind and the shared definitions, to draw an editor\u0027s form from.",
+        "operationId": "listKinds",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KindsResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/kinds/{kind}": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "One kind\u0027s file, with the shared definitions it uses merged into definitions.",
+        "description": "The kind matches the kind language of backend/content/README.md.",
+        "operationId": "getKind",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/documents": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Every document of the draft, and whether it differs from the release served.",
+        "operationId": "listDocuments",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftDocumentsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/documents/{id}": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "One document of the draft, with its body as saved and its ETag.",
+        "operationId": "getDraftDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftDocumentResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Saves one document into the draft, checked as the draft it would leave.",
+        "description": "A document that exists needs If-Match with the ETag it was read with (428 without, 412 when it is no longer current). 400 names each problem in the document sent; 409 names the documents a change would leave failing.",
+        "operationId": "saveDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PublishContentRequest"
+                "$ref": "#/components/schemas/SaveDocumentRequest"
               }
             }
           },
@@ -162,7 +622,744 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PublishedVersionResponse"
+                  "$ref": "#/components/schemas/SavedDocumentResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedDocumentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Removes one document from the draft, unless another document still refers into it.",
+        "operationId": "removeDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/changes": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Saves and removes several documents as one change: all of it or none of it.",
+        "description": "With replaceAll the documents saved become the whole draft. An item for a document that exists needs ifMatch with the ETag it was read with, or \u0022*\u0022 (428 without, unless replaceAll); an ifMatch that is given must still be current (412).",
+        "operationId": "applyChanges",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/checks": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Checks a change as POST /changes would, and saves nothing.",
+        "operationId": "checkChanges",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/preview/manifest": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "The draft\u0027s manifest, in the shape the public API serves; contentVersion is \u0022draft\u0022.",
+        "operationId": "previewManifest",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/preview/activities/{id}": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "One activity of the draft, in the shape the public API serves.",
+        "operationId": "previewActivity",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/preview/lessons/{id}": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "One lesson of the draft, in the shape the public API serves.",
+        "operationId": "previewLesson",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/preview/documents/{id}": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "One document of the draft, in the shape the public API serves.",
+        "operationId": "previewDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/export": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "The draft as one content pack, and every file of the library by hash.",
+        "description": "Sent to POST /changes as save items (with replaceAll on another store), the pack gives the same ETags.",
+        "operationId": "exportDraft",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/releases": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "One page of releases, newest first.",
+        "description": "before is the number to continue below; limit is 1 to 100, 20 when absent.",
+        "operationId": "listReleases",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleasesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Publishes the draft as the next release, served from the next request on.",
+        "description": "400 names each problem when the draft no longer passes every check; 409 when it equals the release served.",
+        "operationId": "publishRelease",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PublishRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseSummaryResponse"
                 }
               }
             }
@@ -189,22 +1386,565 @@
           }
         }
       }
+    },
+    "/api/v1/admin/releases/{number}": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "One release, with its documents and files.",
+        "operationId": "getRelease",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/releases/{number}/restore": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Makes the draft an earlier release\u0027s documents and files. It publishes nothing.",
+        "description": "409 names each problem when that release no longer passes the kinds read now; the draft is then unchanged.",
+        "operationId": "restoreRelease",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestoreResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "AssetResponse": {
+      "ActivityResponse": {
         "required": [
-          "path"
+          "id",
+          "kind",
+          "content",
+          "pictures",
+          "recordings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "The activity\u0027s kind, which says what its content holds and which screen plays it."
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the group Home shows it in."
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name, shown and given as the text alternative."
+          },
+          "glyph": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The short picture-like text drawn on its card."
+          },
+          "recording": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The path of the recording that speaks the name. Home plays it, so the catalogue document lists it, not \u0060recordings\u0060."
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The screen it opens."
+          },
+          "content": {
+            "type": "object",
+            "description": "The activity\u0027s content: every word, sound, number, line and limit its rounds use. Matches the kind\u0027s definition."
+          },
+          "numbers": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SpokenNumberResponse"
+            },
+            "description": "Every number the activity can say, by numeral."
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The paths of the pictures to have ready before its first round."
+          },
+          "recordings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The paths of the recordings to have ready before its first round: every recording its content and numbers name."
+          }
+        },
+        "description": "An activity: its catalogue entry, its kind and all of its content, and every file it names."
+      },
+      "AssetSummaryResponse": {
+        "required": [
+          "path",
+          "hash",
+          "size",
+          "type"
         ],
         "type": "object",
         "properties": {
           "path": {
+            "type": "string"
+          },
+          "hash": {
             "type": "string",
-            "description": "The path it is served at."
+            "description": "SHA-256 of the bytes, in hex. The file is served with it as its ETag."
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Size in bytes.",
+            "format": "int64"
+          },
+          "type": {
+            "type": "string",
+            "description": "The content type."
           }
         },
-        "description": "A stored picture or recording."
+        "description": "A picture or recording: its path, the hash of its bytes (also its ETag), its size and type."
+      },
+      "ChangedDocumentResponse": {
+        "required": [
+          "id",
+          "kind",
+          "eTag"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "eTag": {
+            "type": "string"
+          }
+        },
+        "description": "A document saved by a change, with its new ETag."
+      },
+      "ChangeRemoveRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ifMatch": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ETag the document was read with, or \u0022*\u0022. A document that exists needs one unless replaceAll is true; given, it must still be current."
+          }
+        },
+        "description": "A document to remove as part of a change."
+      },
+      "ChangeRequest": {
+        "type": "object",
+        "properties": {
+          "save": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChangeSaveRequest"
+            }
+          },
+          "remove": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChangeRemoveRequest"
+            }
+          },
+          "replaceAll": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "True: the documents saved become the whole draft, and every other document is removed."
+          }
+        },
+        "description": "Several documents to save and remove together: all of them or none."
+      },
+      "ChangeResponse": {
+        "required": [
+          "saved",
+          "removed"
+        ],
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChangedDocumentResponse"
+            }
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "What a change did."
+      },
+      "ChangeSaveRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "body": {
+            "type": "object",
+            "description": "The document\u0027s body. Matches the kind\u0027s definition."
+          },
+          "ifMatch": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ETag the document was read with, or \u0022*\u0022. A document that exists needs one unless replaceAll is true; given, it must still be current."
+          }
+        },
+        "description": "A document to save as part of a change."
+      },
+      "CheckResponse": {
+        "required": [
+          "passes",
+          "problems"
+        ],
+        "type": "object",
+        "properties": {
+          "passes": {
+            "type": "boolean",
+            "description": "True when the draft the change would leave passes every check."
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProblemResponse"
+            }
+          }
+        },
+        "description": "What a dry run of a change found."
+      },
+      "DocumentResponse": {
+        "required": [
+          "id",
+          "kind",
+          "content",
+          "pictures",
+          "recordings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "The document\u0027s kind, which says what its content holds."
+          },
+          "content": {
+            "type": "object",
+            "description": "The document\u0027s content. Matches the kind\u0027s definition."
+          },
+          "numbers": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SpokenNumberResponse"
+            },
+            "description": "Every number the document can say, by numeral."
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The paths of the pictures to have ready before its first round."
+          },
+          "recordings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The paths of the recordings to have ready before its first round."
+          }
+        },
+        "description": "A document: its kind and its content with every embedded reference filled in, and every file it names."
+      },
+      "DraftDocumentResponse": {
+        "required": [
+          "id",
+          "kind",
+          "body",
+          "eTag",
+          "savedBy",
+          "savedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "body": {
+            "type": "object",
+            "description": "The document\u0027s body as saved. Matches the kind\u0027s definition."
+          },
+          "eTag": {
+            "type": "string",
+            "description": "Send it back as If-Match to change the document."
+          },
+          "savedBy": {
+            "type": "string"
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A document of the draft, with its body as saved."
+      },
+      "DraftDocumentsResponse": {
+        "required": [
+          "documents",
+          "removed"
+        ],
+        "type": "object",
+        "properties": {
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DraftDocumentSummaryResponse"
+            }
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of documents the release served holds and the draft no longer does."
+          }
+        },
+        "description": "The draft against the release served."
+      },
+      "DraftDocumentSummaryResponse": {
+        "required": [
+          "id",
+          "kind",
+          "eTag",
+          "savedBy",
+          "savedAt",
+          "changed"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "eTag": {
+            "type": "string"
+          },
+          "savedBy": {
+            "type": "string",
+            "description": "Who saved it last: the subject of their token, or content-pack."
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changed": {
+            "type": "boolean",
+            "description": "True when the release served holds no such document, or holds another."
+          }
+        },
+        "description": "A document of the draft as listed."
+      },
+      "ExportResponse": {
+        "required": [
+          "documents",
+          "assets"
+        ],
+        "type": "object",
+        "properties": {
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackDocumentResponse"
+            }
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssetSummaryResponse"
+            }
+          }
+        },
+        "description": "The draft as one content pack, and the files the library shall hold before it is applied elsewhere."
       },
       "HttpValidationProblemDetails": {
         "type": "object",
@@ -253,6 +1993,276 @@
           }
         }
       },
+      "KindsResponse": {
+        "required": [
+          "definitions",
+          "kinds"
+        ],
+        "type": "object",
+        "properties": {
+          "definitions": {
+            "type": "object",
+            "description": "The definitions every kind may use by name. Each matches the kind language of backend/content/README.md."
+          },
+          "kinds": {
+            "type": "array",
+            "description": "Every kind\u0027s file, by name, with the shared definitions it uses merged in. Each matches the kind language."
+          }
+        },
+        "description": "The kinds, from which an editor\u0027s form is drawn."
+      },
+      "LessonResponse": {
+        "required": [
+          "id",
+          "kicker",
+          "title",
+          "recording",
+          "activities"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kicker": {
+            "type": "string",
+            "description": "The small line above the title."
+          },
+          "title": {
+            "type": "string"
+          },
+          "recording": {
+            "type": "string",
+            "description": "The path of the recording that speaks the title."
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of its activities, in order."
+          }
+        },
+        "description": "A lesson: the activities a child meets in it, in order."
+      },
+      "LibraryAssetResponse": {
+        "required": [
+          "path",
+          "type",
+          "size",
+          "hash",
+          "uploadedBy",
+          "uploadedAt",
+          "usedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "uploadedBy": {
+            "type": "string"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "usedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of the draft documents that name it."
+          }
+        },
+        "description": "A file of the asset library."
+      },
+      "LibraryResponse": {
+        "required": [
+          "assets"
+        ],
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryAssetResponse"
+            }
+          },
+          "next": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The path to send as after for the next page; absent on the last."
+          }
+        },
+        "description": "One page of the asset library."
+      },
+      "ManifestActivityResponse": {
+        "required": [
+          "id",
+          "kind",
+          "eTag"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The activity\u0027s id: GET /api/v1/activities/{id} returns it."
+          },
+          "kind": {
+            "type": "string",
+            "description": "The activity\u0027s kind."
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the group Home shows it in, from the catalogue."
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name, shown and given as the text alternative, from the catalogue."
+          },
+          "eTag": {
+            "type": "string",
+            "description": "The ETag GET /api/v1/activities/{id} answers with."
+          }
+        },
+        "description": "An activity as the manifest lists it."
+      },
+      "ManifestDocumentResponse": {
+        "required": [
+          "id",
+          "kind",
+          "eTag"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The document\u0027s id: GET /api/v1/documents/{id} returns it."
+          },
+          "kind": {
+            "type": "string"
+          },
+          "eTag": {
+            "type": "string",
+            "description": "The ETag GET /api/v1/documents/{id} answers with."
+          }
+        },
+        "description": "A document as the manifest lists it."
+      },
+      "ManifestLessonResponse": {
+        "required": [
+          "id",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The lesson\u0027s id: GET /api/v1/lessons/{id} returns it."
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "description": "A lesson as the manifest lists it."
+      },
+      "ManifestResponse": {
+        "required": [
+          "contentVersion",
+          "activities",
+          "lessons",
+          "documents",
+          "assets"
+        ],
+        "type": "object",
+        "properties": {
+          "contentVersion": {
+            "type": "string",
+            "description": "The release number, as text (\u00223\u0022); \u0022draft\u0022 in a preview."
+          },
+          "publishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the release was published. Absent in a preview.",
+            "format": "date-time"
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManifestActivityResponse"
+            },
+            "description": "The activities, in the order Home offers them."
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManifestLessonResponse"
+            },
+            "description": "The lessons, in order."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManifestDocumentResponse"
+            },
+            "description": "Every document, by id."
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssetSummaryResponse"
+            },
+            "description": "Every picture and recording, by path."
+          }
+        },
+        "description": "The index of the release now served: every activity, lesson, document and file, each with what tells a client it changed."
+      },
+      "PackDocumentResponse": {
+        "required": [
+          "id",
+          "kind",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "body": {
+            "type": "object",
+            "description": "The document\u0027s body as saved, with no reference filled in. Matches the kind\u0027s definition."
+          }
+        },
+        "description": "A document of a content pack: as the reviewed pack holds it, and as a change accepts it."
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -291,137 +2301,303 @@
           }
         }
       },
-      "PublishActivityRequest": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "group": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "name": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "glyph": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "recording": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "pictures": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            }
-          },
-          "recordings": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "PublishContentRequest": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "activities": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/PublishActivityRequest"
-            }
-          },
-          "lessons": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/PublishLessonRequest"
-            }
-          }
-        },
-        "description": "A content version to publish: the same shape as \u0060content.json\u0060."
-      },
-      "PublishedVersionResponse": {
+      "ProblemResponse": {
         "required": [
-          "contentVersion",
-          "eTag"
+          "document",
+          "path",
+          "code",
+          "message"
         ],
         "type": "object",
         "properties": {
-          "contentVersion": {
+          "document": {
+            "type": "string",
+            "description": "The id of the document it is in."
+          },
+          "path": {
+            "type": "string",
+            "description": "Where in the body: field names joined by dots, with [n] for an item of a list. Empty for the document itself."
+          },
+          "code": {
+            "type": "string",
+            "description": "A stable, kebab-case code an editor branches on."
+          },
+          "message": {
+            "type": "string",
+            "description": "For a person. It never repeats what was sent."
+          }
+        },
+        "description": "One reason content does not pass the check."
+      },
+      "PublishRequest": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why: at most 200 characters of the text allow-list. May be empty."
+          }
+        },
+        "description": "A release to publish."
+      },
+      "ReleaseResponse": {
+        "required": [
+          "number",
+          "eTag",
+          "publishedBy",
+          "publishedAt",
+          "note",
+          "documents",
+          "assets"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "eTag": {
             "type": "string"
+          },
+          "publishedBy": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChangedDocumentResponse"
+            }
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssetSummaryResponse"
+            }
+          }
+        },
+        "description": "A release: who published it, when and why, its documents and its files."
+      },
+      "ReleasesResponse": {
+        "required": [
+          "releases"
+        ],
+        "type": "object",
+        "properties": {
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseSummaryResponse"
+            }
+          },
+          "next": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The number to send as before for the next page; absent on the last.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of releases, newest first."
+      },
+      "ReleaseSummaryResponse": {
+        "required": [
+          "number",
+          "eTag",
+          "publishedBy",
+          "publishedAt",
+          "note",
+          "documents",
+          "assets"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           },
           "eTag": {
             "type": "string",
-            "description": "The ETag the manifest is served with from now on."
+            "description": "The ETag of the manifest while it is served."
+          },
+          "publishedBy": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string"
+          },
+          "documents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many documents it holds.",
+            "format": "int32"
+          },
+          "assets": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many pictures and recordings it holds.",
+            "format": "int32"
           }
         },
-        "description": "A published content version."
+        "description": "A release without its content."
       },
-      "PublishLessonRequest": {
+      "RestoreResponse": {
+        "required": [
+          "documents",
+          "assets"
+        ],
+        "type": "object",
+        "properties": {
+          "documents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "assets": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "What the draft holds once a release is restored into it."
+      },
+      "SavedDocumentResponse": {
+        "required": [
+          "id",
+          "kind",
+          "eTag",
+          "savedBy",
+          "savedAt"
+        ],
         "type": "object",
         "properties": {
           "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "eTag": {
+            "type": "string"
+          },
+          "savedBy": {
+            "type": "string"
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A document as saved into the draft."
+      },
+      "SaveDocumentRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
             "type": [
               "null",
               "string"
             ]
           },
-          "name": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "body": {
+            "type": "object",
+            "description": "The document\u0027s body. Matches the kind\u0027s definition."
+          }
+        },
+        "description": "A document to save: its kind and its body."
+      },
+      "SpokenNumberResponse": {
+        "required": [
+          "word",
+          "recording"
+        ],
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "description": "The number in words."
           },
           "recording": {
+            "type": "string",
+            "description": "The path of the recording that says it."
+          },
+          "beat": {
             "type": [
               "null",
               "string"
-            ]
-          },
-          "activities": {
-            "type": [
-              "null",
-              "array"
             ],
-            "items": {
-              "type": "string"
-            }
+            "description": "The path of the recording that says it over one beat of the dance, when there is one."
           }
-        }
+        },
+        "description": "A number a document can say, so no path of a recording is built in code."
+      },
+      "UploadedAssetResponse": {
+        "required": [
+          "path",
+          "hash",
+          "type",
+          "size"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The path documents name it by."
+          },
+          "hash": {
+            "type": "string",
+            "description": "SHA-256 of the bytes kept, in hex."
+          },
+          "type": {
+            "type": "string",
+            "description": "The content type its bytes were found to be."
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Size in bytes.",
+            "format": "int64"
+          }
+        },
+        "description": "A file kept in the asset library."
       }
     },
     "securitySchemes": {

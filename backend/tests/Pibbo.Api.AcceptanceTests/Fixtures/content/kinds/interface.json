@@ -1,0 +1,20 @@
+{
+  "kind": "interface",
+  "title": "Interface text",
+  "singleton": "interface",
+  "fields": {
+    "home": {
+      "type": "object",
+      "fields": {
+        "title": { "type": "text" },
+        "choose": { "type": "text" }
+      }
+    },
+    "round": {
+      "type": "object",
+      "fields": {
+        "listen": { "type": "text" }
+      }
+    }
+  }
+}

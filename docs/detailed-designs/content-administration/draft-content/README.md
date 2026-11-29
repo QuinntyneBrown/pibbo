@@ -32,7 +32,7 @@ Every route is under `/api/v1/admin`, behind the `ContentEditor` policy: no toke
 | `GET /documents/{id}` | 200 `{ id, kind, body, eTag, savedBy, savedAt }` with an `ETag` header; 404 |
 | `PUT /documents/{id}` with `{ kind, body }` | 201 for a new document, 200 for a changed one: `{ id, kind, eTag, savedBy, savedAt }` with an `ETag` header; 400; 409; 412; 428 |
 | `DELETE /documents/{id}` | 204; 404; 409; 412; 428 |
-| `POST /changes` with `{ save: [{ id, kind, body, ifMatch? }], remove: [{ id, ifMatch? }], replaceAll?: bool }` | 200 `{ saved: [{ id, kind, eTag }], removed: [ids] }`; 400; 409; 412 |
+| `POST /changes` with `{ save: [{ id, kind, body, ifMatch? }], remove: [{ id, ifMatch? }], replaceAll?: bool }` | 200 `{ saved: [{ id, kind, eTag }], removed: [ids] }`; 400; 409; 412; 428 |
 | `POST /checks` with the same body | 200 `{ passes, problems: [{ document, path, code, message }] }`; saves nothing |
 | `GET /preview/manifest`, `/preview/activities/{id}`, `/preview/lessons/{id}`, `/preview/documents/{id}` | The public shapes of `L2-027`, made from the draft; `contentVersion` is `"draft"` |
 | `GET /export` | 200 `{ documents: [{ id, kind, body }], assets: [{ path, hash, size, type }] }` |
@@ -111,7 +111,7 @@ An ETag is a hash of the content, not a counter. Saving a body that equals the c
 
 ### Several documents as one change, and the dry run (`L2-041` #5)
 
-`POST /changes` sends `ApplyChangesCommand`. Its `save` items are documents with an optional `ifMatch`, its `remove` items ids with an optional `ifMatch`. Each `ifMatch` that is given is compared as `If-Match` is; one that is not current makes the answer 412 and nothing is saved. An item without `ifMatch` is applied whatever the draft holds, so a site should send the ETag of each document it read. With `replaceAll: true`, the sent documents become the whole draft: every document the request does not save is removed. The change is one `DraftChange` and one write, so all of it is saved or none of it is.
+`POST /changes` sends `ApplyChangesCommand`. Its `save` items are documents with an optional `ifMatch`, its `remove` items ids with an optional `ifMatch`. Each `ifMatch` is compared as `If-Match` is (`*` matches any); one that is not current makes the answer 412 and nothing is saved. An item for a document that exists needs an `ifMatch`, as `PUT` and `DELETE` need `If-Match` (`L2-041` #3): without one the answer is 428 and nothing is saved. An item for a document the draft does not hold needs none. A change with `replaceAll: true` (a whole pack applied on purpose) needs none either; an `ifMatch` it gives is still compared. With `replaceAll: true`, the sent documents become the whole draft: every document the request does not save is removed. The change is one `DraftChange` and one write, so all of it is saved or none of it is.
 
 400 and 409 follow the rule above, with "sent" meaning the `save` items. The answer lists `saved` with each document's new ETag and `removed` with the ids that went. What answers a `remove` item for an id the draft does not hold is `<TO SUPPLY>`.
 

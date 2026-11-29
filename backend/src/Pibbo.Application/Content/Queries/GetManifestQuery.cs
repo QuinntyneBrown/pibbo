@@ -1,26 +1,16 @@
 using MediatR;
+using Pibbo.Application.Content.Serving;
 
 namespace Pibbo.Application.Content.Queries;
 
-/// <summary>The index of the content version now served.</summary>
-public sealed record GetManifestQuery : IRequest<ContentResult<Manifest>>;
+/// <summary>The index of the release now served.</summary>
+public sealed record GetManifestQuery : IRequest<ContentResult<ServedManifest>>;
 
-public sealed class GetManifestQueryHandler(IContentStore store)
-    : IRequestHandler<GetManifestQuery, ContentResult<Manifest>>
+public sealed class GetManifestQueryHandler(IPublishedContent published)
+    : IRequestHandler<GetManifestQuery, ContentResult<ServedManifest>>
 {
-    public async Task<ContentResult<Manifest>> Handle(GetManifestQuery request, CancellationToken cancellationToken)
-    {
-        if (await store.CurrentVersionAsync(cancellationToken) is not { } version)
-        {
-            return ContentResult<Manifest>.Unavailable();
-        }
-
-        var content = await store.ContentAsync(version, cancellationToken);
-        var manifest = new Manifest(
-            content.Version,
-            content.Activities.Select(activity => new ManifestActivity(activity.Id, activity.Group, activity.Name)).ToArray(),
-            content.Lessons.Select(lesson => new ManifestLesson(lesson.Id, lesson.Name)).ToArray(),
-            content.Assets());
-        return ContentResult<Manifest>.Found(manifest, version.ETag);
-    }
+    public async Task<ContentResult<ServedManifest>> Handle(GetManifestQuery request, CancellationToken cancellationToken) =>
+        await published.CurrentAsync(cancellationToken) is { } content
+            ? ContentResult<ServedManifest>.Found(content.Manifest, content.Manifest.ETag)
+            : ContentResult<ServedManifest>.Unavailable();
 }

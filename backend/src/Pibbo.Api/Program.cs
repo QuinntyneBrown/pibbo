@@ -21,6 +21,8 @@ builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
 builder.Services.AddPibboLogging(builder.Configuration);
 builder.Services.AddProblemDetails(problems => problems.CustomizeProblemDetails = problem =>
     problem.ProblemDetails.Extensions["traceId"] = TraceIds.Of(problem.HttpContext));
+builder.Services.ConfigureHttpJsonOptions(json =>
+    json.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull);
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 builder.Services.AddPibboOpenApi();
@@ -42,8 +44,7 @@ app.UseStatusCodePages();
 app.UseHttpsOnly();
 app.UseRateLimiter();
 app.UseMiddleware<ReadOnlyMiddleware>();
-app.UseCors();
-app.UseContentAssets();
+app.UsePibboCors();
 app.UseAuthentication();
 app.UseAuthorization();
 

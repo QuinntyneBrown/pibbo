@@ -1,0 +1,38 @@
+{
+  "kind": "catalogue",
+  "title": "What Home offers",
+  "singleton": "catalogue",
+  "fields": {
+    "groups": {
+      "type": "list",
+      "min": 1,
+      "max": 6,
+      "unique": "id",
+      "of": {
+        "type": "object",
+        "fields": {
+          "id": { "type": "id" },
+          "name": { "type": "text", "max": 24 },
+          "recording": { "type": "recording" }
+        }
+      }
+    },
+    "activities": {
+      "type": "list",
+      "min": 1,
+      "max": 60,
+      "unique": "id",
+      "of": {
+        "type": "object",
+        "fields": {
+          "id": { "type": "document", "activity": true },
+          "group": { "type": "ref", "to": "#groups", "by": "id" },
+          "name": { "type": "text", "max": 32 },
+          "glyph": { "type": "text", "max": 12 },
+          "recording": { "type": "recording" },
+          "path": { "type": "text", "max": 64, "pattern": "^(/[a-z0-9-]+)+$" }
+        }
+      }
+    }
+  }
+}

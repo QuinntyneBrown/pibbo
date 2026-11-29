@@ -1,0 +1,32 @@
+{
+  "kind": "count-the-toys",
+  "title": "Count the toys",
+  "description": "The child touches each toy to count it, then chooses the numeral for how many.",
+  "activity": true,
+  "fields": {
+    "numbers": {
+      "type": "list",
+      "min": 1,
+      "max": 10,
+      "unique": true,
+      "of": { "type": "integer", "min": 1, "max": 10 }
+    },
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "toys": {
+      "type": "list",
+      "min": 1,
+      "max": 12,
+      "unique": true,
+      "of": { "type": "ref", "to": "things#things", "embed": true, "keyAs": "kind", "pick": ["name", "picture"] }
+    },
+    "right": {
+      "type": "object",
+      "fields": {
+        "text": { "type": "template", "slots": ["answer"] },
+        "say": { "use": "say" }
+      }
+    },
+    "hint": { "use": "line" }
+  },
+  "rules": [{ "rule": "numbers-recorded", "from": 1, "to": { "field": "numbers", "plus": 1 } }]
+}

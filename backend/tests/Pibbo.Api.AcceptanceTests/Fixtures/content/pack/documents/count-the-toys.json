@@ -1,0 +1,14 @@
+{
+  "id": "count-the-toys",
+  "kind": "count-the-toys",
+  "body": {
+    "numbers": [2, 3],
+    "roundsPerPlay": 3,
+    "toys": ["teddy", "duck"],
+    "right": {
+      "text": "Yes! {answer} toys.",
+      "say": [{ "recording": "/recordings/count/yes.wav" }, { "slot": "answer" }]
+    },
+    "hint": { "text": "Let’s count them together.", "recording": "/recordings/count/together.wav" }
+  }
+}

@@ -11,22 +11,30 @@ using Serilog.Core;
 namespace Pibbo.Api.AcceptanceTests.Support;
 
 /// <summary>
-/// Hosts the API in memory over the fixture content, with a database of its own: EF Core
-/// InMemory, or a SQLite file when asked. Each test owns one, so no state (the database, the
-/// rate limit, captured logs) crosses between tests.
+/// Hosts the API in memory over the fixture content, with a database and a blob folder of its
+/// own: EF Core InMemory, or a SQLite file when asked. Each test owns one, so no state (the
+/// database, the files, the rate limit, captured logs) crosses between tests.
 /// </summary>
 public class PibboApiFactory : WebApplicationFactory<Program>
 {
     public static readonly string FixtureContentRoot =
         Path.Combine(AppContext.BaseDirectory, "Fixtures", "content");
 
-    private readonly Dictionary<string, string?> _settings = new(
-        AdminTokens.Settings().Select(setting => new KeyValuePair<string, string?>(setting.Key, setting.Value)))
-    {
-        ["Content:Root"] = FixtureContentRoot,
-    };
-
     private readonly string _databaseName = $"pibbo-content-{Guid.NewGuid():N}";
+    private readonly Dictionary<string, string?> _settings;
+
+    public PibboApiFactory()
+    {
+        BlobsRoot = Path.Combine(Path.GetTempPath(), $"{_databaseName}-blobs");
+        _settings = new(AdminTokens.Settings().Select(setting => new KeyValuePair<string, string?>(setting.Key, setting.Value)))
+        {
+            ["Content:Root"] = FixtureContentRoot,
+            ["Content:BlobsRoot"] = BlobsRoot,
+        };
+    }
+
+    /// <summary>Where this host keeps its files by hash: a folder of its own, removed with it.</summary>
+    public string BlobsRoot { get; }
     private Action<IServiceCollection>? _services;
     private string? _sqliteFile;
 
@@ -42,6 +50,13 @@ public class PibboApiFactory : WebApplicationFactory<Program>
     public PibboApiFactory WithSqlite()
     {
         _sqliteFile = Path.Combine(Path.GetTempPath(), $"{_databaseName}.db");
+        return this;
+    }
+
+    /// <summary>Use this SQLite file, which may already hold a database made by earlier migrations.</summary>
+    public PibboApiFactory WithSqliteFile(string file)
+    {
+        _sqliteFile = file;
         return this;
     }
 
@@ -114,6 +129,11 @@ public class PibboApiFactory : WebApplicationFactory<Program>
         if (disposing && _sqliteFile is not null && File.Exists(_sqliteFile))
         {
             File.Delete(_sqliteFile);
+        }
+
+        if (disposing && Directory.Exists(BlobsRoot))
+        {
+            Directory.Delete(BlobsRoot, recursive: true);
         }
     }
 }

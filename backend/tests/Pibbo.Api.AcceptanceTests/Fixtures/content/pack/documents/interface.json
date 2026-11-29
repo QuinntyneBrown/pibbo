@@ -1,0 +1,8 @@
+{
+  "id": "interface",
+  "kind": "interface",
+  "body": {
+    "home": { "title": "Pibbo", "choose": "Choose a game" },
+    "round": { "listen": "Listen" }
+  }
+}

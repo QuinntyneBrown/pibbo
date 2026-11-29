@@ -1,0 +1,21 @@
+{
+  "kind": "things",
+  "title": "Things to count",
+  "singleton": "things",
+  "fields": {
+    "things": {
+      "type": "map",
+      "min": 1,
+      "max": 50,
+      "keys": { "type": "key" },
+      "of": {
+        "type": "object",
+        "fields": {
+          "name": { "type": "text", "max": 24 },
+          "plural": { "type": "text", "max": 24, "required": false },
+          "picture": { "type": "picture" }
+        }
+      }
+    }
+  }
+}

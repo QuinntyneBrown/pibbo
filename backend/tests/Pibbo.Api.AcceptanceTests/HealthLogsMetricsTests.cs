@@ -7,8 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog.Formatting;
 using Pibbo.Api.AcceptanceTests.Support;
-using Pibbo.Application.Content;
-using Pibbo.Domain.Content;
+using Pibbo.Application.Abstractions;
 
 namespace Pibbo.Api.AcceptanceTests;
 
@@ -168,14 +167,14 @@ public sealed class HealthLogsMetricsTests : IDisposable
     [Fact]
     public async Task Given_an_unhandled_exception_When_it_occurs_Then_500_problem_details_without_a_stack_trace()
     {
-        _factory.WithServices(services => services.AddScoped<IContentStore, BrokenContentStore>());
+        _factory.WithServices(services => services.AddScoped<IReleaseStore, BrokenReleaseStore>());
 
         var response = await _factory.CreateHttpsClient().GetAsync("/api/v1/activities/count-the-toys");
 
         var problem = await ProblemAssert.IsProblemAsync(response, HttpStatusCode.InternalServerError);
         var body = problem.GetRawText();
         Assert.DoesNotContain("the shelf fell over", body);
-        Assert.DoesNotContain(nameof(BrokenContentStore), body);
+        Assert.DoesNotContain(nameof(BrokenReleaseStore), body);
         Assert.DoesNotContain("   at ", body);
         var traceId = problem.GetProperty("traceId").GetString();
         Assert.Matches("^[0-9a-f]{32}$", traceId);
@@ -199,18 +198,18 @@ public sealed class HealthLogsMetricsTests : IDisposable
         }
     }
 
-    private sealed class BrokenContentStore : IContentStore
+    private sealed class BrokenReleaseStore : IReleaseStore
     {
-        public Task<PublishedVersion?> CurrentVersionAsync(CancellationToken cancellationToken) =>
+        public Task<ReleaseSummary?> CurrentAsync(CancellationToken cancellationToken) =>
             throw new InvalidOperationException("the shelf fell over");
 
-        public Task<ContentSet> ContentAsync(PublishedVersion version, CancellationToken cancellationToken) =>
+        public Task<Release?> ReadAsync(int number, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("the shelf fell over");
 
-        public Task<Activity?> ActivityAsync(PublishedVersion version, string id, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<ReleaseSummary>> ListAsync(int? before, int limit, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("the shelf fell over");
 
-        public Task<Lesson?> LessonAsync(PublishedVersion version, string id, CancellationToken cancellationToken) =>
+        public Task<ReleaseSummary?> TryAddAsync(int expectedNumber, Release release, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("the shelf fell over");
     }
 }

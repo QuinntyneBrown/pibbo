@@ -102,11 +102,7 @@ jobs:
         run: |
           user="$(docker inspect --format '{{.Config.User}}' pibbo-api:ci)"
           test -n "$user" && test "$user" != "root" && test "$user" != "0"
-          content="$RUNNER_TEMP/content"
-          mkdir -p "$content"
-          cp backend/content/content.json "$content/"
-          cp -r frontend/projects/pibbo/public "$content/assets"
-          docker run -d --name api --read-only -v "$content:/app/content:ro" -v pibbo-data:/data pibbo-api:ci
+          docker run -d --name api --read-only -v "$PWD/frontend/projects/pibbo/public:/app/content/assets:ro" -v pibbo-data:/data pibbo-api:ci
           for attempt in $(seq 1 30); do
             if docker exec api dotnet Pibbo.Api.dll probe; then exit 0; fi
             sleep 1

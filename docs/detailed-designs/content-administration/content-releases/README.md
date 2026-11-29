@@ -105,7 +105,7 @@ What a child heard in release 3 is therefore what release 3 serves for as long a
 
 `PublishReleaseCommand` runs these steps:
 
-1. **Read** — it reads the draft (`IDraftStore.ReadAsync`) and the current release (`IReleaseStore.CurrentAsync`).
+1. **Read** — it reads the draft (`IDraftStore.ReadAsync`) and the current release (`IReleaseStore.CurrentAsync`). `EfDraftStore` reads the draft's version, documents and files inside one deferred SQLite read transaction, so the three reads see one draft even when a write lands between them.
 2. **Check once more** — it builds the draft's `ContentSet` and calls `ContentChecker.Check`. Every save was checked already, but two things can change under a draft that passed: the kinds, which are read at start and may differ after a deploy, and the blobs, which may be missing from the blob store. A path whose blob `IBlobStore.ExistsAsync` does not find is left out of `ContentSet.Assets`, so the check reports it as `asset-missing`. Any problem answers 400 naming each problem, and the current release stays served (`L2-042` #4).
 3. **Gather** — it takes every document of the draft, and the library entry of each picture and recording the documents name, as `ContentResolver` lists them. A file in the library that no document names is not part of the release.
 4. **Compare** — the draft equals the current release when both hold the same document ids with the same ETags and the same paths with the same hashes. An equal draft answers 409 and adds no release (`L2-042` #3). An upload no document names does not make the draft differ.
@@ -124,7 +124,7 @@ The handler that got null starts again from step 1. It now reads release N + 1 a
 
 `RestoreReleaseCommand(Number, By)` reads release `Number` with `IReleaseStore.ReadAsync`. An unknown number is 404.
 
-It then follows the shape of every draft change. It reads the draft and builds a `DraftChange` with `ReplaceAllDocuments` and `ReplaceAllAssets` set: the release's documents, saved by `By` now, and one `AssetEntry` per `ReleaseAsset`, with the release's hash, uploaded by `By` now. It checks the `ContentSet` the change would leave, then calls `TryWriteAsync`. When the draft changed since it was read, it reads again and retries, at most 3 times, then answers 409. It answers 200 with the number of documents and files the draft now holds.
+It then follows the shape of every draft change. It reads the draft and builds a `DraftChange` with `ReplaceAllDocuments` set: the release's documents, saved by `By` now, and one `AssetEntry` per `ReleaseAsset`, with the release's hash, uploaded by `By` now. `ReplaceAllAssets` is not set: a file in the library that none of the release's documents names (one uploaded and not yet used) is kept, so restoring loses no upload. It checks the `ContentSet` the change would leave, then calls `TryWriteAsync`. When the draft changed since it was read, it reads again and retries, at most 3 times, then answers 409. It answers 200 with the number of documents and files the draft now holds.
 
 Restoring publishes nothing. Staff publish the restored draft as they would any other, and it becomes a new release with the next number (`L2-042` #5). The restored files are the blobs that release held, so the bytes it held are served again, even where the file at a path was replaced since (`L2-043` #6). Restoring the current release into a draft that has changed and then publishing it is 409, because the draft then equals the current release.
 
@@ -139,9 +139,10 @@ Going back is a new release, never a rewrite, for two reasons. A client that hol
 - **A release exists** — the command does nothing. A deploy with a changed pack publishes nothing (`L2-042` #9).
 - **The store is empty** — `ContentPack` reads every document in `pack/documents/`. Each picture and recording the documents name is read from `{Content:AssetsRoot}/pictures/` or `{Content:AssetsRoot}/recordings/`, hashed, saved with `IBlobStore.SaveAsync` and entered in the asset library. A named file that is missing is an `asset-missing` problem. The command checks the pack as one `ContentSet`.
 - **The pack fails** — each problem is logged, nothing is written to the draft or the releases, and the store stays empty. With no release, `/health/ready` answers 503 and each public JSON endpoint answers 503 (`L2-042` #8).
+- **The draft holds staff work** — a document or file in the draft that `content-pack` did not write (saved while a failing pack kept the store empty). The command writes nothing and logs that staff should publish the draft; their publish is release 1. The write below checks this again against the draft it writes over, so staff work saved meanwhile is never replaced.
 - **The pack passes** — the command writes the pack into the draft, replacing all documents and assets, and adds it as release 1 with `TryAddAsync(1, …)`, published by `content-pack`. The draft then equals release 1. The note of release 1 is `<TO SUPPLY>` (`pack/pack.json` holds a `note`).
 
-Two instances may start on an empty store at once. Each seeds the draft; `TryAddAsync(1, …)` lets one release 1 in, and the other finds the number taken and does nothing more.
+Two instances may start on an empty store at once. Each seeds the draft; `TryAddAsync(1, …)` lets one release 1 in, and the other finds the number taken and does nothing more. Before it reads the pack, `ContentSeeder` asks `IReleaseStore.CurrentAsync`: a release added since (by staff, or by another instance) makes it ready whatever its own pack holds.
 
 ### Why the store, not the pack, is where content lives
 

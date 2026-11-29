@@ -34,7 +34,7 @@ Each route below is under `/api/v1/admin`, is described in the OpenAPI document 
 | `GET /documents/{id}` | — | 200 `{ id, kind, body, eTag, savedBy, savedAt }` and `ETag`; 404 |
 | `PUT /documents/{id}` | body `{ kind, body }`; `If-Match` | 201 new or 200 changed `{ id, kind, eTag, savedBy, savedAt }` and `ETag`; 400; 409; 412; 428 |
 | `DELETE /documents/{id}` | `If-Match` | 204; 404; 409; 412; 428 |
-| `POST /changes` | body `{ save: [{ id, kind, body, ifMatch? }], remove: [{ id, ifMatch? }], replaceAll? }` | 200 `{ saved: [{ id, kind, eTag }], removed }`; 400; 409; 412 |
+| `POST /changes` | body `{ save: [{ id, kind, body, ifMatch? }], remove: [{ id, ifMatch? }], replaceAll? }` | 200 `{ saved: [{ id, kind, eTag }], removed }`; 400; 409; 412; 428 |
 | `POST /checks` | the same body as `POST /changes` | 200 `{ passes, problems: [{ document, path, code, message }] }`; saves nothing |
 | `GET /preview/manifest`, `/preview/activities/{id}`, `/preview/lessons/{id}`, `/preview/documents/{id}` | — | the public shapes, from the draft, with `contentVersion` `"draft"` |
 | `GET /export` | — | 200 `{ documents: [{ id, kind, body }], assets: [{ path, hash, size, type }] }` |

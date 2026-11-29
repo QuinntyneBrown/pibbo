@@ -43,7 +43,10 @@ loop until written; at most 3 retries
   alt an ifMatch that was given is not current
     handler --> api : PreconditionFailed
     api --> site : 412; nothing is saved [L2-041 #3]
-  else every ifMatch given passes
+  else an item for a document that exists has no ifMatch, and replaceAll is not set
+    handler --> api : PreconditionRequired
+    api --> site : 428; nothing is saved [L2-041 #3]
+  else every ifMatch passes
     handler -> handler : Build the ContentSet the change would leave
     handler -> checker : Check(set)
     checker --> handler : ContentProblem list

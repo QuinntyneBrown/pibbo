@@ -7,6 +7,7 @@ namespace Pibbo.Api.AcceptanceTests;
 public sealed class TransportAndHeadersTests : IDisposable
 {
     private const string FrontendOrigin = "https://pibbo.example";
+    private const string AdminOrigin = "https://admin.pibbo.example";
 
     private readonly PibboApiFactory _factory = new PibboApiFactory().WithSetting("Cors:FrontendOrigin", FrontendOrigin);
 
@@ -109,6 +110,60 @@ public sealed class TransportAndHeadersTests : IDisposable
         Assert.DoesNotContain("POST", allowed);
     }
 
+    // #3 ... and only the configured administration origin to call /api/v1/admin; with none configured, none is allowed.
+    [Fact]
+    public async Task Given_a_preflight_from_the_administration_origin_When_made_Then_it_may_call_the_admin_API_with_If_Match()
+    {
+        using var factory = new PibboApiFactory().WithSetting("Cors:FrontendOrigin", FrontendOrigin).WithSetting("Cors:AdminOrigin", AdminOrigin);
+
+        var response = await PreflightAsync(factory, "/api/v1/admin/documents/interface", AdminOrigin, "PUT", "authorization,content-type,if-match");
+
+        Assert.Equal(AdminOrigin, Assert.Single(response.Headers.GetValues("Access-Control-Allow-Origin")));
+        Assert.Contains("PUT", string.Join(',', response.Headers.GetValues("Access-Control-Allow-Methods")));
+        var headers = string.Join(',', response.Headers.GetValues("Access-Control-Allow-Headers")).ToLowerInvariant();
+        Assert.Contains("if-match", headers);
+        Assert.Contains("authorization", headers);
+        Assert.False(response.Headers.Contains("Access-Control-Allow-Credentials"));
+    }
+
+    [Fact]
+    public async Task Given_a_call_from_the_administration_origin_When_answered_Then_ETag_and_Location_are_exposed_to_it()
+    {
+        using var factory = new PibboApiFactory().WithSetting("Cors:AdminOrigin", AdminOrigin);
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/admin/documents/interface");
+        request.Headers.Add("Origin", AdminOrigin);
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", AdminTokens.Editor());
+
+        var response = await factory.CreateHttpsClient().SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(AdminOrigin, Assert.Single(response.Headers.GetValues("Access-Control-Allow-Origin")));
+        var exposed = string.Join(',', response.Headers.GetValues("Access-Control-Expose-Headers")).ToLowerInvariant();
+        Assert.Contains("etag", exposed);
+        Assert.Contains("location", exposed);
+    }
+
+    [Theory]
+    [InlineData("/api/v1/admin/documents/interface", FrontendOrigin)]
+    [InlineData("/api/v1/content/manifest", AdminOrigin)]
+    [InlineData("/api/v1/admin/documents/interface", "https://elsewhere.example")]
+    public async Task Given_an_origin_another_path_belongs_to_When_it_calls_that_path_Then_CORS_does_not_allow_it(string path, string origin)
+    {
+        using var factory = new PibboApiFactory().WithSetting("Cors:FrontendOrigin", FrontendOrigin).WithSetting("Cors:AdminOrigin", AdminOrigin);
+
+        var response = await PreflightAsync(factory, path, origin, "GET", "authorization");
+
+        Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
+    [Fact]
+    public async Task Given_no_administration_origin_is_configured_When_a_site_calls_the_admin_API_Then_CORS_allows_none()
+    {
+        var response = await PreflightAsync(_factory, "/api/v1/admin/documents/interface", AdminOrigin, "PUT", "if-match");
+
+        Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
     // #4 Given more than 300 requests in one minute from one client, when the limit is passed,
     //    then 429 with Retry-After is returned.
     [Fact]
@@ -136,6 +191,15 @@ public sealed class TransportAndHeadersTests : IDisposable
     {
         var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/content/manifest");
         request.Headers.Add("Origin", origin);
+        return factory.CreateHttpsClient().SendAsync(request);
+    }
+
+    private static Task<HttpResponseMessage> PreflightAsync(PibboApiFactory factory, string path, string origin, string method, string headers)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Options, path);
+        request.Headers.Add("Origin", origin);
+        request.Headers.Add("Access-Control-Request-Method", method);
+        request.Headers.Add("Access-Control-Request-Headers", headers);
         return factory.CreateHttpsClient().SendAsync(request);
     }
 }

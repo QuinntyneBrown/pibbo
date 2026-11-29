@@ -7,7 +7,7 @@ public enum ContentOutcome
     Unavailable,
 }
 
-/// <summary>What a query found, or why it found nothing. The API maps each outcome to a status.</summary>
+/// <summary>What a read found, with its ETag, or why it found nothing. The API maps each outcome to a status.</summary>
 public sealed record ContentResult<T>(ContentOutcome Outcome, T? Value = null, string? ETag = null)
     where T : class
 {

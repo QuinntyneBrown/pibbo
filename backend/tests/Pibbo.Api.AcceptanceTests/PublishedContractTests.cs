@@ -1,4 +1,4 @@
-// Traces to: L2-027
+// Traces to: L2-027, L2-046
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -12,8 +12,8 @@ public sealed class PublishedContractTests : IDisposable
 
     public void Dispose() => _factory.Dispose();
 
-    // #5 (the backend's half) Given the OpenAPI document, when the build runs, then it fails if
-    //    the API has drifted from the published document a client is generated from.
+    // L2-027 #5 and L2-046 #1 (the backend's half) Given the published OpenAPI document, when the
+    //    build runs, then it fails if the API has drifted from the document a client is generated from.
     //    To publish a deliberate change: PIBBO_UPDATE_OPENAPI=1 dotnet test
     [Theory]
     [InlineData("v1")]
@@ -43,10 +43,10 @@ public sealed class PublishedContractTests : IDisposable
             .SelectMany(path => path.Value.EnumerateObject().Select(operation => (Method: operation.Name, Operation: operation.Value)))
             .ToArray();
 
-        Assert.Equal(3, operations.Length);
+        Assert.Equal(4, operations.Length);
         Assert.All(operations, operation => Assert.Equal("get", operation.Method));
         Assert.Equal(
-            new[] { "getActivity", "getLesson", "getManifest" },
+            new[] { "getActivity", "getDocument", "getLesson", "getManifest" },
             operations.Select(operation => operation.Operation.GetProperty("operationId").GetString()!).Order());
     }
 
@@ -55,8 +55,25 @@ public sealed class PublishedContractTests : IDisposable
     {
         var document = JsonDocument.Parse(await _factory.CreateHttpsClient().GetStringAsync("/openapi/admin.json")).RootElement;
 
-        var paths = document.GetProperty("paths").EnumerateObject().Select(path => path.Name).ToArray();
-        Assert.Equal(new[] { "/api/v1/admin/assets/{folder}/{path}", "/api/v1/admin/content/versions" }, paths.Order());
+        var paths = document.GetProperty("paths").EnumerateObject().ToArray();
+        Assert.Equal(
+            new[]
+            {
+                "/api/v1/admin/assets", "/api/v1/admin/assets/{folder}/{path}", "/api/v1/admin/changes", "/api/v1/admin/checks",
+                "/api/v1/admin/documents", "/api/v1/admin/documents/{id}", "/api/v1/admin/export", "/api/v1/admin/kinds",
+                "/api/v1/admin/kinds/{kind}", "/api/v1/admin/preview/activities/{id}", "/api/v1/admin/preview/documents/{id}",
+                "/api/v1/admin/preview/lessons/{id}", "/api/v1/admin/preview/manifest", "/api/v1/admin/releases",
+                "/api/v1/admin/releases/{number}", "/api/v1/admin/releases/{number}/restore",
+            },
+            paths.Select(path => path.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            new[]
+            {
+                "applyChanges", "checkChanges", "exportDraft", "getDraftAsset", "getDraftDocument", "getKind", "getRelease",
+                "listAssets", "listDocuments", "listKinds", "listReleases", "previewActivity", "previewDocument", "previewLesson",
+                "previewManifest", "publishRelease", "removeAsset", "removeDocument", "restoreRelease", "saveDocument", "uploadAsset",
+            },
+            paths.SelectMany(path => path.Value.EnumerateObject()).Select(operation => operation.Value.GetProperty("operationId").GetString()!).Order(StringComparer.Ordinal));
         Assert.Equal("bearer", document.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer").GetProperty("scheme").GetString());
         Assert.True(document.GetProperty("security")[0].TryGetProperty("Bearer", out _));
     }

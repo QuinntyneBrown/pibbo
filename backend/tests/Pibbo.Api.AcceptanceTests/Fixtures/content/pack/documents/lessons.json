@@ -1,0 +1,15 @@
+{
+  "id": "lessons",
+  "kind": "lessons",
+  "body": {
+    "lessons": [
+      {
+        "id": "first-sounds",
+        "kicker": "Lesson 1",
+        "title": "First sounds",
+        "recording": "/recordings/home/first-sounds.wav",
+        "activities": ["count-the-toys", "sound-it-out"]
+      }
+    ]
+  }
+}

@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Pibbo content API",
-    "description": "Read-only, versioned content for Pibbo: activities, lessons and the manifest of pictures and recordings. It accepts GET and HEAD only, sets no cookie and holds nothing about a child. Errors are RFC 9457 problem details.",
+    "description": "Read-only, versioned content for Pibbo: the release now served, as a manifest, activities, lessons and documents, each with every picture and recording it names. It accepts GET and HEAD only, sets no cookie and holds nothing about a child. Errors are RFC 9457 problem details.",
     "version": "v1"
   },
   "paths": {
@@ -11,8 +11,8 @@
         "tags": [
           "Content"
         ],
-        "summary": "The index of the content version now served.",
-        "description": "Carries an ETag. Send it back as If-None-Match to get 304 while nothing has changed.",
+        "summary": "The index of the release now served.",
+        "description": "Lists every document with its ETag and every picture and recording with its hash, so a client fetches only what changed. Carries the release\u0027s ETag: send it back as If-None-Match to get 304 while nothing has changed.",
         "operationId": "getManifest",
         "responses": {
           "200": {
@@ -46,7 +46,7 @@
         "tags": [
           "Content"
         ],
-        "summary": "One activity.",
+        "summary": "One activity, with all of its content and every file it names.",
         "operationId": "getActivity",
         "parameters": [
           {
@@ -168,6 +168,70 @@
           }
         }
       }
+    },
+    "/api/v1/documents/{id}": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Any published document: the catalogue, the interface text, the lessons, the numbers, the words and sounds.",
+        "operationId": "getDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -175,51 +239,165 @@
       "ActivityResponse": {
         "required": [
           "id",
-          "group",
-          "name",
-          "glyph",
-          "recording",
+          "kind",
+          "content",
           "pictures",
           "recordings"
         ],
         "type": "object",
         "properties": {
           "id": {
+            "type": "string"
+          },
+          "kind": {
             "type": "string",
-            "description": "The activity\u0027s id."
+            "description": "The activity\u0027s kind, which says what its content holds and which screen plays it."
           },
           "group": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The id of the group Home shows it in."
           },
           "name": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The name, shown and given as the text alternative."
           },
           "glyph": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The short picture-like text drawn on its card."
           },
           "recording": {
-            "type": "string",
-            "description": "The path of the recording that speaks the name."
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The path of the recording that speaks the name. Home plays it, so the catalogue document lists it, not \u0060recordings\u0060."
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The screen it opens."
+          },
+          "content": {
+            "type": "object",
+            "description": "The activity\u0027s content: every word, sound, number, line and limit its rounds use. Matches the kind\u0027s definition."
+          },
+          "numbers": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SpokenNumberResponse"
+            },
+            "description": "Every number the activity can say, by numeral."
           },
           "pictures": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "The paths of the pictures to have ready before a round is shown."
+            "description": "The paths of the pictures to have ready before its first round."
           },
           "recordings": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "The paths of the recordings to have ready before a round is shown."
+            "description": "The paths of the recordings to have ready before its first round: every recording its content and numbers name."
           }
         },
-        "description": "An activity: its name as shown and spoken, and the pictures and recordings it needs."
+        "description": "An activity: its catalogue entry, its kind and all of its content, and every file it names."
+      },
+      "AssetSummaryResponse": {
+        "required": [
+          "path",
+          "hash",
+          "size",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "hash": {
+            "type": "string",
+            "description": "SHA-256 of the bytes, in hex. The file is served with it as its ETag."
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Size in bytes.",
+            "format": "int64"
+          },
+          "type": {
+            "type": "string",
+            "description": "The content type."
+          }
+        },
+        "description": "A picture or recording: its path, the hash of its bytes (also its ETag), its size and type."
+      },
+      "DocumentResponse": {
+        "required": [
+          "id",
+          "kind",
+          "content",
+          "pictures",
+          "recordings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "The document\u0027s kind, which says what its content holds."
+          },
+          "content": {
+            "type": "object",
+            "description": "The document\u0027s content. Matches the kind\u0027s definition."
+          },
+          "numbers": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SpokenNumberResponse"
+            },
+            "description": "Every number the document can say, by numeral."
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The paths of the pictures to have ready before its first round."
+          },
+          "recordings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The paths of the recordings to have ready before its first round."
+          }
+        },
+        "description": "A document: its kind and its content with every embedded reference filled in, and every file it names."
       },
       "HttpValidationProblemDetails": {
         "type": "object",
@@ -271,23 +449,26 @@
       "LessonResponse": {
         "required": [
           "id",
-          "name",
+          "kicker",
+          "title",
           "recording",
           "activities"
         ],
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "description": "The lesson\u0027s id."
+            "type": "string"
           },
-          "name": {
+          "kicker": {
             "type": "string",
-            "description": "The name, shown and given as the text alternative."
+            "description": "The small line above the title."
+          },
+          "title": {
+            "type": "string"
           },
           "recording": {
             "type": "string",
-            "description": "The path of the recording that speaks the name."
+            "description": "The path of the recording that speaks the title."
           },
           "activities": {
             "type": "array",
@@ -297,13 +478,13 @@
             "description": "The ids of its activities, in order."
           }
         },
-        "description": "A lesson: activities in the order a child meets them."
+        "description": "A lesson: the activities a child meets in it, in order."
       },
       "ManifestActivityResponse": {
         "required": [
           "id",
-          "group",
-          "name"
+          "kind",
+          "eTag"
         ],
         "type": "object",
         "properties": {
@@ -311,21 +492,57 @@
             "type": "string",
             "description": "The activity\u0027s id: GET /api/v1/activities/{id} returns it."
           },
-          "group": {
+          "kind": {
             "type": "string",
-            "description": "The id of the group Home shows it in."
+            "description": "The activity\u0027s kind."
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the group Home shows it in, from the catalogue."
           },
           "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name, shown and given as the text alternative, from the catalogue."
+          },
+          "eTag": {
             "type": "string",
-            "description": "The name, shown and given as the text alternative."
+            "description": "The ETag GET /api/v1/activities/{id} answers with."
           }
         },
         "description": "An activity as the manifest lists it."
       },
+      "ManifestDocumentResponse": {
+        "required": [
+          "id",
+          "kind",
+          "eTag"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The document\u0027s id: GET /api/v1/documents/{id} returns it."
+          },
+          "kind": {
+            "type": "string"
+          },
+          "eTag": {
+            "type": "string",
+            "description": "The ETag GET /api/v1/documents/{id} answers with."
+          }
+        },
+        "description": "A document as the manifest lists it."
+      },
       "ManifestLessonResponse": {
         "required": [
           "id",
-          "name"
+          "title"
         ],
         "type": "object",
         "properties": {
@@ -333,9 +550,8 @@
             "type": "string",
             "description": "The lesson\u0027s id: GET /api/v1/lessons/{id} returns it."
           },
-          "name": {
-            "type": "string",
-            "description": "The name, shown and given as the text alternative."
+          "title": {
+            "type": "string"
           }
         },
         "description": "A lesson as the manifest lists it."
@@ -345,37 +561,53 @@
           "contentVersion",
           "activities",
           "lessons",
+          "documents",
           "assets"
         ],
         "type": "object",
         "properties": {
           "contentVersion": {
             "type": "string",
-            "description": "The version of the content this manifest lists."
+            "description": "The release number, as text (\u00223\u0022); \u0022draft\u0022 in a preview."
+          },
+          "publishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the release was published. Absent in a preview.",
+            "format": "date-time"
           },
           "activities": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ManifestActivityResponse"
             },
-            "description": "Every activity, in the order Home shows them."
+            "description": "The activities, in the order Home offers them."
           },
           "lessons": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ManifestLessonResponse"
             },
-            "description": "Every lesson."
+            "description": "The lessons, in order."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManifestDocumentResponse"
+            },
+            "description": "Every document, by id."
           },
           "assets": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/AssetSummaryResponse"
             },
-            "description": "The path of every picture and recording this version needs."
+            "description": "Every picture and recording, by path."
           }
         },
-        "description": "The index of one content version."
+        "description": "The index of the release now served: every activity, lesson, document and file, each with what tells a client it changed."
       },
       "ProblemDetails": {
         "type": "object",
@@ -414,6 +646,31 @@
             ]
           }
         }
+      },
+      "SpokenNumberResponse": {
+        "required": [
+          "word",
+          "recording"
+        ],
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "description": "The number in words."
+          },
+          "recording": {
+            "type": "string",
+            "description": "The path of the recording that says it."
+          },
+          "beat": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The path of the recording that says it over one beat of the dance, when there is one."
+          }
+        },
+        "description": "A number a document can say, so no path of a recording is built in code."
       }
     }
   },

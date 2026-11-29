@@ -3,7 +3,6 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using Pibbo.Api.AcceptanceTests.Support;
 
 namespace Pibbo.Api.AcceptanceTests;
@@ -34,7 +33,12 @@ public sealed class ContentAdministrationTests : IDisposable
     public static TheoryData<string, string> AdminEndpoints() => new()
     {
         { "PUT", "/api/v1/admin/assets/recordings/words/cat.mp3" },
-        { "POST", "/api/v1/admin/content/versions" },
+        { "GET", "/api/v1/admin/kinds" },
+        { "GET", "/api/v1/admin/documents" },
+        { "PUT", "/api/v1/admin/documents/interface" },
+        { "POST", "/api/v1/admin/changes" },
+        { "POST", "/api/v1/admin/releases" },
+        { "GET", "/api/v1/admin/export" },
     };
 
     // #1 Given no token, when an admin endpoint is called, then 401 is returned.
@@ -46,7 +50,7 @@ public sealed class ContentAdministrationTests : IDisposable
 
         await ProblemAssert.IsProblemAsync(response, HttpStatusCode.Unauthorized);
         Assert.Contains(response.Headers.WwwAuthenticate, challenge => challenge.Scheme == "Bearer");
-        Assert.False(File.Exists(Path.Combine(_root, "assets", "recordings", "words", "cat.mp3")));
+        Assert.False(Directory.Exists(_factory.BlobsRoot) && Directory.EnumerateFiles(_factory.BlobsRoot, "*", SearchOption.AllDirectories).Any(file => File.ReadAllBytes(file).SequenceEqual(SampleFiles.Mp3())));
     }
 
     public static TheoryData<string> TokensThatAreNotTrusted() => new()
@@ -93,21 +97,25 @@ public sealed class ContentAdministrationTests : IDisposable
     }
 
     // #3 Given an uploaded file, when received, then its type is checked by content sniffing
-    //    (audio/mpeg, audio/ogg, image/webp, sanitised image/svg+xml), its size is capped
-    //    (audio 1 MB, image 2 MB), and anything else is rejected with 415 or 413.
+    //    (audio/mpeg, audio/ogg, audio/wav, image/webp, image/jpeg, sanitised image/svg+xml), its
+    //    size is capped (audio 1 MB, image 2 MB), and anything else is rejected with 415 or 413.
     public static TheoryData<string, byte[], string> AcceptedUploads() => new()
     {
         { "/recordings/words/cat.mp3", SampleFiles.Mp3(), "audio/mpeg" },
         { "/recordings/words/cat-frame.mp3", SampleFiles.Mp3WithoutTag(), "audio/mpeg" },
         { "/recordings/words/cat.ogg", SampleFiles.Ogg(), "audio/ogg" },
+        { "/recordings/words/new.wav", SampleFiles.Wav(), "audio/wav" },
         { "/pictures/words/cat.webp", SampleFiles.Webp(), "image/webp" },
+        { "/pictures/words/cat.jpg", SampleFiles.Jpeg(), "image/jpeg" },
+        { "/recordings/words/largest.wav", SampleFiles.Wav(SampleFiles.OneMegabyte), "audio/wav" },
+        { "/pictures/words/largest.jpg", SampleFiles.Jpeg(2 * SampleFiles.OneMegabyte), "image/jpeg" },
         { "/pictures/words/upload.svg", SampleFiles.Svg(), "image/svg+xml" },
         { "/recordings/words/largest.mp3", SampleFiles.Mp3(SampleFiles.OneMegabyte), "audio/mpeg" },
         { "/pictures/words/largest.webp", SampleFiles.Webp(2 * SampleFiles.OneMegabyte), "image/webp" },
     };
 
     [Theory]
-    [MemberData(nameof(AcceptedUploads))]
+    [MemberData(nameof(AcceptedUploads), DisableDiscoveryEnumeration = true)]
     public async Task Given_an_allowed_file_within_its_size_When_uploaded_Then_it_is_stored_and_served(
         string path,
         byte[] file,
@@ -118,10 +126,11 @@ public sealed class ContentAdministrationTests : IDisposable
         var response = await admin.PutAsync($"/api/v1/admin/assets{path}", Bytes(file, "application/octet-stream"));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(new Uri(path, UriKind.Relative), response.Headers.Location);
-        var served = await _factory.CreateHttpsClient().GetAsync(path);
+        Assert.Equal(new Uri($"/api/v1/admin/assets{path}", UriKind.Relative), response.Headers.Location);
+        var served = await admin.GetAsync($"/api/v1/admin/assets{path}");
         Assert.Equal(HttpStatusCode.OK, served.StatusCode);
         Assert.Equal(contentType, served.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(file, await served.Content.ReadAsByteArrayAsync());
     }
 
     [Fact]
@@ -133,7 +142,7 @@ public sealed class ContentAdministrationTests : IDisposable
         var response = await admin.PutAsync("/api/v1/admin/assets/recordings/words/cat.ogg", Bytes(SampleFiles.Ogg(128), "audio/ogg"));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(128, (await _factory.CreateHttpsClient().GetByteArrayAsync("/recordings/words/cat.ogg")).Length);
+        Assert.Equal(128, (await admin.GetByteArrayAsync("/api/v1/admin/assets/recordings/words/cat.ogg")).Length);
     }
 
     public static TheoryData<string, byte[], string> UnsupportedUploads() => new()
@@ -141,6 +150,9 @@ public sealed class ContentAdministrationTests : IDisposable
         // The declared type is never trusted: each of these says it is something it is not.
         { "/recordings/words/cat.mp3", SampleFiles.Wav(), "audio/mpeg" },
         { "/recordings/words/cat.wav", SampleFiles.Mp3(), "audio/wav" },
+        { "/recordings/words/cat.wav", SampleFiles.Webp(), "audio/wav" },
+        { "/pictures/words/cat.webp", SampleFiles.Wav(), "image/webp" },
+        { "/pictures/words/cat.jpg", SampleFiles.Webp(), "image/jpeg" },
         { "/pictures/words/cat.jpg", SampleFiles.Png(), "image/jpeg" },
         { "/pictures/words/cat.webp", SampleFiles.Png(), "image/webp" },
         { "/recordings/words/cat.mp3", Encoding.UTF8.GetBytes("just some text"), "audio/mpeg" },
@@ -154,6 +166,8 @@ public sealed class ContentAdministrationTests : IDisposable
         { "/pictures/words/cat.mp3", SampleFiles.Mp3(), "audio/mpeg" },
         { "/recordings/words/cat.svg", SampleFiles.Svg(), "image/svg+xml" },
         { "/recordings/words/cat", SampleFiles.Mp3(), "audio/mpeg" },
+        { "/pictures/words/cat.jpg", SampleFiles.Wav(), "image/jpeg" },
+        { "/recordings/words/cat.wav", SampleFiles.Jpeg(), "audio/wav" },
     };
 
     [Theory]
@@ -168,20 +182,22 @@ public sealed class ContentAdministrationTests : IDisposable
         var response = await admin.PutAsync($"/api/v1/admin/assets{path}", Bytes(file, declared));
 
         await ProblemAssert.IsProblemAsync(response, HttpStatusCode.UnsupportedMediaType);
-        Assert.False(File.Exists(Path.Combine(_root, "assets", path.TrimStart('/'))));
+        await AssertNotKeptAsync(admin, path, file);
     }
 
     public static TheoryData<string, byte[]> UploadsTooLarge() => new()
     {
         { "/recordings/words/big.mp3", SampleFiles.Mp3(SampleFiles.OneMegabyte + 1) },
         { "/recordings/words/big.ogg", SampleFiles.Ogg(SampleFiles.OneMegabyte + 1) },
+        { "/recordings/words/big.wav", SampleFiles.Wav(SampleFiles.OneMegabyte + 1) },
+        { "/pictures/words/big.jpg", SampleFiles.Jpeg((2 * SampleFiles.OneMegabyte) + 1) },
         { "/pictures/words/big.webp", SampleFiles.Webp((2 * SampleFiles.OneMegabyte) + 1) },
         { "/pictures/words/big.svg", SampleFiles.SvgOfSize((2 * SampleFiles.OneMegabyte) + 1) },
         { "/pictures/words/huge.webp", SampleFiles.Webp(5 * SampleFiles.OneMegabyte) },
     };
 
     [Theory]
-    [MemberData(nameof(UploadsTooLarge))]
+    [MemberData(nameof(UploadsTooLarge), DisableDiscoveryEnumeration = true)]
     public async Task Given_a_file_over_its_size_cap_When_uploaded_Then_413_and_nothing_is_stored(string path, byte[] file)
     {
         var admin = _factory.CreateAdminClient(AdminTokens.Editor());
@@ -189,7 +205,7 @@ public sealed class ContentAdministrationTests : IDisposable
         var response = await admin.PutAsync($"/api/v1/admin/assets{path}", Bytes(file, "application/octet-stream"));
 
         await ProblemAssert.IsProblemAsync(response, HttpStatusCode.RequestEntityTooLarge);
-        Assert.False(File.Exists(Path.Combine(_root, "assets", path.TrimStart('/'))));
+        await AssertNotKeptAsync(admin, path, file);
     }
 
     [Theory]
@@ -209,6 +225,8 @@ public sealed class ContentAdministrationTests : IDisposable
             $"Expected 400 or 404, got {(int)response.StatusCode}.");
         Assert.Empty(Directory.EnumerateFiles(_root, "*.mp3", SearchOption.AllDirectories));
         Assert.False(File.Exists(Path.Combine(Path.GetDirectoryName(_root)!, "escape.mp3")));
+        Assert.False(Directory.Exists(_factory.BlobsRoot) && Directory.EnumerateFiles(_factory.BlobsRoot, "*", SearchOption.AllDirectories)
+            .Any(file => File.ReadAllBytes(file).SequenceEqual(SampleFiles.Mp3())));
     }
 
     [Fact]
@@ -232,7 +250,7 @@ public sealed class ContentAdministrationTests : IDisposable
         var response = await admin.PutAsync("/api/v1/admin/assets/pictures/words/unsafe.svg", Bytes(unsafeSvg, "image/svg+xml"));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var served = await _factory.CreateHttpsClient().GetStringAsync("/pictures/words/unsafe.svg");
+        var served = await admin.GetStringAsync("/api/v1/admin/assets/pictures/words/unsafe.svg");
         foreach (var gone in new[] { "<script", "alert", "onclick", "onload", "elsewhere.example", "foreignObject", "<style", "javascript:", "<set" })
         {
             Assert.DoesNotContain(gone, served, StringComparison.OrdinalIgnoreCase);
@@ -244,76 +262,58 @@ public sealed class ContentAdministrationTests : IDisposable
         Assert.Contains("<path", served);
     }
 
-    // #4 Given text content (words, sentences), when saved, then it is validated against a
-    //    character allow-list and a maximum of 80 characters.
+    // #4 Given text content (words, sentences, lines, interface text), when saved, then it is
+    //    validated against a character allow-list and a maximum of 80 characters.
     [Fact]
     [Trait("Category", "Critical")]
-    public async Task Given_reviewed_content_When_an_editor_publishes_it_Then_it_is_served_as_the_new_version()
+    public async Task Given_interface_text_on_the_allow_list_When_an_editor_saves_and_publishes_it_Then_it_is_served()
     {
         var admin = _factory.CreateAdminClient(AdminTokens.Editor());
-        var content = FixtureContent("test-2");
-        content["activities"]![0]!["name"] = "Count the ducks!";
+        var read = await admin.GetAsync("/api/v1/admin/documents/interface");
 
-        var response = await admin.PostAsJsonAsync("/api/v1/admin/content/versions", content);
+        var saved = await SaveInterfaceAsync(admin, read.Headers.ETag!.Tag, "Count the ducks!");
+        var published = await admin.PostAsJsonAsync("/api/v1/admin/releases", new { note = "Ducks." });
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(new Uri("/api/v1/content/manifest", UriKind.Relative), response.Headers.Location);
-        var published = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
-        Assert.Equal("test-2", published.GetProperty("contentVersion").GetString());
-
-        var manifest = await _factory.CreateHttpsClient().GetAsync("/api/v1/content/manifest");
-        Assert.Equal(published.GetProperty("eTag").GetString(), manifest.Headers.ETag!.Tag);
-        var activity = await _factory.CreateHttpsClient().GetFromJsonAsync<JsonElement>("/api/v1/activities/count-the-toys");
-        Assert.Equal("Count the ducks!", activity.GetProperty("name").GetString());
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, published.StatusCode);
+        var served = await _factory.CreateHttpsClient().GetFromJsonAsync<JsonElement>("/api/v1/documents/interface");
+        Assert.Equal("Count the ducks!", served.GetProperty("content").GetProperty("home").GetProperty("title").GetString());
     }
 
-    [Fact]
-    public async Task Given_an_uploaded_recording_When_content_naming_it_is_published_Then_it_is_served()
+    public static TheoryData<string, string> TextThatIsNotAllowed() => new()
     {
-        var admin = _factory.CreateAdminClient(AdminTokens.Editor());
-        await admin.PutAsync("/api/v1/admin/assets/recordings/home/count-the-ducks.ogg", Bytes(SampleFiles.Ogg(), "audio/ogg"));
-        var content = FixtureContent("test-2");
-        content["activities"]![0]!["recording"] = "/recordings/home/count-the-ducks.ogg";
-
-        var response = await admin.PostAsJsonAsync("/api/v1/admin/content/versions", content);
-
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var manifest = await _factory.CreateHttpsClient().GetFromJsonAsync<JsonElement>("/api/v1/content/manifest");
-        Assert.Contains(
-            "/recordings/home/count-the-ducks.ogg",
-            manifest.GetProperty("assets").EnumerateArray().Select(asset => asset.GetString()));
-    }
-
-    public static TheoryData<string, string, string> TextThatIsNotAllowed() => new()
-    {
-        { "name", new string('a', 81), "80" },
-        { "name", "<b>Count</b>", "allowed" },
-        { "name", "Count the toys 😀", "allowed" },
-        { "name", "Count\nthe toys", "allowed" },
-        { "name", "{{constructor.constructor('alert(1)')()}}", "allowed" },
-        { "name", "   ", "1 to 80" },
-        { "glyph", "<img src=x onerror=alert(1)>", "allowed" },
-        { "glyph", "javascript:alert(1)", "allowed" },
+        { new string('a', 81), "text-length" },
+        { "<b>Count</b>", "text-characters" },
+        { "Count the toys 😀", "text-characters" },
+        { "Count\nthe toys", "text-characters" },
+        { "{{constructor.constructor('alert(1)')()}}", "text-characters" },
+        { "   ", "text-characters" },
+        { "<img src=x onerror=alert(1)>", "text-characters" },
+        { "javascript:alert(1)", "text-characters" },
+        { "Count (the) toys", "text-characters" },
+        { "Count the toys ", "text-characters" },
     };
 
     [Theory]
     [MemberData(nameof(TextThatIsNotAllowed))]
-    public async Task Given_text_outside_the_allow_list_or_over_80_characters_When_published_Then_400_naming_the_field(
-        string field,
-        string text,
-        string said)
+    public async Task Given_text_outside_the_allow_list_or_over_80_characters_When_saved_Then_400_naming_the_field(string text, string code)
     {
         var admin = _factory.CreateAdminClient(AdminTokens.Editor());
-        var content = FixtureContent("test-2");
-        content["activities"]![0]![field] = text;
+        var read = await admin.GetAsync("/api/v1/admin/documents/interface");
 
-        var response = await admin.PostAsJsonAsync("/api/v1/admin/content/versions", content);
+        var response = await SaveInterfaceAsync(admin, read.Headers.ETag!.Tag, text);
 
         var problem = await ProblemAssert.IsProblemAsync(response, HttpStatusCode.BadRequest);
-        var errors = problem.GetProperty("errors");
-        var messages = errors.GetProperty($"activities[0].{field}").EnumerateArray().Select(message => message.GetString()!);
-        Assert.Contains(messages, message => message.Contains(said));
-        await AssertStillServedAsync("test-1");
+        Assert.True(problem.GetProperty("errors").TryGetProperty("interface:home.title", out _), problem.GetRawText());
+        var found = Assert.Single(problem.GetProperty("problems").EnumerateArray());
+        Assert.Equal(code, found.GetProperty("code").GetString());
+        if (text.Trim().Length > 0)
+        {
+            Assert.DoesNotContain(text.Trim(), problem.GetRawText());
+        }
+
+        var after = await admin.GetAsync("/api/v1/admin/documents/interface");
+        Assert.Equal(read.Headers.ETag, after.Headers.ETag);
     }
 
     [Theory]
@@ -324,58 +324,34 @@ public sealed class ContentAdministrationTests : IDisposable
     [InlineData("s u _")]
     [InlineData("Let’s count, then clap!")]
     [InlineData("Élan's café")]
-    public async Task Given_text_inside_the_allow_list_When_published_Then_it_is_saved_as_written(string text)
+    [InlineData("Wait… “Ready?” — yes: go; 1/2 · 3")]
+    public async Task Given_text_inside_the_allow_list_When_saved_Then_it_is_kept_as_written(string text)
     {
         var admin = _factory.CreateAdminClient(AdminTokens.Editor());
-        var content = FixtureContent("test-2");
-        content["activities"]![0]!["glyph"] = text;
+        var read = await admin.GetAsync("/api/v1/admin/documents/interface");
 
-        var response = await admin.PostAsJsonAsync("/api/v1/admin/content/versions", content);
+        var response = await SaveInterfaceAsync(admin, read.Headers.ETag!.Tag, text);
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var activity = await _factory.CreateHttpsClient().GetFromJsonAsync<JsonElement>("/api/v1/activities/count-the-toys");
-        Assert.Equal(text, activity.GetProperty("glyph").GetString());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var document = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/documents/interface");
+        Assert.Equal(text, document.GetProperty("body").GetProperty("home").GetProperty("title").GetString());
     }
 
     [Fact]
-    public async Task Given_content_that_names_a_missing_file_or_activity_When_published_Then_400_and_the_last_version_stays_served()
+    public async Task Given_a_body_that_is_not_JSON_When_saved_Then_400_and_the_draft_is_unchanged()
     {
         var admin = _factory.CreateAdminClient(AdminTokens.Editor());
-        var content = FixtureContent("test-2");
-        content["activities"]![0]!["recording"] = "/recordings/home/missing.ogg";
-        content["lessons"]![0]!["activities"] = new JsonArray("no-such-activity");
+        var read = await admin.GetAsync("/api/v1/admin/documents/interface");
+        var request = new HttpRequestMessage(HttpMethod.Put, "/api/v1/admin/documents/interface")
+        {
+            Content = new StringContent("{ not json", Encoding.UTF8, "application/json"),
+        };
+        request.Headers.IfMatch.Add(read.Headers.ETag!);
 
-        var response = await admin.PostAsJsonAsync("/api/v1/admin/content/versions", content);
-
-        var problem = await ProblemAssert.IsProblemAsync(response, HttpStatusCode.BadRequest);
-        var errors = problem.GetProperty("errors");
-        Assert.True(errors.TryGetProperty("activities[0].recording", out _), errors.GetRawText());
-        Assert.True(errors.TryGetProperty("lessons[0].activities[0]", out _), errors.GetRawText());
-        await AssertStillServedAsync("test-1");
-    }
-
-    [Fact]
-    public async Task Given_a_version_already_published_When_it_is_published_again_Then_409()
-    {
-        var admin = _factory.CreateAdminClient(AdminTokens.Editor());
-        await _factory.CreateHttpsClient().GetAsync("/api/v1/content/manifest");
-
-        var response = await admin.PostAsJsonAsync("/api/v1/admin/content/versions", FixtureContent("test-1"));
-
-        await ProblemAssert.IsProblemAsync(response, HttpStatusCode.Conflict);
-    }
-
-    [Fact]
-    public async Task Given_a_body_that_is_not_JSON_When_published_Then_400()
-    {
-        var admin = _factory.CreateAdminClient(AdminTokens.Editor());
-
-        var response = await admin.PostAsync(
-            "/api/v1/admin/content/versions",
-            new StringContent("{ not json", Encoding.UTF8, "application/json"));
+        var response = await admin.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        await AssertStillServedAsync("test-1");
+        Assert.Equal(read.Headers.ETag, (await admin.GetAsync("/api/v1/admin/documents/interface")).Headers.ETag);
     }
 
     [Fact]
@@ -395,17 +371,26 @@ public sealed class ContentAdministrationTests : IDisposable
         });
     }
 
-    private JsonObject FixtureContent(string version)
+    private static Task<HttpResponseMessage> SaveInterfaceAsync(HttpClient admin, string eTag, string title)
     {
-        var content = JsonNode.Parse(File.ReadAllText(Path.Combine(PibboApiFactory.FixtureContentRoot, "content.json")))!.AsObject();
-        content["version"] = version;
-        return content;
+        var request = new HttpRequestMessage(HttpMethod.Put, "/api/v1/admin/documents/interface")
+        {
+            Content = JsonContent.Create(new
+            {
+                kind = "interface",
+                body = new { home = new { title, choose = "Choose a game" }, round = new { listen = "Listen" } },
+            }),
+        };
+        request.Headers.IfMatch.Add(new System.Net.Http.Headers.EntityTagHeaderValue(eTag));
+        return admin.SendAsync(request);
     }
 
-    private async Task AssertStillServedAsync(string version)
+    /// <summary>The library holds nothing at the path, or what it held before: never the file refused.</summary>
+    private static async Task AssertNotKeptAsync(HttpClient admin, string path, byte[] file)
     {
-        var manifest = await _factory.CreateHttpsClient().GetFromJsonAsync<JsonElement>("/api/v1/content/manifest");
-        Assert.Equal(version, manifest.GetProperty("contentVersion").GetString());
+        var kept = await admin.GetAsync($"/api/v1/admin/assets{path}");
+        var bytes = await kept.Content.ReadAsByteArrayAsync();
+        Assert.True(kept.StatusCode == HttpStatusCode.NotFound || !file.AsSpan().SequenceEqual(bytes));
     }
 
     private static ByteArrayContent Bytes(byte[] file, string declared)
@@ -418,8 +403,11 @@ public sealed class ContentAdministrationTests : IDisposable
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string method, string path) =>
         client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path)
         {
-            Content = method == "PUT"
-                ? Bytes(SampleFiles.Mp3(), "audio/mpeg")
-                : new StringContent("{}", Encoding.UTF8, "application/json"),
+            Content = method switch
+            {
+                "PUT" when path.Contains("/assets/") => Bytes(SampleFiles.Mp3(), "audio/mpeg"),
+                "GET" => null,
+                _ => new StringContent("{}", Encoding.UTF8, "application/json"),
+            },
         });
 }

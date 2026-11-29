@@ -1,16 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Pibbo.Application.Assets;
-using Pibbo.Application.Content;
+using Pibbo.Application.Abstractions;
 using Pibbo.Infrastructure.Assets;
-using Pibbo.Infrastructure.Content;
+using Pibbo.Infrastructure.Kinds;
 using Pibbo.Infrastructure.Persistence;
+using Pibbo.Infrastructure.Seeding;
+using Pibbo.Infrastructure.Stores;
 
 namespace Pibbo.Infrastructure;
 
 public static class InfrastructureServices
 {
-    /// <summary>The content database (SQLite), the store that reads it and the publisher that fills it.</summary>
+    /// <summary>
+    /// The content database (SQLite), the draft and release stores over it, the blob store on the
+    /// file system, the kinds read from files, and the seeding of an empty store from the pack.
+    /// </summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         ContentStoreOptions content,
@@ -18,11 +22,16 @@ public static class InfrastructureServices
     {
         services.AddSingleton(content);
         services.AddDbContext<ContentDbContext>(database => database.UseSqlite(connectionString));
-        services.AddSingleton<ContentPublisher>();
-        services.AddScoped<EfContentStore>();
-        services.AddScoped<IContentStore>(provider => provider.GetRequiredService<EfContentStore>());
-        services.AddScoped<IContentVersions, ContentVersionWriter>();
-        services.AddSingleton<IAssetStore, FileAssetStore>();
+        services.AddScoped<EfDraftStore>();
+        services.AddScoped<IDraftStore>(provider => provider.GetRequiredService<EfDraftStore>());
+        services.AddScoped<EfReleaseStore>();
+        services.AddScoped<IReleaseStore>(provider => provider.GetRequiredService<EfReleaseStore>());
+        services.AddSingleton<IBlobStore, FileBlobStore>();
+        services.AddSingleton<IKindSource, FileKindSource>();
+        services.AddSingleton<IPackFiles, PackFiles>();
+        services.AddSingleton<ContentPackReader>();
+        services.AddSingleton<ContentSeeder>();
+        services.AddSingleton<IContentStoreReadiness>(provider => provider.GetRequiredService<ContentSeeder>());
         return services;
     }
 }

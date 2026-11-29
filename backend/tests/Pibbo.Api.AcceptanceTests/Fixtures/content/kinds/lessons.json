@@ -1,0 +1,29 @@
+{
+  "kind": "lessons",
+  "title": "Guided lessons",
+  "singleton": "lessons",
+  "fields": {
+    "lessons": {
+      "type": "list",
+      "min": 1,
+      "max": 20,
+      "unique": "id",
+      "of": {
+        "type": "object",
+        "fields": {
+          "id": { "type": "id" },
+          "kicker": { "type": "text", "max": 32 },
+          "title": { "type": "text", "max": 40 },
+          "recording": { "type": "recording" },
+          "activities": {
+            "type": "list",
+            "min": 1,
+            "max": 6,
+            "unique": true,
+            "of": { "type": "ref", "to": "catalogue#activities", "by": "id" }
+          }
+        }
+      }
+    }
+  }
+}

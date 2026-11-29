@@ -1,0 +1,21 @@
+{
+  "kind": "numbers",
+  "title": "Numbers",
+  "singleton": "numbers",
+  "fields": {
+    "numbers": {
+      "type": "map",
+      "min": 1,
+      "max": 200,
+      "keys": { "type": "integer", "min": 0, "max": 1000 },
+      "of": {
+        "type": "object",
+        "fields": {
+          "word": { "type": "text", "max": 40 },
+          "recording": { "type": "recording" },
+          "beat": { "type": "recording", "required": false }
+        }
+      }
+    }
+  }
+}

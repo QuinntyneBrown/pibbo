@@ -12,14 +12,17 @@ services:
       Transport__RequireHttps: "false"
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       Cors__FrontendOrigin: ${PIBBO_FRONTEND_ORIGIN:-}
+      Cors__AdminOrigin: ${PIBBO_ADMIN_ORIGIN:-}
     ports:
       - target: 8080
         published: ${PIBBO_PORT:-8080}
     volumes:
-      # content.json and assets/. Writable, so editors can upload; read_only: true if they never do.
+      # The pictures and recordings the reviewed pack names, read once to seed an empty store.
+      # Uploads are kept by their hash in /data/blobs, never here.
       - type: bind
-        source: ${PIBBO_CONTENT_DIR:?set PIBBO_CONTENT_DIR to the folder holding content.json and assets/}
-        target: /app/content
+        source: ${PIBBO_CONTENT_DIR:?set PIBBO_CONTENT_DIR to the folder holding pictures/ and recordings/}
+        target: /app/content/assets
+        read_only: true
       - data:/data
     healthcheck:
       test: ["CMD", "dotnet", "Pibbo.Api.dll", "probe"]

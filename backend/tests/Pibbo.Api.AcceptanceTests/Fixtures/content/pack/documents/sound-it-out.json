@@ -1,0 +1,8 @@
+{
+  "id": "sound-it-out",
+  "kind": "sound-it-out",
+  "body": {
+    "words": ["cat", "dog"],
+    "hint": { "text": "Listen again.", "recording": "/recordings/read/listen.wav" }
+  }
+}

@@ -9,18 +9,40 @@ public static class HardeningServices
     public static bool IsProbe(PathString path) =>
         path.StartsWithSegments("/health") || path.StartsWithSegments(Observability.MetricsServices.ScrapePath);
 
-    /// <summary>CORS for the one configured frontend origin, the rate limit and the HTTPS redirect.</summary>
+    /// <summary>The CORS policy for every path outside <c>/api/v1/admin</c>: the frontend origin may read.</summary>
+    public const string FrontendPolicy = "Frontend";
+
+    /// <summary>The CORS policy for <c>/api/v1/admin</c>: the administration origin may call it.</summary>
+    public const string AdministrationPolicy = "Administration";
+
+    /// <summary>CORS for the configured frontend and administration origins, the rate limit and the HTTPS redirect.</summary>
     public static IServiceCollection AddHardening(this IServiceCollection services, IConfiguration configuration)
     {
         var frontendOrigin = configuration["Cors:FrontendOrigin"];
-        services.AddCors(cors => cors.AddDefaultPolicy(policy =>
+        var adminOrigin = configuration["Cors:AdminOrigin"];
+        services.AddCors(cors =>
         {
             // With no origin configured, none is allowed: the frontend is served from the same origin.
-            if (!string.IsNullOrWhiteSpace(frontendOrigin))
+            cors.AddPolicy(FrontendPolicy, policy =>
             {
-                policy.WithOrigins(frontendOrigin.TrimEnd('/')).WithMethods("GET", "HEAD");
-            }
-        }));
+                if (!string.IsNullOrWhiteSpace(frontendOrigin))
+                {
+                    policy.WithOrigins(frontendOrigin.TrimEnd('/')).WithMethods("GET", "HEAD");
+                }
+            });
+
+            // The administration site sends its token in a header, never a cookie, so no credentials are allowed.
+            cors.AddPolicy(AdministrationPolicy, policy =>
+            {
+                if (!string.IsNullOrWhiteSpace(adminOrigin))
+                {
+                    policy.WithOrigins(adminOrigin.TrimEnd('/'))
+                        .WithMethods("GET", "PUT", "POST", "DELETE")
+                        .WithHeaders("Authorization", "Content-Type", "If-Match")
+                        .WithExposedHeaders("ETag", "Location");
+                }
+            });
+        });
 
         var requestsPerMinute = configuration.GetValue("RateLimit:RequestsPerMinute", 300);
         services.AddRateLimiter(limiter =>
@@ -69,6 +91,18 @@ public static class HardeningServices
         });
 
         return services;
+    }
+
+    /// <summary>CORS by path: the administration policy under <c>/api/v1/admin</c>, the frontend policy everywhere else.</summary>
+    public static IApplicationBuilder UsePibboCors(this WebApplication app)
+    {
+        app.UseWhen(
+            context => Administration.AdministrationServices.IsAdministration(context.Request.Path),
+            branch => branch.UseCors(AdministrationPolicy));
+        app.UseWhen(
+            context => !Administration.AdministrationServices.IsAdministration(context.Request.Path),
+            branch => branch.UseCors(FrontendPolicy));
+        return app;
     }
 
     /// <summary>

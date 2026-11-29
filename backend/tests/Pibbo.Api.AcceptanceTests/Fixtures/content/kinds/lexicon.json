@@ -1,0 +1,33 @@
+{
+  "kind": "lexicon",
+  "title": "Words and sounds",
+  "singleton": "lexicon",
+  "fields": {
+    "sounds": {
+      "type": "map",
+      "min": 1,
+      "keys": { "type": "key" },
+      "of": {
+        "type": "object",
+        "fields": {
+          "letters": { "type": "text", "max": 3, "pattern": "^[a-z]{1,3}$" },
+          "recording": { "type": "recording" }
+        }
+      }
+    },
+    "words": {
+      "type": "map",
+      "min": 1,
+      "keys": { "type": "text", "max": 24, "pattern": "^[a-z]+$" },
+      "of": {
+        "type": "object",
+        "fields": {
+          "sounds": { "type": "list", "min": 1, "max": 12, "of": { "type": "ref", "to": "#sounds", "embed": true } },
+          "picture": { "type": "picture" },
+          "recording": { "type": "recording" }
+        }
+      }
+    }
+  },
+  "rules": [{ "rule": "word-spelling" }]
+}

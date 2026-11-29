@@ -47,7 +47,8 @@ const typeOf = (schema, where) => {
         return `readonly ${wrap(typeOf(schema.items, `${where}[]`))}[]`;
       case "object":
         if (schema.properties) fail(`${where}: a nested object; give it a schema of its own`);
-        if (!schema.additionalProperties) fail(`${where}: an object with no shape`);
+        // A free-form object: a document's content, whose shape its kind defines (content-kinds.ts).
+        if (!schema.additionalProperties) return "Readonly<Record<string, unknown>>";
         return `Readonly<Record<string, ${typeOf(schema.additionalProperties, `${where}{}`)}>>`;
       default:
         return fail(`${where}: unsupported type ${JSON.stringify(type)}`);

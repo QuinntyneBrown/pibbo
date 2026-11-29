@@ -1,0 +1,13 @@
+{
+  "id": "numbers",
+  "kind": "numbers",
+  "body": {
+    "numbers": {
+      "1": { "word": "one", "recording": "/recordings/numbers/1.wav" },
+      "2": { "word": "two", "recording": "/recordings/numbers/2.wav", "beat": "/recordings/numbers/5.wav" },
+      "3": { "word": "three", "recording": "/recordings/numbers/3.wav" },
+      "4": { "word": "four", "recording": "/recordings/numbers/4.wav" },
+      "5": { "word": "five", "recording": "/recordings/numbers/5.wav" }
+    }
+  }
+}

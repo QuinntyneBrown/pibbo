@@ -1,0 +1,18 @@
+{
+  "id": "lexicon",
+  "kind": "lexicon",
+  "body": {
+    "sounds": {
+      "c": { "letters": "c", "recording": "/recordings/sounds/c.wav" },
+      "a": { "letters": "a", "recording": "/recordings/sounds/a.wav" },
+      "t": { "letters": "t", "recording": "/recordings/sounds/t.wav" },
+      "d": { "letters": "d", "recording": "/recordings/sounds/d.wav" },
+      "o": { "letters": "o", "recording": "/recordings/sounds/o.wav" },
+      "g": { "letters": "g", "recording": "/recordings/sounds/g.wav" }
+    },
+    "words": {
+      "cat": { "sounds": ["c", "a", "t"], "picture": "/pictures/words/cat.svg", "recording": "/recordings/words/cat.wav" },
+      "dog": { "sounds": ["d", "o", "g"], "picture": "/pictures/words/dog.svg", "recording": "/recordings/words/dog.wav" }
+    }
+  }
+}
