@@ -42,3 +42,4 @@
 | [0038](0038-count-the-toys-scattered-spots-and-count-again.md) | Count the toys: scattered spots, and "count them again" starts the count afresh | Accepted; amends 0007 |
 | [0039](0039-check-game-moves-on-after-a-wrong-answer.md) | The check game moves on after a wrong answer: "Good try! On to the next one." | Accepted; amends 0027 |
 | [0040](0040-check-game-suggests-a-next-game.md) | The check game's results suggest a next game, and Try it opens it | Accepted; amends 0027 |
+| [0041](0041-the-childs-name-optional-and-device-only.md) | A grown-up may set the child's name, kept on the device and never said | Accepted; supersedes the no-name parts of 0006, 0013 and 0028; amends 0029 |

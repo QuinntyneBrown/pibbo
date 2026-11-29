@@ -1,6 +1,6 @@
 # 0013: Add together: a star and a moon, turns ended by Done, and Check
 
-**Status:** Accepted (journey 9)
+**Status:** Accepted (journey 9); the players' "never a name" amended by ADR 0041 (a grown-up's name after the star, shown only)
 
 ## Context
 

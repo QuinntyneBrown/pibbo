@@ -1,6 +1,6 @@
 # 0029: The grown-up gate and area: a corner padlock, three numbers in words, and Clear progress
 
-**Status:** Accepted (journey 24)
+**Status:** Accepted (journey 24); Clear progress also erases the child's name (ADR 0041)
 
 ## Context
 

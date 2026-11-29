@@ -1,6 +1,6 @@
 # 0006: Home's catalogue, placeholder activities and the tap rule
 
-**Status:** Accepted (journey 2)
+**Status:** Accepted (journey 2); the "no name" of #1 superseded by ADR 0041
 
 ## Context
 
