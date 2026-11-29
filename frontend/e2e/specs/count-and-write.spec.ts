@@ -5,11 +5,17 @@ import { CountAndWritePage } from '../pages/count-and-write.page';
 const HOME = ['/recordings/home/count.wav', '/recordings/home/count-and-write.wav'];
 const COUNT_ALONG = '/recordings/count/count-along.wav';
 const WHAT_NEXT = '/recordings/count/what-comes-next.wav';
+const LOVELY = '/recordings/count/lovely-writing.wav';
+const FOLLOW = '/recordings/count/follow-the-dots.wav';
+const WATCH = '/recordings/count/watch-me.wav';
+const THIS_IS = '/recordings/count/this-is.wav';
 const number = (n: number) => `/recordings/numbers/${n}.wav`;
 const oneTo = (n: number) => Array.from({ length: n }, (_, i) => number(i + 1));
 
 /** Seeds whose first round's target is 14, 7 and 2 (ADR 0045: targets 2 to 20). */
 const TARGET_14 = 17;
+const TARGET_7 = 12;
+const TARGET_2 = 7;
 
 interface Box {
   x: number;
@@ -277,5 +283,249 @@ test.describe('Count and write: the number keys, a tap-only fallback', () => {
     await count.action.press('Enter');
 
     await expect(count.answerBar).toHaveClass(/answer-bar--right/);
+  });
+});
+
+test.describe('Count and write: Check reads the strokes', () => {
+  test.use({ seed: TARGET_14 });
+
+  test('Given strokes that follow the dotted 14 roughly, when the child touches Check, then "fourteen" and "Lovely writing." are spoken, "14! Lovely writing." is shown with Next, and the target cell is filled @critical', async ({
+    page,
+    spoken,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    await count.trace([5, -4]);
+
+    await count.touch(count.action);
+
+    await expect(count.answerBar).toHaveClass(/answer-bar--right/);
+    await expect(count.message).toHaveText('14! Lovely writing.');
+    await expect(count.action).toHaveText(/Next/);
+    await expect(count.cell(14)).toHaveClass(/track__cell--done/);
+    await expect(count.cell(14)).toHaveAccessibleName('14, written');
+    await expect(count.padClear).toBeHidden();
+    await expect(count.useKeys).toBeDisabled();
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-2))
+      .toEqual([number(14), LOVELY]);
+
+    await count.touch(count.action);
+
+    await expect(count.progress).toHaveAttribute('aria-valuenow', '1');
+    await expect(count.done).toHaveCount(0);
+    await expect(count.ink).toHaveCount(0);
+    await expect(count.instruction).toHaveText(/^Count along! Tap 1\.$/);
+  });
+
+  test('Given strokes drawn in another order and direction, a little off the dots, when the child touches Check, then they are accepted', async ({
+    page,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    const outline = await count.outline();
+
+    await count.draw(
+      [...outline]
+        .reverse()
+        .map((stroke) => [...stroke].reverse().map(([x, y]) => [x - 6, y + 4] as const)),
+    );
+    await count.touch(count.action);
+
+    await expect(count.message).toHaveText('14! Lovely writing.');
+  });
+
+  test('Given strokes that do not make 14, when the child touches Check, then the strokes clear, "Try again. Follow the dots." is shown and spoken, and nothing counted is taken away', async ({
+    page,
+    spoken,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    await count.scribble();
+
+    await count.touch(count.action);
+
+    await expect(count.answerBar).toHaveClass(/answer-bar--hint/);
+    await expect(count.message).toHaveText('Try again. Follow the dots.');
+    await expect(count.ink).toHaveCount(0);
+    await expect(count.cell(14)).toHaveText('?');
+    await expect(count.done).toHaveCount(13);
+    await expect(count.action).toBeDisabled();
+    await expect(count.pibbo).toHaveAttribute('aria-label', /Pibbo/);
+    await expect.poll(async () => (await spoken.recordings()).slice(-1)).toEqual([FOLLOW]);
+
+    await count.trace();
+    await expect(count.action).toBeEnabled();
+    await count.touch(count.action);
+    await expect(count.message).toHaveText('14! Lovely writing.');
+  });
+
+  test('Given two wrong numerals, when the third is wrong, then Pibbo draws 14 over the dots and says "This is 14.", and Next starts the next round', async ({
+    page,
+    spoken,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    for (let i = 0; i < 2; i++) {
+      await count.scribble();
+      await count.touch(count.action);
+      await expect(count.ink).toHaveCount(0);
+    }
+
+    await count.scribble();
+    await count.touch(count.action);
+
+    await expect(count.answerBar).toHaveClass(/answer-bar--model/);
+    await expect(count.message).toHaveText('This is 14.');
+    await expect(count.model).toHaveCount(1);
+    await expect(count.surface).toHaveAccessibleName('14, written by Pibbo');
+    await expect(count.cell(14)).toHaveText('14');
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-2))
+      .toEqual([THIS_IS, number(14)]);
+
+    await count.touch(count.action);
+
+    await expect(count.progress).toHaveAttribute('aria-valuenow', '1');
+    await expect(count.model).toHaveCount(0);
+    await expect(count.instruction).toHaveText(/^Count along! Tap 1\.$/);
+  });
+});
+
+test.describe('Count and write: a wrong numeral on the number keys', () => {
+  test.use({ seed: TARGET_14 });
+
+  test('Given the number keys, when the child touches 1 then 4 and Check, then the answer is accepted and praised', async ({
+    page,
+    spoken,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    await count.openKeys();
+
+    await count.answer('14');
+
+    await expect(count.message).toHaveText('14! Lovely writing.');
+    await expect(count.keys.first()).toBeDisabled();
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-2))
+      .toEqual([number(14), LOVELY]);
+  });
+
+  test('Given the number keys, when the child touches 4 then 1 and Check, then the boxes clear and Pibbo lights 1 then 4, saying each, before the child writes again', async ({
+    page,
+    spoken,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    await count.openKeys();
+    await count.watchLitKeys();
+
+    await count.answer('41');
+
+    await expect(count.message).toHaveText('Watch me write it.');
+    await expect(count.filledSlots).toHaveCount(0);
+    await expect.poll(() => count.litKeys()).toEqual(['1', '4']);
+    await expect(count.litKey).toHaveCount(0);
+    await expect(count.key(1)).toBeEnabled();
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-6))
+      .toEqual([number(1), WATCH, number(1), number(4), WHAT_NEXT, number(14)]);
+  });
+
+  test('Given two wrong numerals on the keys, when the third is wrong, then Pibbo writes 14 in the boxes and says it', async ({
+    page,
+    spoken,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    await count.openKeys();
+    for (let i = 0; i < 2; i++) {
+      await count.answer('41');
+      await expect(count.key(4)).toBeEnabled();
+    }
+
+    await count.answer('41');
+
+    await expect(count.message).toHaveText('This is 14.');
+    await expect(count.answerSlots).toHaveText(['1', '4']);
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-2))
+      .toEqual([THIS_IS, number(14)]);
+  });
+});
+
+test.describe('Count and write: a one-digit target', () => {
+  test.use({ seed: TARGET_7 });
+
+  test('Given a target of 7, when the child counts 1 to 6 and traces 7, then it is accepted', async ({
+    page,
+    spoken,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+
+    expect(await count.countAlong()).toBe(7);
+    await expect(count.instruction).toHaveText('What comes next? Write 7.');
+    await count.trace();
+    await count.touch(count.action);
+
+    await expect(count.message).toHaveText('7! Lovely writing.');
+    await expect
+      .poll(() => spoken.recordings())
+      .toEqual([
+        ...HOME,
+        COUNT_ALONG,
+        number(1),
+        ...oneTo(6),
+        WHAT_NEXT,
+        number(7),
+        number(7),
+        LOVELY,
+      ]);
+  });
+});
+
+test.describe('Count and write: the smallest target', () => {
+  test.use({ seed: TARGET_2 });
+
+  test('Given a target of 2, when the child touches 1, then they are asked to write 2', async ({
+    page,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await expect(count.cell(2)).toHaveText('?');
+
+    await count.touch(count.cell(1));
+
+    await expect(count.instruction).toHaveText('What comes next? Write 2.');
+    await count.trace();
+    await count.touch(count.action);
+    await expect(count.message).toHaveText('2! Lovely writing.');
+  });
+});
+
+test.describe('Count and write: with the sound off', () => {
+  test.use({ seed: TARGET_7, sound: 'off' });
+
+  test('Given the sound is off, when the child counts and writes, then the round still goes on and what Pibbo says is shown', async ({
+    page,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    await expect(count.instruction).toHaveText('What comes next? Write 7.');
+
+    await count.trace();
+    await count.touch(count.action);
+
+    await expect(count.message).toHaveText('7! Lovely writing.');
   });
 });
