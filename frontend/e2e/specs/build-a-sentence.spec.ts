@@ -322,6 +322,6 @@ test.describe('Build a sentence: in the reading lesson', () => {
       await sentence.touch(sentence.action);
     }
 
-    await expect(page.locator('.lesson__next p')).toHaveText('Lesson done! You played every game.');
+    await expect(page.locator('.lesson__next p')).toHaveText('Lesson done! You earned a star.');
   });
 });

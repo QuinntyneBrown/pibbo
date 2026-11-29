@@ -3,6 +3,7 @@ import { test, expect } from '../fixtures/test';
 import { HomePage } from '../pages/home.page';
 import { CountingDancePage } from '../pages/counting-dance.page';
 import { CountTheToysPage } from '../pages/count-the-toys.page';
+import { LessonPage } from '../pages/lesson.page';
 
 const SLOW = 900;
 
@@ -160,4 +161,51 @@ test.describe('Stars on Home', () => {
       }
     });
   }
+});
+
+test.describe('Stars in a guided lesson', () => {
+  test('Given the last step of the counting lesson is current, when it is finished, then "Lesson done! You earned a star." is spoken and shown with a star, the lesson and its last game each earn one star, and a reload earns neither again', async ({
+    page,
+    spoken,
+  }) => {
+    const lesson = new LessonPage(page);
+    const home = new HomePage(page);
+    await lesson.storeBeforeLoad('count', '{"v":1,"step":5,"at":"counting-dance"}');
+
+    await lesson.open('count', '?finished=5');
+
+    await expect(lesson.next).toHaveText('Lesson done! You earned a star.');
+    await expect(lesson.doneStar).toHaveCount(1);
+    await expect(lesson.doneStar).toHaveAttribute('aria-hidden', 'true');
+    await expect
+      .poll(async () => (await spoken.recordings()).at(-1))
+      .toBe('/recordings/lessons/done-star.wav');
+    await expect(page).toHaveURL(/\/lesson\/count$/);
+    const kept = { version: 1, games: { 'counting-dance': 1 }, lessons: ['count'] };
+    expect(await lesson.storedStars()).toEqual(kept);
+
+    await lesson.reload();
+    await expect(lesson.next).toHaveText('Lesson done! You earned a star.');
+    expect(await lesson.storedStars()).toEqual(kept);
+
+    await lesson.touch(lesson.play);
+    await expect(home.starPill).toHaveText('2');
+  });
+
+  test('Given a lesson step that is not the last, when it is finished, then its game earns a star and the lesson none', async ({
+    page,
+  }) => {
+    const lesson = new LessonPage(page);
+    await lesson.storeBeforeLoad('count', '{"v":1,"step":1,"at":"count-the-toys"}');
+
+    await lesson.open('count', '?finished=1');
+
+    await expect(lesson.current).toHaveCount(1);
+    await expect(page).toHaveURL(/\/lesson\/count$/);
+    expect(await lesson.storedStars()).toEqual({
+      version: 1,
+      games: { 'count-the-toys': 1 },
+      lessons: [],
+    });
+  });
 });

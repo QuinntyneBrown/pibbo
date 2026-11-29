@@ -14,6 +14,8 @@ export class LessonPage {
   readonly next: Locator;
   readonly play: Locator;
   readonly home: Locator;
+  /** The star beside "Lesson done! You earned a star." (L2-042 #3). */
+  readonly doneStar: Locator;
 
   constructor(private readonly page: Page) {
     this.root = page.locator('.lesson');
@@ -28,6 +30,17 @@ export class LessonPage {
     this.next = page.locator('.lesson__next p');
     this.play = page.locator('.lesson__foot .chunky');
     this.home = page.locator('.lesson__top .chunky--icon');
+    this.doneStar = page.locator('.lesson__next .star--on');
+  }
+
+  /** The stars kept on the device, as stored. */
+  async storedStars(): Promise<unknown> {
+    return this.page.evaluate(() => JSON.parse(localStorage.getItem('pibbo:stars') ?? 'null'));
+  }
+
+  async reload(): Promise<void> {
+    await this.page.reload();
+    await expect(this.root).toBeVisible();
   }
 
   step(n: number): Locator {

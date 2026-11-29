@@ -68,6 +68,17 @@
   line-height: 1.75rem;
 }
 
+// The lesson's star beside the done line (L2-042 #3, docs/mocks/pages/guided-lesson/done).
+.star {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  fill: var(--color-reward);
+  stroke: var(--color-reward-strong);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
 .chunky {
   --depth: var(--color-count-depth);
   display: inline-flex;

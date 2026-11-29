@@ -30,8 +30,8 @@
   "lines": {
     "upNext": { "text": "Up next:", "recording": "/recordings/lessons/up-next.wav" },
     "done": {
-      "text": "Lesson done! You played every game.",
-      "recording": "/recordings/lessons/done.wav"
+      "text": "Lesson done! You earned a star.",
+      "recording": "/recordings/lessons/done-star.wav"
     },
     "picture": { "text": "Lesson", "recording": "/recordings/home/lesson.wav" }
   }
