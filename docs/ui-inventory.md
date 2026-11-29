@@ -107,7 +107,7 @@ Frame `qWbazJPhFtQFND16jvAWTf`.
 
 ### Components
 - [ ] Wordmark, 40 px (Wordmark)
-- [ ] Star total badge (sum of stars across games)
+- [x] Star total badge (sum of stars across games) (the star pill under the top bar, every game and lesson star, ADR 0043)
 - [x] Child badge: initial in a leaf circle and the name "Maya" (the child pill under the top bar, ADR 0041)
 - [ ] Lesson card, berry for Reading / sky for Counting
 - [ ] Lesson card greeting "Hi Maya! Today’s lesson" (the name is ready, ADR 0041; waits for the lesson card, issue #279)
@@ -118,7 +118,7 @@ Frame `qWbazJPhFtQFND16jvAWTf`.
 - [ ] Check card "What do I know?" / "A quick game that shows how much you’ve learned." with thinking Pibbo (Pibbo)
 - [ ] Subject tabs "Reading" / "Counting" (selected tab takes the subject colour)
 - [ ] Group heading per group (Reading: Letters, Sounds into words, Words and sentences; Counting: Counting, Numbers)
-- [ ] Game tile: glyph band (e.g. "map", "1 2 3"), title, three stars filled by progress
+- [x] Game tile: glyph band (e.g. "map", "1 2 3"), title, three stars filled by progress (one lit for each finish, up to three, at the foot of the glyph band, ADR 0043)
 - [ ] Reading lists 14 game tiles; Counting lists 7
 
 ### States drawn
@@ -151,7 +151,7 @@ Frame `5AdBwAcgFZqygAN7r2paEj`.
 ### States drawn
 - [ ] Subject: read / count
 - [ ] Current step 0 to 4
-- [ ] Lesson done: cheering Pibbo, "Lesson done! You earned a star.", star, "Back home" (Chunky, leaf)
+- [x] Lesson done: cheering Pibbo, "Lesson done! You earned a star.", star, "Back home" (Chunky, leaf) (ADR 0043)
 
 ## Count the Toys
 
@@ -489,7 +489,7 @@ Frame `uqsXti2BwppQA9k9zEtnFN`.
 - [x] Results suggestion "You’re ready for vowel teams — like oa in “boat.”" (as a game, not a sound: "You’re ready for …" or "Let’s practise …", ADR 0040)
 - [x] "Try it" with arrow (Chunky, ink)
 - [x] "Home" (Chunky, white)
-- [ ] Results columns "Reading" and "Counting": each game's glyph, title and three stars
+- [x] Results columns "Reading" and "Counting": each game's glyph, title and three stars (the earned pictures, with the stars Home shows, ADR 0043)
 
 ### States drawn
 - [ ] View: quiz / results; question 0 to 3
