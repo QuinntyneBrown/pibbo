@@ -14,7 +14,7 @@
 | [0010](0010-which-is-bigger-round.md) | Which is bigger: two cards, Check and the lined-up retry | Accepted |
 | [0011](0011-rocket-countdown-round.md) | Rocket countdown: three choices, the track and the rocket | Accepted |
 | [0012](0012-skip-count-round.md) | Skip-count: the number line, three choices and the step switch | Accepted |
-| [0013](0013-add-together-round.md) | Add together: a star and a moon, turns ended by Done, and Check | Accepted |
+| [0013](0013-add-together-round.md) | Add together: a star and a moon, turns ended by Done, and Check | Accepted; #1 and #2 superseded by 0042 |
 | [0014](0014-counting-dance-round.md) | Counting dance: one recording a beat, pause, speed and a second screen on Home | Accepted |
 | [0015](0015-letter-sounds-round.md) | Letter sounds: a pair match of letters and their sounds | Accepted |
 | [0016](0016-ci-runs-one-critical-path-per-feature.md) | CI runs one critical acceptance path per feature | Accepted |
@@ -43,3 +43,4 @@
 | [0039](0039-check-game-moves-on-after-a-wrong-answer.md) | The check game moves on after a wrong answer: "Good try! On to the next one." | Accepted; amends 0027 |
 | [0040](0040-check-game-suggests-a-next-game.md) | The check game's results suggest a next game, and Try it opens it | Accepted; amends 0027 |
 | [0041](0041-the-childs-name-optional-and-device-only.md) | A grown-up may set the child's name, kept on the device and never said | Accepted; supersedes the no-name parts of 0006, 0013 and 0028; amends 0029 |
+| [0042](0042-add-together-both-players-add-at-once.md) | Add together: both players add at once, each with their own + and − | Accepted; supersedes 0013 #1 and #2 and the spoken turn in 0041 #3 |
