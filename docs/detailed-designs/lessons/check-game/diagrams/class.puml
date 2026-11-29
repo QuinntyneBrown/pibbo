@@ -25,7 +25,12 @@ class CheckRound {
 class CheckResults {
   +title: string
   +sections: CheckResultSection[]
+  +next: CheckNextGame | null
   +spoken: string[]
+}
+class CheckNextGame {
+  +lead: string
+  +activity: Activity
 }
 class StoredActivities {
   +version: 1
@@ -35,7 +40,8 @@ class checkRules <<pure>> {
   +planCheck(rnd, content, practised, askable): string[]
   +makeQuestion(rnd, activity): CheckQuestion
   +checkQuestionRound(round, question): CheckRound
-  +checkResults(right, activities, content): CheckResults
+  +nextGame(asked, right, activities): NextGame | null
+  +checkResults(asked, right, activities, content): CheckResults
 }
 class progressRules <<pure>> {
   +readActivities(value: unknown): string[]
@@ -49,6 +55,7 @@ interface ProgressStore {
 checkRules ..> CheckQuestion
 checkRules ..> CheckRound
 checkRules ..> CheckResults
+CheckResults o--> CheckNextGame
 CheckRound o--> CheckQuestion
 progressRules ..> StoredActivities
 ProgressStore ..> StoredActivities
