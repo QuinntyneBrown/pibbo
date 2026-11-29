@@ -183,24 +183,24 @@ Frame `3hcKaPmwMhuDctdU1Dz5XN`. Counting.
 Frame `tnYweeoJu9A6giLgvwYCdA`. Counting.
 
 ### Layout
-- [ ] ActivityShell, counting (ActivityShell)
-- [ ] Prompt "Count along! Tap N." then "What comes next? Write 14."
-- [ ] Number track and write pad side by side on desktop
+- [x] ActivityShell, counting (ActivityShell; the title "Count and write to 20": ADR 0045)
+- [x] Prompt "Count along! Tap N." then "What comes next? Write 14." (each spoken as its words, then the number: ADR 0045)
+- [x] Number track and write pad side by side on desktop (from 64rem; below it the pad appears only for the writing: ADR 0045)
 
 ### Components
-- [ ] Number track 1 to 20 (5 columns phone, 10 wider)
-- [ ] Track cell states: done (sky filled), next (ringed, tappable), later (faint), target (dashed "?")
-- [ ] Target cell shows the numeral once something is written
-- [ ] Write pad: baseline and dashed outline of the target numeral
-- [ ] Finger strokes drawn on the pad
-- [ ] "Clear" button with eraser, shown once there are strokes
-- [ ] Write pad dimmed until the writing step
+- [x] Number track 1 to 20 (5 columns phone, 10 wider; 4 below 22.5rem and 5 of 80 px beside the pad from 64rem: ADR 0045)
+- [x] Track cell states: done (sky filled), next (ringed, tappable), later (faint), target (dashed "?")
+- [x] Target cell shows the numeral once something is written
+- [x] Write pad: baseline and dashed outline of the target numeral (the outline is the data the forgiving rule reads: ADR 0045)
+- [x] Finger strokes drawn on the pad (one finger at a time; a palm draws nothing; the number keys stay as a tap-only fallback: ADR 0045)
+- [x] "Clear" button with eraser, shown once there are strokes (a 60 px pill)
+- [x] Write pad dimmed until the writing step (beside the track from 64rem)
 
 ### States drawn
-- [ ] Target 2 to 20, reached 0 to 19
-- [ ] Counting phase / writing phase
-- [ ] Correct: "14! Lovely writing." with Next
-- [ ] Try again (default retry text) clears the strokes
+- [x] Target 2 to 20, reached 0 to 19
+- [x] Counting phase / writing phase
+- [x] Correct: "14! Lovely writing." with Next
+- [x] Try again (default retry text) clears the strokes ("Try again. Follow the dots."; Check reads the strokes, and the third wrong numeral is modelled: ADR 0045)
 
 ## Which Is Bigger
 

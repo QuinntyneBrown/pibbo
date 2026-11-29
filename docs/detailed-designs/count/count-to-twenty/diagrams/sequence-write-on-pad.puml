@@ -1,0 +1,49 @@
+@startuml
+title UML sequence behaviour — Count along and write on the pad
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Child" as actor
+box "Frontend — pibbo application" #E0F2FE
+  participant "CountAndWrite" as page
+end box
+box "Frontend — @pibbo/components library" #E0F2FE
+  participant "NumberTrack" as track
+  participant "WritePad" as pad
+end box
+box "Frontend — @pibbo/domain library" #ECFDF3
+  participant "round rules" as rules
+  participant "recogniseNumeral" as rec
+end box
+box "Frontend — browser services" #FFF4E5
+  participant "AudioPlayer" as audio
+end box
+page -> rules : startCountAndWriteRound(random, content)
+rules --> page : target 14, reached 0
+page -> audio : play(count-along), play(numbers/1) [L2-003 #1]
+loop 1 to 13
+  actor -> track : Touch the next number
+  track -> page : touched(n)
+  page -> rules : countNumber(round, n)
+  page -> audio : play(numbers/n) [L2-003 #2]
+end
+page -> audio : play(what-comes-next), play(numbers/14) [L2-003 #3]
+actor -> pad : Draw strokes, one finger at a time
+pad -> page : stroked(stroke) as each finger lifts [L2-004 #1, #4]
+page -> rules : addStroke(round, stroke)
+actor -> page : Check
+page -> rules : checkNumeral(round)
+rules -> rec : recogniseNumeral(strokes, 14)
+alt strokes make 14
+  rules --> page : right
+  page -> audio : play(numbers/14), play(lovely-writing) [L2-004 #2]
+else first or second wrong numeral
+  rules --> page : writing again; strokes cleared
+  page -> audio : play(follow-the-dots) [L2-004 #3]
+else third wrong numeral
+  rules --> page : modelled
+  page -> audio : play(this-is), play(numbers/14) [L2-004 #3]
+end
+@enduml

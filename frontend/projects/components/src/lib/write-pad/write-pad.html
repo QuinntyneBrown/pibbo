@@ -1,0 +1,66 @@
+<div
+  class="write-pad"
+  [class.write-pad--idle]="idle()"
+  [attr.aria-disabled]="idle() || locked() ? 'true' : null"
+>
+  @let pad = space();
+  <svg
+    class="write-pad__surface"
+    [attr.viewBox]="'0 0 ' + pad.width + ' ' + pad.height"
+    preserveAspectRatio="none"
+    role="img"
+    [attr.aria-label]="label()"
+    (pointerdown)="down($event)"
+    (pointermove)="move($event)"
+    (pointerup)="up($event)"
+    (pointercancel)="cancel($event)"
+    (contextmenu)="$event.preventDefault()"
+  >
+    <line
+      class="write-pad__base"
+      x1="8"
+      [attr.y1]="pad.baseline"
+      [attr.x2]="pad.width - 8"
+      [attr.y2]="pad.baseline"
+    />
+    <path class="write-pad__guide" [attr.d]="guide()" />
+    @for (d of inks(); track $index) {
+      <path class="write-pad__ink" [attr.d]="d" />
+    }
+    @if (drawing()) {
+      <path class="write-pad__ink" [attr.d]="drawingPath()" />
+    }
+    @if (model()) {
+      <path class="write-pad__ink write-pad__ink--model" [attr.d]="guide()" />
+    }
+  </svg>
+  <div class="write-pad__tools">
+    <button
+      type="button"
+      class="write-pad__keys"
+      aria-label="Use number keys"
+      [disabled]="idle() || locked()"
+      (pbTap)="keys.emit()"
+    >
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="write-pad__clear"
+      [disabled]="idle() || locked() || strokes().length === 0"
+      (pbTap)="cleared.emit()"
+    >
+      <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"
+        />
+        <path d="M22 21H7" />
+        <path d="m5 11 9 9" />
+      </svg>
+      Clear
+    </button>
+  </div>
+</div>

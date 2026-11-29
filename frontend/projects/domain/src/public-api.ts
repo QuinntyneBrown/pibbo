@@ -8,6 +8,8 @@ export * from './lib/counting/count-the-toys-content';
 export * from './lib/counting/count-round';
 export * from './lib/counting/count-and-write-content';
 export * from './lib/counting/count-and-write-round';
+export * from './lib/counting/numeral-glyphs';
+export * from './lib/counting/recognise-numeral';
 export * from './lib/rounds/answer-outcome';
 export * from './lib/sounds/sound-out-content';
 export * from './lib/sounds/sound-out-round';

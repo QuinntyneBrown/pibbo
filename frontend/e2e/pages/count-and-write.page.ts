@@ -1,19 +1,30 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { HomePage } from './home.page';
 
-/** Count and write (docs/mocks/pages/count-and-write). Owns every selector for it. */
+/** Count and write to 20 (docs/mocks/pages/count-and-write). Owns every selector for it. */
 export class CountAndWritePage {
   readonly root: Locator;
+  readonly title: Locator;
   readonly instruction: Locator;
   readonly instructionPicture: Locator;
   readonly replay: Locator;
   readonly leave: Locator;
   readonly progress: Locator;
   readonly pibbo: Locator;
-  readonly frameGroup: Locator;
-  readonly frames: Locator;
-  readonly things: Locator;
-  readonly counted: Locator;
+  readonly track: Locator;
+  readonly cells: Locator;
+  readonly done: Locator;
+  readonly next: Locator;
+  readonly later: Locator;
+  readonly target: Locator;
+  readonly writePad: Locator;
+  readonly surface: Locator;
+  readonly guide: Locator;
+  readonly ink: Locator;
+  readonly model: Locator;
+  readonly padClear: Locator;
+  readonly useKeys: Locator;
+  readonly usePad: Locator;
   readonly pad: Locator;
   readonly slots: Locator;
   readonly filledSlots: Locator;
@@ -28,16 +39,27 @@ export class CountAndWritePage {
 
   constructor(private readonly page: Page) {
     this.root = page.locator('.shell--count');
+    this.title = page.locator('.shell__game h1');
     this.instruction = page.locator('.bubble__text');
     this.instructionPicture = page.locator('.bubble__picture');
     this.replay = page.locator('.hear');
     this.leave = page.locator('.shell__top .chunky--icon');
     this.progress = page.locator('.progress');
     this.pibbo = page.locator('.shell__ask .pibbo');
-    this.frameGroup = page.locator('.tenframes');
-    this.frames = page.locator('.tenframe');
-    this.things = page.locator('.tenframe__thing');
-    this.counted = page.locator('.tenframe__thing--counted');
+    this.track = page.locator('.track');
+    this.cells = page.locator('.track__cell');
+    this.done = page.locator('.track__cell--done');
+    this.next = page.locator('.track__cell--next');
+    this.later = page.locator('.track__cell--later');
+    this.target = page.locator('.track__cell--target');
+    this.writePad = page.locator('.write-pad');
+    this.surface = page.locator('.write-pad__surface');
+    this.guide = page.locator('.write-pad__guide');
+    this.ink = page.locator('.write-pad__ink:not(.write-pad__ink--model)');
+    this.model = page.locator('.write-pad__ink--model');
+    this.padClear = page.locator('.write-pad__clear');
+    this.useKeys = page.locator('.write-pad__keys');
+    this.usePad = page.locator('.digit-pad__write');
     this.pad = page.locator('.digit-pad');
     this.slots = page.locator('.digit-pad__slot');
     this.filledSlots = page.locator('.digit-pad__slot--filled');
@@ -51,32 +73,9 @@ export class CountAndWritePage {
     this.action = page.locator('.answer-bar .chunky');
   }
 
-  /** Where a counted thing's badge sits: its share of the cell, and whether it is lower right. */
-  async badgePlace(index: number): Promise<{ small: boolean; lowerRight: boolean }> {
-    const cell = (await this.thing(index).boundingBox())!;
-    const badge = (await this.thing(index).locator('.tenframe__badge').boundingBox())!;
-    return {
-      small: badge.width / cell.width < 0.5,
-      lowerRight:
-        cell.x + cell.width - (badge.x + badge.width) < 10 &&
-        cell.y + cell.height - (badge.y + badge.height) < 10,
-    };
-  }
-
-  thing(index: number): Locator {
-    return this.things.nth(index);
-  }
-
-  thingsIn(frame: number): Locator {
-    return this.frames.nth(frame).locator('.tenframe__thing');
-  }
-
-  cellsIn(frame: number): Locator {
-    return this.frames.nth(frame).locator('.tenframe__cell');
-  }
-
-  badge(index: number): Locator {
-    return this.things.nth(index).locator('.tenframe__badge');
+  /** The track cell of number `n` (1 to 20). */
+  cell(n: number): Locator {
+    return this.cells.nth(n - 1);
   }
 
   key(digit: number): Locator {
@@ -100,12 +99,23 @@ export class CountAndWritePage {
     else await target.click();
   }
 
-  /** Touches every thing once, in order, and waits for the digit pad. */
-  async countAll(): Promise<number> {
-    const n = await this.things.count();
-    for (let i = 0; i < n; i++) await this.touch(this.thing(i));
+  /** Touches the next number until the track reaches the target; returns the target. */
+  async countAlong(): Promise<number> {
+    for (let n = 1; n <= 20; n++) {
+      if ((await this.next.count()) === 0) break;
+      await expect(this.cell(n)).toHaveClass(/track__cell--next/);
+      await this.touch(this.cell(n));
+      await expect(this.cell(n)).toHaveClass(/track__cell--done/);
+    }
+    await expect(this.writePad).toBeVisible();
+    await expect(this.writePad).not.toHaveAttribute('aria-disabled', 'true');
+    return (await this.done.count()) + 1;
+  }
+
+  /** Opens the number keys in place of the pad. */
+  async openKeys(): Promise<void> {
+    await this.touch(this.useKeys);
     await expect(this.pad).toBeVisible();
-    return n;
   }
 
   /** Touches each digit of `digits` in turn. */
@@ -113,13 +123,111 @@ export class CountAndWritePage {
     for (const d of digits) await this.touch(this.key(Number(d)));
   }
 
-  /** Writes `digits` and touches Check. */
+  /** Writes `digits` on the number keys and touches Check. */
   async answer(digits: string): Promise<void> {
     await this.write(digits);
     await this.touch(this.action);
   }
 
-  /** Starts noting each digit tile Pibbo lights, in order, however briefly it is lit. */
+  /** The dotted outline the pad shows, as strokes of [x, y] in the pad's own units. */
+  async outline(): Promise<[number, number][][]> {
+    const d = (await this.guide.getAttribute('d')) ?? '';
+    return d
+      .split('M')
+      .filter((part) => part.trim())
+      .map((part) =>
+        part.split('L').map(
+          (pair) =>
+            pair
+              .trim()
+              .split(/[\s,]+/)
+              .map(Number) as [number, number],
+        ),
+      );
+  }
+
+  /**
+   * Draws each stroke with the mouse, a point every few units, in the pad's own units
+   * (200 x 120). A mouse draws as a finger does.
+   */
+  async draw(strokes: readonly (readonly (readonly [number, number])[])[]): Promise<void> {
+    const box = (await this.surface.boundingBox())!;
+    const at = ([x, y]: readonly [number, number]) => ({
+      x: box.x + (x / 200) * box.width,
+      y: box.y + (y / 120) * box.height,
+    });
+    for (const stroke of strokes) {
+      const first = at(stroke[0]!);
+      await this.page.mouse.move(first.x, first.y);
+      await this.page.mouse.down();
+      for (let i = 1; i < stroke.length; i++) {
+        const from = at(stroke[i - 1]!);
+        const to = at(stroke[i]!);
+        const steps = Math.max(1, Math.round(Math.hypot(to.x - from.x, to.y - from.y) / 6));
+        await this.page.mouse.move(to.x, to.y, { steps });
+      }
+      await this.page.mouse.up();
+    }
+  }
+
+  /** Traces the dotted numeral, a little off the dots, and waits for its strokes to show. */
+  async trace(offset: readonly [number, number] = [3, -2]): Promise<void> {
+    const strokes = (await this.outline()).map((stroke) =>
+      stroke.map(([x, y]) => [x + offset[0], y + offset[1]] as const),
+    );
+    const before = await this.ink.count();
+    await this.draw(strokes);
+    await expect(this.ink).toHaveCount(before + strokes.length);
+  }
+
+  /** Draws a scribble that is not the numeral: a zigzag across the whole pad. */
+  async scribble(): Promise<void> {
+    const zigzag: [number, number][] = [];
+    for (let i = 0; i <= 10; i++) zigzag.push([10 + i * 18, i % 2 ? 110 : 10]);
+    const before = await this.ink.count();
+    await this.draw([zigzag]);
+    await expect(this.ink).toHaveCount(before + 1);
+  }
+
+  /**
+   * Touches the pad through the browser's touch input (Chromium's DevTools protocol), so a
+   * contact's size and a second finger are real: `fingers` are drawn together, each moving
+   * from its first point to its last.
+   */
+  async touchDraw(
+    fingers: readonly { from: [number, number]; to: [number, number]; radius?: number }[],
+  ): Promise<void> {
+    const box = (await this.surface.boundingBox())!;
+    const at = ([x, y]: [number, number]) => ({
+      x: box.x + (x / 200) * box.width,
+      y: box.y + (y / 120) * box.height,
+    });
+    const cdp = await this.page.context().newCDPSession(this.page);
+    const points = (t: number) =>
+      fingers.map((f, id) => {
+        const from = at(f.from);
+        const to = at(f.to);
+        const r = f.radius ?? 4;
+        return {
+          x: from.x + (to.x - from.x) * t,
+          y: from.y + (to.y - from.y) * t,
+          radiusX: r,
+          radiusY: r,
+          id,
+        };
+      });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(0) });
+    for (let step = 1; step <= 8; step++) {
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: points(step / 8),
+      });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  }
+
+  /** Starts noting each digit key Pibbo lights, in order, however briefly it is lit. */
   async watchLitKeys(): Promise<void> {
     await this.page.evaluate(() => {
       const seen: string[] = [];
@@ -133,7 +241,7 @@ export class CountAndWritePage {
     });
   }
 
-  /** The digit tiles Pibbo has lit since `watchLitKeys`. */
+  /** The digit keys Pibbo has lit since `watchLitKeys`. */
   async litKeys(): Promise<string[]> {
     return this.page.evaluate(() => [...(window as unknown as { __lit: string[] }).__lit]);
   }

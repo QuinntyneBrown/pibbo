@@ -127,7 +127,7 @@
     {
       "id": "count-and-write",
       "kind": "page",
-      "title": "Count and write",
+      "title": "Count and write to 20",
       "route": "/count/write",
       "requirements": [
         "L2-003",
@@ -140,9 +140,11 @@
         "counting",
         "default",
         "written",
-        "hint",
+        "retry",
         "correct",
-        "modelled"
+        "modelled",
+        "keys",
+        "hint"
       ],
       "prototype_frame": "tnYweeoJu9A6giLgvwYCdA",
       "subject": "count",

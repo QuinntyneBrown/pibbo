@@ -341,29 +341,64 @@ img { display: block; max-width: 100%; }
 @media (min-width: 64rem) { .tally { width: 14rem; } .tally .choices { flex-direction: column; } .tally .numeral { width: 10rem; height: var(--size-10); font-size: var(--font-size-4xl); } }
 .tally__number { font-family: var(--font-read); font-size: var(--font-size-8xl); font-weight: var(--font-weight-bold); line-height: 1; color: var(--color-count-fg); }
 
-/* ---------- Count and write ---------- */
-.track { display: grid; width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
-@media (min-width: 40rem) { .track { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .track { flex: 1; } }
-.track__cell {
-  display: flex; aspect-ratio: 1; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent); color: var(--color-fg-muted);
-  font-family: var(--font-read); font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold);
+/* ---------- Count and write to 20 (issue #280, ADR 0045) ---------- */
+/* The number track 1 to 20: five columns on a phone and beside the pad, ten across between.
+   Only the next number takes a touch; every cell that does is at least 60 px, 6 px apart.
+   While writing (below 64rem) it shrinks to a strip that takes no touches, so the pad fits. */
+.stage--track { gap: var(--space-4); }
+@media (min-width: 64rem) { .stage--track { flex-direction: row; justify-content: center; align-items: center; gap: var(--space-10); } }
+.track { --cell: var(--target-child); display: grid; flex: none; grid-template-columns: repeat(5, var(--cell)); grid-auto-rows: var(--cell); gap: var(--space-1-5); margin: 0; padding: 0; list-style: none; }
+@media (max-width: 22.49rem) { .track { grid-template-columns: repeat(4, var(--cell)); } }
+@media (min-width: 48rem) { .track { grid-template-columns: repeat(10, var(--cell)); } }
+@media (min-width: 64rem) { .track { --cell: var(--size-11); grid-template-columns: repeat(5, var(--cell)); } }
+@media (max-height: 30rem) and (min-width: 40rem) { .track { grid-template-columns: repeat(10, var(--cell)); gap: var(--space-1); } }
+@media (max-height: 30rem) and (min-width: 40rem) and (max-width: 43.99rem) { .track { grid-template-columns: repeat(7, var(--cell)); } }
+@media (max-width: 63.99rem) {
+  .track--small { --cell: var(--size-4); grid-template-columns: repeat(10, var(--cell)); gap: var(--space-1); }
+  .track--small .track__cell { border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
+  .track--small .track__cell--next, .track--small .track__cell--target { box-shadow: none; }
+  .stage--track .write-pad--idle { display: none; }
 }
-@media (min-width: 40rem) { .track__cell { font-size: var(--font-size-3xl); } }
-.track__cell--done { background: var(--color-count-strong); color: var(--color-fg-on-strong); }
-.track__cell--next { background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 4px var(--color-count); }
-.track__cell--target { background: var(--color-surface); color: var(--color-count-strong); border: 3px dashed var(--color-count-strong); }
-.write-pad { position: relative; width: 100%; max-width: 24rem; flex: none; }
-.write-pad--idle { opacity: 0.5; }
-.write-pad__surface { display: block; width: 100%; border-radius: var(--radius-2xl); background: var(--color-surface); touch-action: none; }
-.write-pad__base { stroke: var(--color-border); stroke-width: 3; stroke-linecap: round; }
-.write-pad__guide { fill: none; stroke: var(--color-count-trace); stroke-width: 3; stroke-dasharray: 8 9; font-family: var(--font-read); font-weight: var(--font-weight-bold); font-size: 210px; }
-.write-pad__ink { fill: none; stroke: var(--color-count-fg); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
-.write-pad__clear {
-  position: absolute; right: var(--space-3); top: var(--space-3); display: flex; align-items: center; gap: var(--space-1-5);
-  height: var(--size-7); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: var(--color-bg);
-  color: var(--color-fg-muted); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold);
+.track__cell {
+  display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent); color: var(--color-fg-muted);
+  font-family: var(--font-read); font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); line-height: 1; touch-action: manipulation;
+}
+@media (min-width: 64rem) { .track__cell { font-size: var(--font-size-3xl); } }
+.track__cell:disabled { cursor: default; }
+.track__cell--later { opacity: 0.55; }
+.track__cell--done { background: var(--color-count-strong); color: var(--color-fg-on-strong); opacity: 1; }
+.track__cell--next { background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 4px var(--color-count), 0 var(--press-depth) 0 var(--color-depth); }
+.track__cell--target { background: var(--color-surface); color: var(--color-count-strong); outline: 3px dashed var(--color-count-strong); outline-offset: -3px; }
+.track__cell--target.track__cell--done { background: var(--color-count-strong); color: var(--color-fg-on-strong); outline-style: solid; }
+
+/* The write pad: a baseline, the numeral dotted, and the child's strokes. It takes one finger
+   at a time; rough strokes are enough (L2-004). Dimmed and still while the child counts. */
+.write-pad { display: flex; width: 100%; max-width: 30rem; flex: none; flex-direction: column; align-items: stretch; gap: var(--space-3); }
+@media (min-width: 64rem) { .write-pad { width: 26rem; } }
+.write-pad--idle { opacity: 0.45; }
+.write-pad__surface { display: block; width: 100%; aspect-ratio: 5 / 3; border-radius: var(--radius-2xl); background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-border); touch-action: none; user-select: none; -webkit-user-select: none; }
+.write-pad--idle .write-pad__surface { pointer-events: none; }
+.write-pad__base { stroke: var(--color-border-strong); stroke-width: 1.5; stroke-linecap: round; }
+.write-pad__guide { fill: none; stroke: var(--color-count-trace); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; stroke-linejoin: round; }
+.write-pad__ink { fill: none; stroke: var(--color-count-strong); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; vector-effect: none; }
+.write-pad__ink--model { stroke: var(--color-success); }
+[data-theme="dark"] .write-pad__ink { stroke: var(--color-count); }
+[data-theme="dark"] .write-pad__ink--model { stroke: var(--color-success-fg); }
+.write-pad__tools { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-targets); }
+.write-pad__keys { display: inline-flex; align-items: center; justify-content: center; width: var(--target-child); height: var(--target-child); padding: 0; border: 0; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 2px var(--color-border); touch-action: manipulation; }
+.write-pad__clear { height: var(--target-child); padding: 0 var(--space-5); border: 0; background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 2px var(--color-border); touch-action: manipulation; }
+.write-pad__clear:disabled { visibility: hidden; }
+.write-pad__keys:disabled { opacity: 0.45; }
+.digit-pad__write { display: inline-flex; align-items: center; justify-content: center; width: var(--target-child); height: var(--target-child); margin-right: var(--space-2); padding: 0; border: 0; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 2px var(--color-border); touch-action: manipulation; }
+.digit-pad__write:disabled { visibility: hidden; }
+/* A phone on its side: the small track, the pad and the pad's buttons side by side. */
+@media (max-height: 30rem) {
+  .stage--track { flex-direction: row; align-items: center; justify-content: center; gap: var(--space-3); }
+  .track--small { grid-template-columns: repeat(5, var(--cell)); }
+  .stage--write .write-pad { flex-direction: row; width: auto; max-width: none; align-items: center; }
+  .stage--write .write-pad__surface { width: auto; height: 8.5rem; }
+  .stage--write .write-pad__tools { flex-direction: column-reverse; }
 }
 
 /* ---------- Which is bigger ---------- */
@@ -958,9 +993,9 @@ img { display: block; max-width: 100%; }
 .confirm__actions { display: flex; flex-wrap: wrap; gap: var(--gap-targets); }
 
 /* On a small tile the number is a stamp at the lower right, so the toy stays in view. */
-.rug__toy, .tenframe__thing { container-type: inline-size; }
+.rug__toy { container-type: inline-size; }
 @container (max-width: 7rem) {
-  .rug__badge, .tenframe__badge {
+  .rug__badge {
     inset: auto var(--space-0-5) var(--space-0-5) auto;
     translate: none;
     width: clamp(1.5rem, 38cqi, 2.25rem);
@@ -972,6 +1007,6 @@ img { display: block; max-width: 100%; }
 }
 /* A newly stamped number pops in once; reduced motion shows it still. */
 @media (prefers-reduced-motion: no-preference) {
-  .rug__badge--new, .tenframe__badge--new { animation: count-stamp 180ms var(--ease-out-quint); }
+  .rug__badge--new { animation: count-stamp 180ms var(--ease-out-quint); }
   @keyframes count-stamp { from { scale: 0.6; opacity: 0; } to { scale: 1; opacity: 1; } }
 }

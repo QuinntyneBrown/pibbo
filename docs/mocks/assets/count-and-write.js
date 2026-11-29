@@ -1,154 +1,101 @@
-// Play the counted ten-frame example using its authored tiles, labels and feedback screens.
+// Count and write to 20 (issue #280, ADR 0045): count along the track, then write on the pad.
+// The mock plays its authored cells and pad; the app's rules live in @pibbo/domain.
 (function () {
-  const params = new URLSearchParams(location.hash.slice(1));
-  const frames = document.querySelector('.tenframes');
-  const authored = Array.from(frames.querySelectorAll('.tenframe__thing'));
-  const requested = Number(params.get('total'));
-  const size = Number.isInteger(requested) && requested >= 11 && requested <= 20 ? requested : authored.length;
-  const total = String(size);
-  const empty = frames.querySelector('.tenframe__cell');
-  const writing = Boolean(document.querySelector('.digit-pad'));
-  Array.from(frames.querySelectorAll('.tenframe > *')).forEach((cell, index) => {
-    if (index >= size && cell.matches('button')) cell.replaceWith(empty.cloneNode(true));
-    if (index >= size || !cell.matches('.tenframe__cell')) return;
-    const toy = authored.at(-1).cloneNode(true);
-    const image = authored[index % 3].querySelector('img');
-    toy.querySelector('img').src = image.src;
-    if (writing) stamp(toy, index + 1);
-    else toy.setAttribute('aria-label', 'Count this ' + image.src.split('/').pop().split('.')[0]);
-    cell.replaceWith(toy);
-  });
-  const toys = Array.from(frames.querySelectorAll('.tenframe__thing'));
-  frames.setAttribute('aria-label', 'The ten-frames, ' + total + ' toys');
-  if (params.has('total')) {
-    document.querySelectorAll('.mock-bar__states a, .answer-bar a').forEach(link => {
-      link.addEventListener('click', () => {
-        const url = new URL(link.href);
-        if (new URL('.', url).href !== new URL('.', location.href).href) return;
-        const state = new URLSearchParams(url.hash.slice(1));
-        state.set('total', total);
-        url.hash = state.toString();
-        link.href = url.href;
-      });
+  const go = (state) => { location.href = state + '.html' + location.search; };
+  const prompt = document.getElementById('prompt');
+  const track = document.querySelector('.track');
+  const cells = track ? Array.from(track.querySelectorAll('.track__cell')) : [];
+  const target = 14;
+
+  // Counting: only the ringed next number takes a touch; it fills and rings the one after.
+  if (track && !track.classList.contains('track--small')) {
+    track.addEventListener('click', (event) => {
+      const cell = event.target.closest('.track__cell--next');
+      if (!cell) return;
+      const n = Number(cell.textContent);
+      cell.className = 'track__cell track__cell--done';
+      cell.disabled = true;
+      cell.setAttribute('aria-label', n + ', counted');
+      if (n + 1 === target) { go('default'); return; }
+      const next = cells[n];
+      next.className = 'track__cell track__cell--next press';
+      next.disabled = false;
+      next.setAttribute('aria-label', (n + 1) + ', tap to count');
+      prompt.textContent = 'Count along! Tap ' + (n + 1) + '.';
     });
   }
-  window.addEventListener('hashchange', () => {
-    if (new URLSearchParams(location.hash.slice(1)).get('total') !== params.get('total')) location.reload();
-  });
-  const attempts = Number(params.get('attempts'));
-  const misses = attempts === 1 || attempts === 2 ? attempts : 0;
-  const saved = (params.get('order') || '').split(',').map(Number);
-  function go(state) {
-    const link = document.querySelector('.mock-bar a[href="' + state + '.html"]');
-    link.hash = params.toString();
-    link.click();
+
+  // Writing: one finger at a time draws a stroke; Clear and Check come with the first one.
+  const pad = document.querySelector('.write-pad:not(.write-pad--idle):not([aria-disabled])');
+  if (pad) {
+    const surface = pad.querySelector('.write-pad__surface');
+    const clear = pad.querySelector('.write-pad__clear');
+    const check = document.querySelector('.answer-bar button');
+    const goal = cells[target - 1];
+    let active = null;
+    let points = [];
+    let ink = null;
+    const at = (event) => {
+      const box = surface.getBoundingClientRect();
+      return [((event.clientX - box.left) / box.width) * 200, ((event.clientY - box.top) / box.height) * 120];
+    };
+    const written = (has) => {
+      clear.disabled = !has;
+      if (check) check.disabled = !has;
+      if (goal) { goal.textContent = has ? String(target) : '?'; goal.classList.toggle('track__cell--written', has); }
+    };
+    surface.addEventListener('pointerdown', (event) => {
+      if (active !== null || event.width > 120 || event.height > 120) return;
+      active = event.pointerId;
+      surface.setPointerCapture(event.pointerId);
+      points = [at(event)];
+      ink = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      ink.setAttribute('class', 'write-pad__ink');
+      surface.append(ink);
+      ink.setAttribute('d', 'M' + points[0].join(' ') + ' l0 0');
+    });
+    surface.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== active) return;
+      points.push(at(event));
+      ink.setAttribute('d', 'M' + points.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L'));
+    });
+    const end = (event) => {
+      if (event.pointerId !== active) return;
+      active = null;
+      written(true);
+    };
+    surface.addEventListener('pointerup', end);
+    surface.addEventListener('pointercancel', end);
+    clear.addEventListener('click', () => {
+      surface.querySelectorAll('.write-pad__ink').forEach((path) => path.remove());
+      written(false);
+    });
+    pad.querySelector('.write-pad__keys').addEventListener('click', () => go('keys'));
+    if (check) check.addEventListener('click', () => go('correct'));
   }
 
-  function stamp(toy, number) {
-    let badge = toy.querySelector('.tenframe__badge');
-    if (!badge) {
-      badge = document.createElement('span');
-      badge.className = 'tenframe__badge';
-      badge.setAttribute('aria-hidden', 'true');
-      toy.append(badge);
-    }
-    badge.textContent = number;
-    toy.setAttribute('aria-label', 'Toy counted as ' + number);
-    toy.classList.add('tenframe__thing--counted');
-    toy.classList.remove('press');
-    toy.disabled = true;
-  }
-
-  if (!writing) {
-    if (new URLSearchParams(location.search).get('begin') === '1') {
-      toys.forEach(toy => {
-        toy.querySelector('.tenframe__badge')?.remove();
-        toy.classList.remove('tenframe__thing--counted');
-        toy.classList.add('press');
-        toy.disabled = false;
-        const picture = toy.querySelector('img').getAttribute('src').split('/').pop().split('.')[0];
-        toy.setAttribute('aria-label', 'Count this ' + picture);
-      });
-    }
-    const order = toys.flatMap((toy, i) => toy.disabled ? [i] : []);
-    toys.forEach((toy, i) => toy.addEventListener('click', event => {
-      if (toy.disabled) return;
-      order.push(i);
-      stamp(toy, order.length);
-      toy.querySelector('.tenframe__badge').classList.add('tenframe__badge--new');
-      if (order.length === toys.length) {
-        params.set('order', order.join(','));
-        if (event.detail === 0) params.set('focus', 'digits');
-        go('default');
-      } else if (event.detail === 0) {
-        const next = toys.slice(i + 1).find(item => !item.disabled) || toys.find(item => !item.disabled);
-        next?.focus();
-      }
-    }));
-    return;
-  }
-  if (saved.length === toys.length && new Set(saved).size === saved.length &&
-      saved.every(i => Number.isInteger(i) && i >= 0 && i < toys.length)) {
-    saved.forEach((i, pos) => stamp(toys[i], pos + 1));
-  }
-  const keys = Array.from(document.querySelectorAll('.digit-pad__key'));
-  if (params.get('focus') === 'digits' && location.pathname.endsWith('/default.html')) {
-    keys[0]?.focus();
-    params.delete('focus');
-  }
-  const hint = document.querySelector('.answer-bar--hint');
-  const slots = Array.from(document.querySelectorAll('.digit-pad__slot'));
-  if (slots[0].classList.contains('digit-pad__slot--filled')) {
-    slots.forEach((slot, i) => { slot.textContent = total[i]; });
-    slots[0].parentElement.setAttribute('aria-label', 'You wrote ' + total);
-  }
-  const feedback = document.querySelector('.answer-bar__message');
-  if (feedback) feedback.lastChild.textContent = feedback.lastChild.textContent.replace('14', total);
-  if (hint) keys.forEach(key => key.classList.toggle('digit-pad__key--lit', key.textContent === total[0]));
-  if (hint) {
-    bindCountingHint(total.length, digit => {
+  // The tap-only fallback: keys write digits into two boxes; the pencil goes back to the pad.
+  const keys = document.querySelector('.digit-pad');
+  if (keys && !keys.querySelector('.digit-pad__key--lit')) {
+    const slots = Array.from(keys.querySelectorAll('.digit-pad__slot'));
+    const clear = keys.querySelector('.digit-pad__clear');
+    const check = document.querySelector('.answer-bar button');
+    const digits = [];
+    const show = () => {
       slots.forEach((slot, i) => {
-        slot.textContent = i <= digit ? total[i] : '';
-        slot.classList.toggle('digit-pad__slot--filled', i <= digit);
+        slot.textContent = digits[i] ?? '';
+        slot.classList.toggle('digit-pad__slot--filled', digits[i] !== undefined);
       });
-      slots[0].parentElement.setAttribute('aria-label', 'Watch me write ' + total.slice(0, digit + 1));
-      keys.forEach(key => key.classList.toggle('digit-pad__key--lit', key.textContent === total[digit]));
-    }, () => go('default'), misses > 0);
+      clear.disabled = digits.length === 0;
+      check.disabled = digits.length === 0;
+      if (cells[target - 1]) cells[target - 1].textContent = digits.length ? String(target) : '?';
+    };
+    keys.querySelectorAll('.digit-pad__key').forEach((key) => key.addEventListener('click', () => {
+      if (digits.length < 2) digits.push(Number(key.textContent));
+      show();
+    }));
+    clear.addEventListener('click', () => { digits.length = 0; show(); });
+    keys.querySelector('.digit-pad__write').addEventListener('click', () => go('default'));
+    check.addEventListener('click', () => go(digits.join('') === String(target) ? 'correct' : 'hint'));
   }
-
-  const footer = document.querySelector('.answer-bar--check');
-  if (!footer) return;
-  const clear = document.querySelector('.digit-pad__clear');
-  let check = footer.querySelector('button');
-  if (!check) {
-    const link = footer.querySelector('a');
-    check = document.createElement('button');
-    check.type = 'button';
-    check.className = link.className;
-    check.textContent = link.textContent;
-    link.replaceWith(check);
-  }
-  let written = slots.map(slot => slot.textContent).join('');
-  function draw() {
-    slots.forEach((slot, i) => {
-      slot.textContent = written[i] || '';
-      slot.classList.toggle('digit-pad__slot--filled', Boolean(written[i]));
-    });
-    slots[0].parentElement.setAttribute('aria-label', written ? 'You wrote ' + written : 'Nothing written yet');
-    check.disabled = clear.disabled = !written;
-  }
-  keys.forEach(key => key.addEventListener('click', () => {
-    if (written.length === slots.length) return;
-    written += key.textContent;
-    draw();
-  }));
-  clear.addEventListener('click', () => { written = ''; draw(); });
-  check.addEventListener('click', event => {
-    if (written === total) go('correct');
-    else {
-      if (event.detail === 0 && misses < 2) params.set('focus', 'digits');
-      params.set('attempts', misses + 1);
-      go(misses === 2 ? 'modelled' : 'hint');
-    }
-  });
 })();
