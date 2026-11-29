@@ -80,6 +80,46 @@ test.describe('Add together', () => {
       .toEqual([...HOME, rec('star-and-moon-add-ducks'), ...upTo(3), number(1), number(4)]);
   });
 
+  test('Given either player touches + or −, when the set changes, then the sum shows both numbers at once and the set’s new number is said; + stops at 5, − at 0, and after Done no + or − is shown', async ({
+    page,
+    spoken,
+  }) => {
+    const add = new AddTogetherPage(page);
+    await add.openFromHome();
+    await expect(add.sum).toHaveText(/0 \+ 0 =\s*\?/);
+    await expect(add.sum).toHaveAttribute('aria-live', 'polite');
+
+    await add.addDucks('Moon', 2);
+    await expect(add.sum).toHaveText(/0 \+ 2 =\s*\?/);
+    await add.addDucks('Star', 5);
+    await expect(add.sum).toHaveText(/5 \+ 2 =\s*\?/);
+    await expect(add.add('Star')).toBeDisabled();
+    await expect(add.add('Moon')).toBeEnabled();
+
+    await add.touch(add.takeAway('Star'));
+    await expect(add.sum).toHaveText(/4 \+ 2 =\s*\?/);
+    await expect(add.ducks('Star')).toHaveCount(4);
+    await expect
+      .poll(() => spoken.recordings())
+      .toEqual([...HOME, rec('star-and-moon-add-ducks'), ...upTo(2), ...upTo(5), number(4)]);
+
+    const star = (await add.controls('Star').boundingBox())!;
+    const moon = (await add.controls('Moon').boundingBox())!;
+    const starPanel = (await add.player('Star').boundingBox())!;
+    const moonPanel = (await add.player('Moon').boundingBox())!;
+    expect(star.x + star.width).toBeLessThan(moon.x);
+    expect(star.x).toBeLessThan(starPanel.x + starPanel.width);
+    expect(moon.x + moon.width).toBeGreaterThan(moonPanel.x);
+    expect(await add.scrolls()).toBe(false);
+
+    await add.touch(add.action);
+
+    await expect(add.allControls).toHaveCount(0);
+    await expect(add.sum).toHaveText(/4 \+ 2 =\s*\?/);
+    await expect(add.choices).toHaveCount(3);
+    await expect(add.ducks('Star')).toHaveCount(4);
+  });
+
   test('Given the star added 3 and the moon 4, when both sets are shown, then "How many altogether?" is spoken, 7 is among three choices, and a wrong 6 counts all the ducks aloud from 1 to 7 before the players choose again', async ({
     page,
     spoken,
