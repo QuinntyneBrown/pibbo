@@ -70,7 +70,7 @@
     schedule();
   }
 
-  if (/^(?:[0-9]|10)$/.test(requestedBeat)) {
+  if (/^(?:1?[0-9]|20)$/.test(requestedBeat)) {
     beat = Number(requestedBeat);
     setPlaying(playing);
     drawBeat();

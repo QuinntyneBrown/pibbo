@@ -475,7 +475,8 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .dance__number { min-width: 2ch; font-family: var(--font-read); font-size: var(--font-size-giant); font-weight: var(--font-weight-bold); line-height: 1; text-align: center; color: var(--color-count-strong); }
 @media (min-width: 40rem) { .dance__number { font-size: 11rem; } }
 
-.chant { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+/* The numbers 1 to 20 in rows of ten (ADR 0036): 11 sits under 1, so the tens line up. */
+.chant { display: grid; grid-template-columns: repeat(10, auto); justify-content: center; gap: var(--space-2); }
 .chant__beat { display: flex; width: var(--size-8); height: var(--size-8); align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-fg-muted); font-family: var(--font-read); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
 .chant__beat--said { background: var(--color-count-soft); color: var(--color-count-strong); }
 @media (prefers-reduced-motion: no-preference) {
@@ -494,12 +495,27 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   .dance__number { font-size: var(--font-size-8xl); }
   .chant__beat { width: var(--size-6); height: var(--size-6); font-size: var(--font-size-lg); }
 }
+/* A phone upright: rows of five, four rows, so twenty numbers fit its width. */
+@media (max-width: 30rem) and (min-height: 30.01rem) {
+  .chant { grid-template-columns: repeat(5, auto); }
+}
+/* A short phone upright (320 x 568): Pibbo above the numeral, beside the four rows of five,
+   so the controls stay above the answer bar with nothing to scroll (ADR 0036). */
+@media (max-width: 30rem) and (min-height: 30.01rem) and (max-height: 38rem) {
+  .stage:has(.dance) { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: var(--space-4); }
+  .stage:has(.dance) .dance { flex-direction: column; gap: var(--space-2); }
+  .stage:has(.dance) .controls { grid-column: 1 / -1; }
+  .dance .pibbo--xl { width: 5rem; height: 5rem; }
+  .dance__number { font-size: var(--font-size-7xl); }
+  .chant { gap: var(--space-1); }
+  .chant__beat { width: var(--size-5); height: var(--size-5); }
+}
 @media (max-height: 30rem) {
   .stage:has(.dance) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: center; gap: var(--space-2) var(--space-4); }
   .stage:has(.dance) .dance { grid-row: span 2; gap: var(--space-2); }
   .dance .pibbo--xl { width: 5rem; height: 5rem; }
   .dance__number { font-size: var(--font-size-7xl); }
-  .chant { flex-wrap: nowrap; gap: var(--space-1); }
+  .chant { gap: var(--space-1); }
   .chant__beat { width: var(--size-5); height: var(--size-5); }
 }
 
