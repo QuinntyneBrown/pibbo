@@ -808,6 +808,7 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 @media (orientation: landscape) and (min-width: 32rem) and (max-height: 30rem) {
   .results__hero { padding-block: var(--space-2); }
   .results__hero .pibbo--lg { width: var(--size-10); height: var(--size-10); }
+  .results__title { font-size: var(--font-size-2xl); }
   .results__next { margin-top: 0; font-size: var(--font-size-md); }
   .results__actions .chunky { padding-inline: var(--space-4); }
   .results__lists { gap: var(--space-2); padding-block: var(--space-2); }
@@ -817,12 +818,15 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 }
 /* A narrow phone: a shorter header, so eight earned pictures stay in view. */
 @media (max-width: 29.99rem) {
-  .results__hero { gap: var(--space-2); padding-block: var(--space-2); }
+  .results__hero { gap: var(--space-1) var(--space-2); padding-block: var(--space-2); }
+  /* The words take the first row; Pibbo sits beside Try it and Home below them. */
+  .results__copy { flex-basis: 100%; order: -1; }
   .results__hero .pibbo--lg { width: var(--size-9); height: var(--size-9); }
   .results__title { font-size: var(--font-size-xl); }
-  .results__next { margin-top: 0; font-size: var(--font-size-md); }
+  .results__next { margin-top: 0; font-size: var(--font-size-md); line-height: var(--line-height-tight); }
   .results__actions .chunky { padding-inline: var(--space-4); }
-  .results__lists { gap: var(--space-3); padding-block: var(--space-2); }
+  .results__lists { gap: var(--space-2); padding-block: var(--space-2); }
+  .results__lists .skills { margin-top: var(--space-1); }
 }
 .show { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1); }
 .show .picture { width: var(--size-11); height: var(--size-11); }
