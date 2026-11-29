@@ -296,7 +296,7 @@ Frame `goqC7yjhpfWZMjk14jJLbw`. Counting.
 - [ ] Prompt "Dance and say each number with me!"
 
 ### Components
-- [ ] Dancing Pibbo, 150 px, sways on each beat (Pibbo)
+- [x] Dancing Pibbo, 150 px, sways on each beat (Pibbo)
 - [ ] Big numeral of the current beat ("♪" before the start), announced politely
 - [ ] Chant row of numbers 1 to 10 (or 20): said, current, to come
 - [ ] Play/pause button "Start the music" / "Pause" / "Keep dancing" (Chunky, sky)

@@ -6,6 +6,7 @@ export class CountingDancePage {
   readonly root: Locator;
   readonly instruction: Locator;
   readonly figure: Locator;
+  readonly askFigure: Locator;
   readonly number: Locator;
   readonly beats: Locator;
   readonly said: Locator;
@@ -20,6 +21,7 @@ export class CountingDancePage {
     this.root = page.locator('.shell--count');
     this.instruction = page.locator('.bubble__text');
     this.figure = page.locator('.dance .pibbo');
+    this.askFigure = page.locator('.shell__ask .pibbo');
     this.number = page.locator('.dance__number');
     this.beats = page.locator('.chant__beat');
     this.said = page.locator('.chant__beat--said');
@@ -77,6 +79,12 @@ export class CountingDancePage {
       });
       document.dispatchEvent(new Event('visibilitychange'));
     }, hidden);
+  }
+
+  /** The drawn width and height of a figure, in CSS pixels. */
+  async size(figure: Locator): Promise<{ width: number; height: number }> {
+    const box = (await figure.boundingBox())!;
+    return { width: Math.round(box.width), height: Math.round(box.height) };
   }
 
   /** Whether the figure is drawn mid-move (sway). */

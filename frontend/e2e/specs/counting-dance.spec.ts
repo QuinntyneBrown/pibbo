@@ -146,3 +146,25 @@ test.describe('Counting dance: the speed switch as its mock draws it', () => {
       .toEqual({ tray: 'rgb(237, 225, 248)', options: ['rgb(255, 255, 255)', 'rgba(0, 0, 0, 0)'] });
   });
 });
+
+test.describe('Counting dance: Pibbo at the size its mock draws on a tablet', () => {
+  test.use({ viewport: { width: 768, height: 1024 } });
+
+  test("Given a tablet upright, when the dance is shown and then plays, then the dancing Pibbo is the mock's pibbo--xl (150 px) and the prompt's Pibbo its pibbo--md (72 px), with nothing to scroll", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const dance = new CountingDancePage(page);
+    await dance.openFromHome();
+
+    expect(await dance.size(dance.figure)).toEqual({ width: 150, height: 150 });
+    expect(await dance.size(dance.askFigure)).toEqual({ width: 72, height: 72 });
+    expect(await dance.scrolls()).toBe(false);
+
+    await dance.touch(dance.play);
+
+    await expect(dance.figure).toHaveAccessibleName('Pibbo dancing');
+    expect(await dance.size(dance.figure)).toEqual({ width: 150, height: 150 });
+    expect(await dance.scrolls()).toBe(false);
+  });
+});
