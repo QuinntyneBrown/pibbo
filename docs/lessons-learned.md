@@ -1171,3 +1171,33 @@ One entry per journey, newest last. Before a journey, read these and apply the o
   specs ran beside this one without clashing.
 - Run the whole suite after merging `main` (journeys 24 and 26 fix): it showed two specs that
   fail on `main` itself or under load, and none from this journey.
+
+## Journey 28: All content as data
+
+**What slowed it**
+
+- The backend of journey 27 held a catalogue only. Its text rule refused 28 lines a child
+  already sees (`Listen:`, `—`, `…`, `“ ”`, `/m/`) and its uploads refused every file Pibbo ships
+  (WAV, JPEG), so the evaluation had to come before any design.
+- Much content was code: paths built from a number, lines put together in a page, which words
+  an activity uses decided by a filter. Each had to be found in the pages and rules, not only in
+  the content files, before it could become data.
+- The usage limit of the first model stopped every agent at once, mid-file. Work resumed on
+  another model from the files on disk and the workflows' journals; nothing finished was lost
+  because each finished piece had been committed.
+- The project's Playwright wanted a Chromium build newer than the one installed; a folder of
+  symlinks under `PLAYWRIGHT_BROWSERS_PATH` ran the critical specs unchanged (as in journey 12).
+- Rebasing PR 256 commit by commit conflicted at once on its renumbered ADRs; the branch was
+  rebuilt on `main` with PR 256 as one commit and this journey's commits on top.
+
+**New lessons**
+
+1. Before moving content to a store, export what the frontend really bundles (its constants,
+   resolved) and compare the store with it field for field. The parity check found nothing
+   only because every document was written against that export.
+2. A small typed language with references and named rules held every content shape Pibbo has;
+   a class, row and contract per shape would have meant nine changes for each new field.
+3. Fix the names (types, ports, tables, endpoints, JSON) in one build spec before several
+   people build in parallel: the designs, the content and the code then agree without a merge.
+4. Commit each finished piece as soon as it is checked. A limit or a crash then costs only
+   the piece in progress.

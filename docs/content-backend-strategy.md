@@ -198,10 +198,10 @@ The frontend build fails if either generated file drifts. Until screens read fro
 | Step | What | Who decides | State |
 |------|------|-------------|-------|
 | 1 | Requirements, ADR 0036, the kind language | Owner (asked) | Done |
-| 2 | Kinds and documents for all content; parity with the bundle | — | This journey |
-| 3 | Domain kernel: kinds, check, references, rules, resolver, with unit tests | — | This journey |
-| 4 | Draft, releases, asset library, seeding; the public and administration APIs; OpenAPI | — | This journey |
-| 5 | `@pibbo/api`: generated kinds, regenerated client, `ContentSource` | — | This journey |
+| 2 | Kinds and documents for all content; parity with the bundle | — | Done (journey 28) |
+| 3 | Domain kernel: kinds, check, references, rules, resolver, with unit tests | — | Done (journey 28) |
+| 4 | Draft, releases, asset library, seeding; the public and administration APIs; OpenAPI | — | Done (journey 28) |
+| 5 | `@pibbo/api`: generated kinds, regenerated client, `ContentSource` | — | Done (journey 28) |
 | 6 | Choose how screens read content: **at run time** from the API on Pibbo's own origin (needs a same-origin route on the host, a content-aware service worker and a bundled fallback for Home), or **at build time** from an exported pack (Pibbo stays a static site; a content change is a deploy) | Owner | Open |
 | 7 | Move screens to `ContentSource`, one journey each, starting with Home and one activity; delete the bundled constant when its screen moves | — | After 6 |
 | 8 | Mocks for the administration site, then the site | Owner | Open |
