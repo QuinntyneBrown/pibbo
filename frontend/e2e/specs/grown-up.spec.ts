@@ -240,7 +240,7 @@ test.describe('The child’s name', () => {
     expect(await grownUp.keptName()).toBeNull();
   });
 
-  test('@critical Given the area, when a grown-up types a name and saves it, then it is kept on the device only, "Name saved." is said, and it is there to edit when the area opens again', async ({
+  test('Given the area, when a grown-up types a name and saves it, then it is kept on the device only, "Name saved." is said, and it is there to edit when the area opens again', async ({
     page,
   }) => {
     const grownUp = new GrownUpPage(page);
