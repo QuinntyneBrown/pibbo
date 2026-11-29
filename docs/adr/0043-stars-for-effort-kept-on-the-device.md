@@ -46,8 +46,9 @@ kept on the device only (ADR 0028). All data is sample data; there is no real ch
    returns Home with `?group=<group>&finished=<its path>`. Home (lazy) and the guided lesson (lazy)
    earn the star from that parameter and then replace the address without it, so a reload, or
    coming back to the page, never earns it twice. The rules load with those lazy routes only.
-6. **Where stars are shown.** Each game card on Home has three small stars under its name
-   (`pb-stars` in `.game-card__stars`, More has none); the stars pill (`pb-star-pill`,
+6. **Where stars are shown.** Each game card on Home has three small stars at the foot of its
+   picture, under the glyph, so the card is no taller (`pb-stars` in `.game-card__stars`, read
+   after the name; More has none); the stars pill (`pb-star-pill`,
    `.pill--stars`) under Home's top bar shows the total of every game and lesson star, before the
    child pill, and is not drawn while the total is 0; the lesson's done line has one star; and the
    check results draw each earned picture's three stars (`.skills__stars`), read from the same
@@ -65,6 +66,10 @@ kept on the device only (ADR 0028). All data is sample data; there is no real ch
 `L2-042` holds the behaviour; `L2-022` #5, `L2-023` #3 and `L2-024` point to it, and `L1-021` and
 `L1-025` name stars as effort kept on the device. The store keeps one more thing, a count capped
 at three per game, which ADR 0028 #1's "no count" now allows for stars alone. Home's game cards
-are a line taller; Home still fits every viewport with nothing to scroll (`L2-024` #3). The
+are no taller: the stars sit in the glyph band. The star pill, like the child pill (ADR 0041),
+adds a row under the top bar once a star is earned; on a phone upright that row can push the
+last row of pictures below the fold, as the child pill already does. Fitting both pills into the
+top bar is left to the lesson card's rework (issue #279); a fresh device, with no star and no
+name, still fits every phone with nothing to scroll (`L2-024` #3). The
 initial bundle grows only by the `finished` parameter in `RouterActivityExit`. A browser that
 clears its storage forgets the stars, as it forgets progress.

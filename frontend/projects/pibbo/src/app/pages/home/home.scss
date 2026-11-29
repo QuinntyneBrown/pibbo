@@ -25,10 +25,14 @@
   flex: 1;
 }
 
-// With a name a grown-up set (L2-041): the child pill under the top bar, then the row, a little
-// closer, still 48 px and more below the grown-up entry.
+// With a name a grown-up set (L2-041) or a star (L2-042): the pills under the top bar, then the
+// row, a little closer, still 48 px and more below the grown-up entry.
+// The star pill (L2-042 #4) and, with a name, the child pill, wrapping on the narrowest phones.
 .home__me {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-4) var(--layout-margin) 0;
 }
 

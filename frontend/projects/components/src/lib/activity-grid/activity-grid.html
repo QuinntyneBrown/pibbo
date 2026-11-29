@@ -1,3 +1,4 @@
+@let counts = stars();
 <section class="game-group" aria-labelledby="activity-grid-title">
   <h2 class="game-group__title" id="activity-grid-title">{{ title() }}</h2>
   <ul class="game-group__grid">
@@ -6,6 +7,7 @@
         <pb-activity-picture
           [activity]="activity"
           [offline]="offline().has(activity.id)"
+          [stars]="counts ? (counts[activity.id] ?? 0) : null"
           (touched)="touched.emit($event)"
         />
       </li>

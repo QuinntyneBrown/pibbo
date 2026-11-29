@@ -20,9 +20,14 @@
   </header>
   <main class="home__main" id="main">
     <h1 class="visually-hidden">Choose an activity</h1>
-    @if (child; as child) {
+    @if (child || starTotal() > 0) {
       <div class="home__me">
-        <pb-child-pill [name]="child.name" [initial]="child.initial" />
+        @if (starTotal() > 0) {
+          <pb-star-pill [total]="starTotal()" />
+        }
+        @if (child; as child) {
+          <pb-child-pill [name]="child.name" [initial]="child.initial" />
+        }
       </div>
     }
     <div class="home__row">
@@ -44,6 +49,7 @@
           [activities]="screen().activities"
           [more]="more()"
           [offline]="unavailable()"
+          [stars]="stars().games"
           (touched)="openActivity($event)"
           (next)="showMore()"
         />

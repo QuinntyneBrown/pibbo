@@ -1,0 +1,28 @@
+:host {
+  display: flex;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.pill--stars {
+  padding: var(--space-1-5) var(--space-3);
+  background: var(--color-reward-soft);
+  color: var(--color-fg);
+}
+
+.star {
+  width: var(--size-3);
+  height: var(--size-3);
+  flex: none;
+  fill: var(--color-reward);
+  stroke: var(--color-reward-strong);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}

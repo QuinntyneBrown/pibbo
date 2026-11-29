@@ -41,3 +41,5 @@ export * from './lib/confirm/confirm';
 export * from './lib/sentence-builder/sentence-builder';
 export * from './lib/name-field/name-field';
 export * from './lib/child-pill/child-pill';
+export * from './lib/stars/stars';
+export * from './lib/star-pill/star-pill';

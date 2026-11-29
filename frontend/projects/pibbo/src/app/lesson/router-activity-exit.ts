@@ -5,25 +5,29 @@ import type { ActivityExit, GroupId } from '@pibbo/api';
 /**
  * Where an activity goes when it ends (ADR 0026). An activity opened from a lesson's path has
  * `?lesson=<id>&step=<n>` in its address: Leave returns to the path and the last Next returns
- * to it with `?finished=<n>`. Anything else returns Home with the activity's group chosen.
+ * to it with `?finished=<n>`. Anything else returns Home with the activity's group chosen, and
+ * the last Next with `?finished=<the activity's path>`.
  */
 @Injectable()
 export class RouterActivityExit implements ActivityExit {
   private readonly router = inject(Router);
 
   leave(group: GroupId): void {
-    const lesson = this.lesson();
-    if (lesson) void this.router.navigate(['/lesson', lesson.id]);
-    else void this.router.navigate(['/'], { queryParams: { group } });
+    this.go(group);
   }
 
+  /** The last Next: Home earns the activity its star from `finished` (ADR 0043). */
   finish(group: GroupId): void {
+    this.go(group, true);
+  }
+
+  private go(group: GroupId, finished?: true): void {
     const lesson = this.lesson();
-    if (lesson)
-      void this.router.navigate(['/lesson', lesson.id], {
-        queryParams: { finished: lesson.step },
-      });
-    else void this.router.navigate(['/'], { queryParams: { group } });
+    void this.router.navigate(lesson ? ['/lesson', lesson.id] : ['/'], {
+      queryParams: lesson
+        ? { finished: finished && lesson.step }
+        : { group, finished: finished && this.router.url.split('?')[0] },
+    });
   }
 
   private lesson(): { id: string; step: number } | null {
