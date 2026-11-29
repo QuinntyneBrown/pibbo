@@ -65,4 +65,9 @@ The first two wrong answers give hints; the third models the answer and complete
 
 - `answerOutcome(wrongSoFar, right)` in `@pibbo/domain/rounds` returns `right`, `hint`, or `model` on the third wrong answer (`MAX_WRONG_ANSWERS = 3`).
 - Praise is Pibbo's cheer and the praise recording; the page ends the cheer through `CLOCK.after(1500)` (ADR 0007) and Next is live throughout. The answer bar's message ("Yes! 7 toys.") stays until the next round.
-- A wrong answer plays no harsh sound: the hint is Pibbo saying "Let's count them together" and counting again.
+- A wrong answer plays no harsh sound: the hint is shown and spoken.
+
+## Decisions (issue #282)
+
+- In Count the toys the hint is a fresh count (ADR 0038): Pibbo says "Hmm, let’s count them again.", shown in the answer bar, and the stamps clear so the child counts each toy again before choosing again. The stamps are a count in progress, not something earned, so `L2-026` #1 holds: the round, its progress step and every star stay, and no harsh sound plays. The third wrong answer is still modelled with the toys counted (`L2-026` #2).
+- The check game's how-many hint stays "Let’s count them together." (ADR 0027).

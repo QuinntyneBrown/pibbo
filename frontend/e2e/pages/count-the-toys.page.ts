@@ -10,10 +10,11 @@ export class CountTheToysPage {
   readonly leave: Locator;
   readonly progress: Locator;
   readonly pibbo: Locator;
+  /** Pibbo's puzzled "oh" mouth, drawn after a wrong answer. */
+  readonly puzzled: Locator;
   readonly rug: Locator;
   readonly toys: Locator;
   readonly counted: Locator;
-  readonly highlighted: Locator;
   readonly tally: Locator;
   readonly numerals: Locator;
   readonly answerBar: Locator;
@@ -28,10 +29,10 @@ export class CountTheToysPage {
     this.leave = page.locator('.shell__top .chunky--icon');
     this.progress = page.locator('.progress');
     this.pibbo = page.locator('.shell__ask .pibbo');
+    this.puzzled = this.pibbo.locator('.pibbo__beak-deep');
     this.rug = page.locator('.rug');
     this.toys = page.locator('.rug__toy');
     this.counted = page.locator('.rug__toy--counted');
-    this.highlighted = page.locator('.rug__toy--highlight');
     this.tally = page.locator('.tally__number');
     this.numerals = page.locator('.numeral');
     this.answerBar = page.locator('.answer-bar');
@@ -182,6 +183,20 @@ export class CountTheToysPage {
       if (b) boxes.push(b);
     }
     return boxes;
+  }
+
+  /** Where each toy's centre lies, as a percentage of the rug's width and height. */
+  async toyCentres(): Promise<{ x: number; y: number }[]> {
+    return this.rug.evaluate((rug) => {
+      const area = rug.getBoundingClientRect();
+      return [...rug.querySelectorAll('.rug__toy')].map((toy) => {
+        const box = toy.getBoundingClientRect();
+        return {
+          x: ((box.left + box.width / 2 - area.left) / area.width) * 100,
+          y: ((box.top + box.height / 2 - area.top) / area.height) * 100,
+        };
+      });
+    });
   }
 
   async scrolls(): Promise<boolean> {

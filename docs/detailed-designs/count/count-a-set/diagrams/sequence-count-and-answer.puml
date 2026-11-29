@@ -36,10 +36,12 @@ page -> rules : judge(round, numeral)
 alt correct
   page -> audio : play("number-5")
   page -> page : RoundFeedback.praise(); offer next round [L2-002 #1]
-else wrong
-  loop each thing in order
-    page -> audio : play next number; highlight thing [L2-002 #2]
-  end
-  page --> view : choices stay; child chooses again
+else wrong (1st or 2nd)
+  page -> rules : checkAnswer(round)
+  rules --> page : round' counting again, every count cleared [L2-002 #2]
+  page -> audio : play("count-again")
+  page --> view : stamps cleared; "Hmm, let's count them again."; child counts again
+else third wrong
+  page -> audio : play("there-are"), then play("number-5") [L2-026 #2]
 end
 @enduml

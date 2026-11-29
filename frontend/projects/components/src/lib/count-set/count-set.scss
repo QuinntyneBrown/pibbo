@@ -1,5 +1,4 @@
 @use 'sass:list';
-@use 'sass:math';
 
 :host {
   display: flex;
@@ -29,11 +28,6 @@
   background: var(--color-count-soft);
   translate: -50% -50%;
   touch-action: manipulation;
-}
-
-.rug__toy--highlight {
-  border-radius: var(--radius-full);
-  box-shadow: 0 0 0 6px var(--color-count-strong);
 }
 
 .picture {
@@ -101,11 +95,23 @@
   }
 }
 
-$columns: (12.5%, 37.5%, 62.5%, 87.5%);
-$rows: (16.7%, 50%, 83.3%);
-@for $cell from 0 through 11 {
-  .rug__toy--#{$cell} {
-    left: list.nth($columns, ($cell % 4) + 1);
-    top: list.nth($rows, math.floor(math.div($cell, 4)) + 1);
+// The ten fixed spots the toys lie scattered at (RUG_SPOTS in @pibbo/domain, ADR 0038), as the
+// mock places them: no two toys overlap and none leaves the rug.
+$spots: (
+  (12%, 16.7%),
+  (63%, 16.7%),
+  (37%, 28%),
+  (88%, 33%),
+  (12%, 50%),
+  (63%, 50%),
+  (37%, 72%),
+  (88%, 77%),
+  (12%, 83.3%),
+  (63%, 83.3%)
+);
+@for $spot from 0 through 9 {
+  .rug__toy--#{$spot} {
+    left: list.nth(list.nth($spots, $spot + 1), 1);
+    top: list.nth(list.nth($spots, $spot + 1), 2);
   }
 }

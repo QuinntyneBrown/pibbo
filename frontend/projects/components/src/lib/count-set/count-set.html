@@ -5,7 +5,6 @@
       type="button"
       [class]="'rug__toy rug__toy--' + thing.cell"
       [class.rug__toy--counted]="counted !== null"
-      [class.rug__toy--highlight]="lit() === i"
       [disabled]="counted !== null"
       [attr.aria-label]="
         counted !== null ? 'Toy counted as ' + counted : 'Count this ' + thing.name

@@ -39,3 +39,4 @@
 | [0035](0035-letter-sets-and-the-dress-up-box-theme.md) | Letter sets M N H R and E F Q T, and the Dress-up box theme | Accepted; amends 0017 and 0023 |
 | [0036](0036-counting-dance-counts-to-20.md) | Counting dance counts 1 to 20, in rows of ten | Accepted; amends 0014 |
 | [0037](0037-rocket-countdown-starts-from-3-and-stacks-below-768.md) | Rocket countdown starts from 3 to 20, and stacks below 768 px | Accepted; amends 0011 |
+| [0038](0038-count-the-toys-scattered-spots-and-count-again.md) | Count the toys: scattered spots, and "count them again" starts the count afresh | Accepted; amends 0007 |
