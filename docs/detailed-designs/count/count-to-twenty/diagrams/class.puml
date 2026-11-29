@@ -22,31 +22,53 @@ interface Clock <<token CLOCK>> {
   +after(ms: number, callback): () => void
 }
 
+class PadPoint <<@pibbo/api>> {
+  +x: number
+  +y: number
+}
+class Stroke <<@pibbo/api type>> {
+  readonly PadPoint[]
+}
 class CountAndWriteRound {
   +phase: "counting" | "writing" | "hinting" | "right" | "modelled"
-  +answer: number
-  +things: Thing[]
-  +countedAs: (number | null)[]
+  +target: number
+  +reached: number
+  +mode: "pad" | "keys"
+  +strokes: Stroke[]
   +written: number[]
   +wrong: number
 }
 class roundRules <<pure>> {
   +startCountAndWriteRound(random, content): CountAndWriteRound
-  +tenFrames(n: number): number[][]
-  +countThing(r, index): TouchResult
+  +countNumber(r, n): TouchResult
+  +addStroke(r, stroke): CountAndWriteRound
+  +clearStrokes(r): CountAndWriteRound
+  +useKeys(r) / usePad(r): CountAndWriteRound
   +writeDigit(r, digit): TouchResult
   +clearDigits(r): CountAndWriteRound
   +checkNumeral(r): CheckResult
   +hintDone(r): CountAndWriteRound
+  +targetShown(r): boolean
+}
+class recognition <<pure>> {
+  +DIGIT_GLYPHS
+  +numeralOutline(n): Stroke[]
+  +recogniseNumeral(strokes, target): boolean
 }
 class CountAndWrite <<page>>
-class Tenframes <<pb-tenframes>>
+class NumberTrack <<pb-number-track>>
+class WritePad <<pb-write-pad>>
 class DigitPad <<pb-digit-pad>>
 roundRules ..> CountAndWriteRound
+roundRules ..> recognition
+CountAndWriteRound o-- Stroke
+Stroke o-- PadPoint
+WritePad ..> Stroke
 CountAndWrite ..> roundRules
 CountAndWrite ..> AudioPlayer
 CountAndWrite ..> RandomSource
 CountAndWrite ..> Clock
-CountAndWrite --> Tenframes
+CountAndWrite --> NumberTrack
+CountAndWrite --> WritePad
 CountAndWrite --> DigitPad
 @enduml

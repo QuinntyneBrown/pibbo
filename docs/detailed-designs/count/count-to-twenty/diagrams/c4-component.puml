@@ -1,18 +1,24 @@
 @startuml
 !include <C4/C4_Component>
 LAYOUT_WITH_LEGEND()
-title Components — Count to twenty and write the numeral
+title Components — Count and write to 20
 Container_Boundary(b, "pibbo (Angular workspace)") {
-  Component(page, "CountToTwentyPage", "Angular route component", "Orchestrates the round")
-  Component(view, "TenFrameComponent", "Presentation component", "Renders targets, emits touches")
-  Component(rules, "numeralRules", "Pure domain functions", "Builds rounds, judges touches")
-  Component(fb, "RoundFeedback", "Domain service", "Praise, hint, model answer")
+  Component(page, "CountAndWrite", "Angular route component", "Orchestrates the round")
+  Component(track, "NumberTrack", "Presentation component pb-number-track", "Renders 1 to 20, emits touched")
+  Component(pad, "WritePad", "Presentation component pb-write-pad", "Draws outline and strokes, emits stroked")
+  Component(keys, "DigitPad", "Presentation component pb-digit-pad", "Tap-only fallback, emits wrote")
+  Component(rules, "round rules", "Pure domain functions", "Builds rounds, judges touches and strokes")
+  Component(recognise, "recogniseNumeral", "Pure domain function", "Forgiving check of strokes against the outline")
   Component(audio, "AudioPlayer", "Token AUDIO_PLAYER", "One recording at a time")
   Component(rnd, "RandomSource", "Token RANDOM_SOURCE", "Injected randomness")
+  Component(clock, "Clock", "Token CLOCK", "Praise and hint timers")
 }
-Rel(page, view, "Binds state; listens to touched")
+Rel(page, track, "Binds state; listens to touched")
+Rel(page, pad, "Binds outline and strokes; listens to stroked, cleared, keys")
+Rel(page, keys, "Binds digits; listens to wrote, cleared, pad")
 Rel(page, rules, "Calls")
-Rel(rules, rnd, "Draws from")
+Rel(rules, recognise, "Checks strokes with")
+Rel(rules, rnd, "Draws the target from")
 Rel(page, audio, "Plays recordings")
-Rel(page, fb, "Requests praise or hint")
+Rel(page, clock, "Sets timers")
 @enduml
