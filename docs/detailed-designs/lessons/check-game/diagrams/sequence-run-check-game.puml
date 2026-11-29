@@ -32,7 +32,7 @@ loop 5-8 questions
   end
   actor -> page : Next
 end
-page -> rules : checkResults(asked, right, activities, content)
+page -> rules : checkResults(asked, right, activities, content, childName(pibbo:name))
 rules -> rules : nextGame(asked, right, activities) [L2-040 #1, #2]
 page --> res : earned pictures and the next game [L2-023 #1, L2-040 #3]
 page -> store : read("earned")

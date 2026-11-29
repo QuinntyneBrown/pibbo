@@ -2,7 +2,7 @@
 
 ## Overview
 
-Two players share one device. In turn each adds a set of 1 to 5 things by touching, then Pibbo asks how many there are altogether (2 to 10). Each turn is shown by a symbol and colour — a star, a moon — never by a name. No names, avatars, scores, winners or losers exist.
+Two players share one device. In turn each adds a set of 1 to 5 things by touching, then Pibbo asks how many there are altogether (2 to 10). Each turn is shown by a symbol and colour — a star, a moon — never by a name. With a name a grown-up set (`L2-041`, ADR 0041), the star's panel also shows it, "Maya adds 3"; it is never said. No avatars, scores, winners or losers exist.
 
 - **turn symbol** — star or moon marking whose turn it is, shown by shape as well as colour
 
@@ -11,12 +11,13 @@ Two players share one device. In turn each adds a set of 1 to 5 things by touchi
 The feature is a vertical slice through the Angular workspace: the page in the `pibbo` application, presentation components in `@pibbo/components`, pure rules in `@pibbo/domain`, and the contracts and tokens in `@pibbo/api`.
 
 - **`AddTogether`** — route component in `pibbo` (selector `pb-add-together`, route `/count/add`), loaded by `loadComponent` when the child chooses the activity. It holds the round in a signal, asks the rules for each touch, plays recordings through `AUDIO_PLAYER` and hands state to the presentation component.
-- **`TurnSets`** — presentation component in `@pibbo/components` (selector `pb-turn-sets`): the two players with their turn symbol and their ducks, the sum, then + and − for the player whose turn it is or, once both turns are over, the three numeral choices. It takes the round's sets, whose turn it is, the choices, the numeral picked and whether it is locked as signal inputs, emits `added`, `took` and `picked`, and injects no service.
+- **`TurnSets`** — presentation component in `@pibbo/components` (selector `pb-turn-sets`): the two players with their turn symbol and their ducks, the sum, then + and − for the player whose turn it is or, once both turns are over, the three numeral choices. It takes the round's sets, whose turn it is, the choices, the numeral picked, whether it is locked and the star's name (`starName`, or none) as signal inputs, emits `added`, `took` and `picked`, and injects no service.
 - **`AddRound`** — immutable round state in `@pibbo/domain/counting` (`turn`, `choosing`, `retry`, `done`); every transition returns a new value.
 - **Addition rules** — pure functions in `@pibbo/domain/counting` with unit tests: `startAddRound`, `addThing` and `takeThing` (only for the player whose turn it is, 0 to 5), `passTurn` (star to moon, then the choices from the injected `RandomSource`), `pickTotal`, `checkTotal` and `chooseAgain`.
 - **`AudioPlayer`** — contract in `@pibbo/api` bound to `AUDIO_PLAYER`. Playing a recording stops the one before it; a recording that cannot play resolves as `unavailable`, and what it says is already shown.
 - **Retry and praise** — a wrong total counts every duck aloud from 1 and shows "Count all the ducks together, one by one." with Try again; a right one says and shows "3 and 4 make 7! Great teamwork.", brief praise that never blocks Next (ADR 0013).
-- **Nothing recorded** — the round holds two counts in memory and is discarded when the round ends; no name, avatar, score, winner or loser exists.
+- **The star's name** — `AddTogether` reads `pibbo:name` once through `childName` and passes it as `starName`. With it, the star's panel shows `.player__who` after the star (`.player__name--named`) and the star's + and − are named "Maya adds one" and "Maya takes one away"; the spoken turn stays "Star's turn". A long name ends in an ellipsis; on a phone on its side "adds 3" is left to the sum and a screen reader. The moon has no name: an editable partner name would ask a child to type.
+- **Nothing recorded** — the round holds two counts in memory and is discarded when the round ends; no avatar, score, winner or loser exists, and the round keeps no name.
 
 ## Requirements
 
@@ -25,6 +26,7 @@ The feature realises the following level-2 (L2) requirements. Each L2 requiremen
 | L2 ID | Refines (L1) | Requirement |
 |-------|--------------|-------------|
 | `L2-008` | `L1-006` | Add two numbers together (pass and play). Two players share one device. Each player in turn adds a set of 1-5 things by touching + (and − to take one away), and touches Done to pass the turn; Pibbo then asks for the total (2-10), the players choose a numeral and touch Check. No names, avatars or scores are recorded. |
+| `L2-041` | `L1-025`, `L1-030` | The child's name: optional, set by a grown-up, kept on the device, shown and never said (ADR 0041) |
 
 Acceptance criteria of `L2-008` (Add two numbers together (pass and play)):
 
