@@ -147,37 +147,84 @@ img { display: block; max-width: 100%; }
 }
 
 /* ---------- Home ---------- */
-.home { min-height: 100vh; padding-bottom: var(--space-12); }
-/* Home's top bar: the wordmark, the chosen group's Lesson picture and, alone in the far corner,
-   the grown-up entry. It is as tall as the Lesson picture even before one shows, so nothing moves
-   when it does, and the row below starts 48 px under the entry (L2-037 #1). */
-.home__top { display: flex; align-items: flex-start; gap: var(--space-4); min-height: calc(var(--space-5) + 4rem); padding: var(--space-5) var(--layout-margin) 0; }
-.home__top .grown-up-entry { margin-left: auto; }
-.home__me { display: flex; align-items: center; gap: var(--space-3); }
+.home { display: flex; flex-direction: column; min-height: 100vh; padding-bottom: var(--space-6); }
+/* Home's top bar: the wordmark, the star and child pills (labels, never targets) and, alone in
+   the far corner, the grown-up entry. The pills sit in the bar, so they never push the screen
+   down (L2-041, L2-042), and the first row starts 48 px under the entry (L2-037 #1). */
+.home__top { display: flex; align-items: center; gap: var(--space-3); min-height: calc(var(--space-5) + 4rem); padding: var(--space-5) var(--layout-margin) 0; }
+.home__top .grown-up-entry { margin-left: auto; align-self: flex-start; }
+.home__top .wordmark { flex: none; }
 .pill { display: inline-flex; align-items: center; gap: var(--space-1-5); border-radius: var(--radius-full); font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
-.pill--stars { padding: var(--space-1-5) var(--space-3); background: var(--color-reward-soft); }
+.pill--stars { flex: none; padding: var(--space-1-5) var(--space-3); background: var(--color-reward-soft); }
 .pill--child { padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1); background: var(--color-surface); box-shadow: var(--shadow-1); }
 .pill__initial { display: inline-flex; align-items: center; justify-content: center; width: var(--size-8); height: var(--size-8); border-radius: var(--radius-full); background: var(--color-success-soft); color: var(--color-success-strong); }
-/* With a name set (L2-041): the child pill under the top bar, then the row as before. */
-.home__me + .home__row { padding-top: var(--space-6); }
-.home__me { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--layout-margin) 0; }
-.pill--child { max-width: 100%; min-width: 0; font-family: var(--font-read); overflow-wrap: anywhere; }
+.home__me { display: flex; flex: 0 1 auto; align-items: center; gap: var(--space-2); min-width: 0; }
+/* A long name is cut short with an ellipsis rather than wrapping the bar; a screen reader still
+   hears all of it. */
+.pill--child { min-width: 0; max-width: 100%; font-family: var(--font-read); }
 .pill--child .pill__initial { flex: none; }
-.home__hero { display: grid; gap: var(--space-4); padding: var(--space-6) var(--layout-margin) 0; }
-@media (min-width: 48rem) { .home__hero { grid-template-columns: 1.7fr 1fr; } }
+.pill__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* On the narrowest phones the star pill keeps its total and the child pill its initial. */
+@media (max-width: 23.99rem) { .home__top .wordmark { font-size: 2rem; } .pill--child { padding-right: var(--space-1); } .pill--child .pill__name { display: none; } }
 
-.lesson-card { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: var(--space-6); border-radius: var(--radius-2xl); color: var(--color-fg-on-strong); }
-@media (min-width: 40rem) { .lesson-card { padding: var(--space-7); } }
+/* The screen: subject tabs, the chosen subject's lesson card and the check card, then the
+   chosen heading's games. On a phone the check card sits beside the tabs so that nothing
+   scrolls; from 48rem the lesson card is wide and the check card narrow beside it. The tabs
+   always come first, so choosing a subject moves nothing the child can touch. */
+.home__main {
+  flex: 1; display: grid; align-content: start; gap: var(--gap-targets);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "subjects check" "lesson lesson" "games games";
+  padding: var(--space-8) var(--layout-margin) 0;
+}
+.home__subjects { grid-area: subjects; min-width: 0; }
+.home__check { grid-area: check; display: grid; min-width: 0; }
+.home__main > .lesson-card { grid-area: lesson; }
+.home__games { grid-area: games; display: grid; gap: var(--space-3); min-width: 0; }
+@media (min-width: 48rem) {
+  .home__main { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-areas: "subjects subjects" "lesson check" "games games"; }
+  .home__check .check-card--home { gap: var(--space-2); }
+  .home__check .check-card--home .check-card__glyph { width: var(--size-12); height: var(--size-12); font-size: var(--font-size-3xl); }
+  .home__check .check-card--home .check-card__title { font-size: var(--font-size-2xl); }
+}
+/* A phone on its side: the lesson and the check card in a column beside the tabs and games. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .home__top { min-height: calc(var(--space-2) + 3rem); padding-top: var(--space-2); }
+  .home__main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-areas: "lesson subjects" "lesson games" "check games";
+    grid-template-rows: auto auto 1fr; align-items: start;
+    padding-top: var(--space-4); column-gap: var(--space-6);
+  }
+  .home { padding-bottom: var(--space-3); }
+}
+
+/* Today's lesson (issue #279): the greeting and title, touched to hear them; the step dots;
+   Start or Keep going; and, where there is room, Pibbo. */
+.lesson-card { position: relative; display: grid; align-content: start; gap: var(--gap-targets); padding: var(--space-4) var(--space-5); border-radius: var(--radius-2xl); color: var(--color-fg-on-strong); }
 .lesson-card--read { background: var(--color-read-strong); }
 .lesson-card--count { background: var(--color-count-strong); }
-.lesson-card__hello { font-size: var(--font-size-lg); font-weight: var(--font-weight-medium); opacity: 0.85; }
-.lesson-card__title { max-width: 16ch; margin-top: var(--space-1); font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); }
-@media (min-width: 40rem) { .lesson-card__title { font-size: var(--font-size-4xl); } }
-.lesson-card__dots { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
-.lesson-card__action { margin-top: var(--space-6); }
-.lesson-card__pibbo { position: absolute; right: var(--space-4); bottom: calc(-1 * var(--space-4)); display: none; pointer-events: none; }
-@media (min-width: 40rem) { .lesson-card__pibbo { display: block; } }
-.dot { width: var(--size-1); height: var(--size-1); border-radius: var(--radius-full); background: var(--color-on-strong-dim); }
+.lesson-card__hear { display: flex; flex-direction: column; align-items: flex-start; justify-self: start; max-width: 100%; min-height: var(--target-child); padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; text-align: left; }
+.lesson-card__hello { font-size: var(--font-size-lg); font-weight: var(--font-weight-medium); }
+.lesson-card__title { display: block; font-family: var(--font-display); font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); }
+.lesson-card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--gap-targets); }
+.lesson-card__dots { display: flex; align-items: center; gap: var(--space-2); }
+.lesson-card__start .icon { width: 1.5rem; height: 1.5rem; }
+.lesson-card__pibbo { position: absolute; right: var(--space-6); bottom: calc(-1 * var(--space-2)); display: none; width: 150px; height: 150px; pointer-events: none; }
+@media (min-width: 48rem) {
+  .lesson-card { gap: var(--space-4); padding: var(--space-6) calc(150px + var(--space-8)) var(--space-6) var(--space-7); overflow: hidden; }
+  .lesson-card__title { font-size: var(--font-size-3xl); }
+  .lesson-card__foot { justify-content: flex-start; gap: var(--space-6); }
+  .lesson-card__pibbo { display: block; }
+}
+@media (min-width: 64rem) { .lesson-card__title { font-size: var(--font-size-4xl); } }
+@media (orientation: landscape) and (max-height: 30rem) {
+  .lesson-card { padding: var(--space-4); }
+  .lesson-card__pibbo { display: none; }
+  .lesson-card__title { font-size: var(--font-size-xl); }
+}
+/* Done is long and lit, now long and white, later short and faint: shape as well as colour. */
+.dot { width: var(--size-2); height: var(--size-2); border-radius: var(--radius-full); background: var(--color-on-strong-dim); }
 .dot--done { width: var(--size-6); background: var(--color-reward); }
 .dot--now { width: var(--size-6); background: var(--color-art-light); }
 
@@ -193,10 +240,6 @@ img { display: block; max-width: 100%; }
 .check-card--home .check-card__title { font-size: var(--font-size-md); }
 .check-card__text { display: block; margin-top: var(--space-1); font-size: var(--font-size-md); opacity: 0.8; }
 
-/* The group pictures, with the check game's picture beside them and as tall; on the narrowest
-   phones it wraps under them (L2-024 #4). */
-.home__row { display: flex; flex-wrap: wrap; gap: var(--gap-targets); padding: var(--space-8) var(--layout-margin) 0; }
-.home__check { display: grid; flex: 1 1 5.5rem; max-width: 16rem; }
 .switch { display: inline-flex; gap: var(--space-1); padding: var(--space-1-5); border-radius: var(--radius-lg); background: var(--color-bg-sunken); }
 .switch__option {
   height: var(--control-height-md); padding: 0 var(--space-6); border: 0; border-radius: var(--radius-md); background: transparent;
@@ -210,17 +253,21 @@ img { display: block; max-width: 100%; }
 
 .home__games { display: grid; gap: var(--space-8); padding: var(--space-6) var(--layout-margin) 0; }
 .game-group__title { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
-.game-group__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
-@media (min-width: 40rem) { .game-group__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); } }
-@media (min-width: 64rem) { .game-group__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.game-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; text-align: left; border-radius: var(--radius-xl); background: var(--color-surface); text-decoration: none; color: inherit; }
-.game-card__glyph { display: flex; height: var(--size-12); align-items: center; justify-content: center; font-family: var(--font-read); font-size: var(--font-size-4xl); font-weight: var(--font-weight-bold); }
+.game-group__grid {
+  --columns: 2;
+  display: grid; gap: var(--gap-targets); margin-top: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--tile-min, 8rem), calc((100% + var(--gap-targets)) / var(--columns) - var(--gap-targets)))), 1fr));
+}
+@media (min-width: 40rem) { .game-group__grid { --columns: 3; } }
+@media (min-width: 64rem) { .game-group__grid { --columns: 5; } }
+.game-card { --glyph-band: var(--size-12); display: flex; flex-direction: column; overflow: hidden; padding: 0; text-align: left; border-radius: var(--radius-xl); background: var(--color-surface); text-decoration: none; color: inherit; }
+.game-card__glyph { display: flex; height: var(--glyph-band); align-items: center; justify-content: center; font-family: var(--font-read); font-size: var(--font-size-4xl); font-weight: var(--font-weight-bold); }
 .game-card--read .game-card__glyph { background: var(--color-read-soft); color: var(--color-read-fg); }
 .game-card--count .game-card__glyph { background: var(--color-count-soft); color: var(--color-count-fg); }
 .game-card__body { display: flex; flex: 1; flex-direction: column; padding: var(--space-3) var(--space-4) var(--space-4); }
 .game-card__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }
 .game-card { position: relative; }
-.game-card__stars { position: absolute; inset-block-start: calc(var(--size-12) - var(--space-2) - var(--size-2)); inset-inline-start: 50%; transform: translateX(-50%); }
+.game-card__stars { position: absolute; inset-block-start: calc(var(--glyph-band) - var(--space-2) - var(--size-2)); inset-inline-start: 50%; transform: translateX(-50%); }
 /* Offline and never opened (L2-033): greyed, with the no-network symbol; grey is never the only sign. */
 .game-card[aria-disabled="true"] .game-card__glyph { position: relative; background: var(--color-bg-sunken); color: var(--color-fg-muted); filter: grayscale(1); }
 .game-card__offline { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); width: var(--size-7); height: var(--size-7); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
@@ -770,6 +817,87 @@ img { display: block; max-width: 100%; }
 .switch__option--group[aria-pressed="true"]::after { content: "✓"; font-size: var(--font-size-lg); line-height: 1; }
 .game-group__grid { gap: var(--gap-targets); }
 .game-card { min-height: var(--target-child); }
+/* A phone upright: a lower glyph band and smaller tabs, so two rows of games, the lesson card
+   and the tabs fit with nothing to scroll (issue #279). */
+@media (max-width: 47.99rem) {
+  .game-card { --glyph-band: var(--size-11); }
+  .game-card__glyph { font-size: var(--font-size-3xl); }
+  .game-card__body { padding: var(--space-2) var(--space-3) var(--space-3); }
+  .home .switch--groups { padding: var(--space-1); }
+  .home .switch__option--group { min-width: 0; min-height: 5rem; padding: var(--space-2) var(--space-3); font-size: var(--font-size-lg); }
+  .home__check .check-card--home { width: 6rem; padding: var(--space-1); }
+  .lesson-card .chunky { padding: 0 var(--space-5); }
+  .lesson-card .dot--done, .lesson-card .dot--now { width: var(--size-4); }
+}
+/* Shorter phones upright: smaller glyph bands and tabs, and Start kept beside the dots. */
+@media (max-width: 47.99rem) and (orientation: portrait) and (max-height: 52rem) {
+  .game-card { --glyph-band: var(--size-9); }
+  .game-card__glyph { font-size: var(--font-size-2xl); }
+  .home .switch__option--group { min-height: 4rem; padding-block: var(--space-1); }
+  .home .switch__glyph { font-size: var(--font-size-xl); }
+  .home__check .check-card--home .check-card__glyph { width: 2rem; height: 2rem; font-size: var(--font-size-lg); }
+  .lesson-card .chunky { padding: 0 var(--space-4); }
+  .lesson-card__dots { gap: var(--space-1-5); }
+  .lesson-card .dot--done, .lesson-card .dot--now { width: var(--size-3); }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .game-card { --glyph-band: var(--size-10); }
+  .game-card__glyph { font-size: var(--font-size-2xl); }
+  .game-card__body { padding: var(--space-2) var(--space-3); }
+  .game-card__title { font-size: var(--font-size-md); }
+  .home .switch--headings { grid-auto-columns: minmax(0, 1fr); }
+  .home .game-group__grid { --tile-min: 6rem; }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .home .switch__option--group { min-width: 5.5rem; min-height: var(--target-child); padding: var(--space-1) var(--space-3); gap: 0; font-size: var(--font-size-md); }
+  .home .switch__glyph { font-size: var(--font-size-xl); }
+  .home .switch--groups { flex-wrap: nowrap; }
+  .home__top .pill__initial { width: 2rem; height: 2rem; }
+  .home__check .check-card--home { width: auto; flex-direction: row; gap: var(--space-2); }
+  .home__check .check-card--home .check-card__glyph { width: 2.5rem; height: 2.5rem; font-size: var(--font-size-xl); }
+  .home__check .check-card--home .check-card__title { font-size: var(--font-size-md); }
+}
+/* The smallest phones on their side: a narrower lesson column and four smaller games a row. */
+@media (orientation: landscape) and (max-height: 30rem) and (max-width: 47.99rem) {
+  .home__main { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--space-4); }
+  .home .game-group__grid { --tile-min: 4.5rem; }
+  .home .game-card { --glyph-band: var(--size-9); }
+  .home { padding-bottom: var(--space-2); }
+  .home__main { padding-top: var(--space-3); }
+  .home .game-card__title { font-size: var(--font-size-sm); }
+  .home .game-card__body { padding: var(--space-1) var(--space-2) var(--space-2); }
+  .lesson-card { gap: var(--space-4); padding: var(--space-3); }
+  .lesson-card__hello { font-size: var(--font-size-md); }
+  .lesson-card__title { font-size: var(--font-size-lg); }
+}
+/* The chosen subject's headings (issue #279, ADR 0044): one heading's games show at a time, so
+   nothing scrolls. Each heading is a picture and a name, spoken when touched; the chosen one is
+   filled, outlined and ticked, so colour is not the only sign. */
+.switch--headings { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--gap-targets); max-width: 100%; padding: 0; background: none; }
+.switch__option--heading {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
+  min-width: var(--target-child); min-height: var(--target-child); height: auto; padding: var(--space-2);
+  border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-fg);
+  font-size: var(--font-size-md); line-height: var(--line-height-tight); white-space: normal; text-align: center;
+}
+.switch__heading-glyph { font-family: var(--font-read); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: 1; color: var(--color-count-strong); }
+.switch--headings-read .switch__heading-glyph { color: var(--color-read-strong); }
+.switch__option--heading[aria-pressed="true"] { background: var(--color-count-soft); box-shadow: inset 0 0 0 3px var(--color-count-strong); }
+.switch--headings-read .switch__option--heading[aria-pressed="true"] { background: var(--color-read-soft); box-shadow: inset 0 0 0 3px var(--color-read-strong); }
+.switch__option--heading[aria-pressed="true"]::after { position: absolute; inset-block-start: var(--space-1); inset-inline-end: var(--space-2); content: "✓"; font-size: var(--font-size-md); line-height: 1; }
+[data-theme="dark"] .switch__heading-glyph { color: var(--color-count-fg); }
+[data-theme="dark"] .switch--headings-read .switch__heading-glyph { color: var(--color-read-fg); }
+@media (min-width: 48rem) {
+  .switch--headings { grid-auto-columns: max-content; }
+  .switch__option--heading { flex-direction: row; gap: var(--space-3); padding: var(--space-2) var(--space-6) var(--space-2) var(--space-4); font-size: var(--font-size-lg); }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .home .switch__option--heading { flex-direction: column; gap: 0; padding: var(--space-1) var(--space-2); font-size: var(--font-size-sm); }
+  .home .switch__heading-glyph { font-size: var(--font-size-lg); }
+  .home .game-group__grid { margin-top: var(--space-1); }
+  .game-group__grid { --columns: 4; }
+}
+
 
 /* ---------- Activity placeholder (until an activity is built) ---------- */
 .placeholder { display: flex; min-height: 100vh; }
@@ -790,8 +918,6 @@ img { display: block; max-width: 100%; }
 .hear[data-state="hover"], .hear:hover { background: var(--color-accent-subtle-hover); }
 .hear--read[data-state="hover"], .hear--read:hover { background: var(--color-read-soft); filter: saturate(1.3); }
 
-/* On narrow phones the Lesson picture stacks its icon over its word, clear of the entry. */
-@media (max-width: 23.99rem) { .home__lesson { flex-direction: column; gap: 0; padding: 0 var(--space-1); font-size: var(--font-size-lg); } }
 
 /* ---------- The grown-up entry, gate and area (journey 24, L2-037) ---------- */
 /* A small, quiet corner control: 48 px, an outline padlock, no colour. */

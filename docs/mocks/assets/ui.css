@@ -242,7 +242,7 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 /* Done is long and lit, now long and white, later short and faint: shape as well as colour. */
 .dot { width: var(--size-2); height: var(--size-2); border-radius: var(--radius-full); background: var(--color-on-strong-dim); }
 .dot--done { width: var(--size-6); background: var(--color-reward); }
-.dot--now { width: var(--size-6); background: var(--palette-white); }
+.dot--now { width: var(--size-6); background: var(--color-art-light); }
 
 .check-card {
   display: flex; align-items: center; gap: var(--space-4); padding: var(--space-6); text-align: left;
