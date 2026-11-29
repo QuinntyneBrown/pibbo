@@ -12,7 +12,14 @@ export interface Thing {
  * The write pad's own space in Count and write (ADR 0045): 200 units across and 120 down, y
  * down, the baseline at 100. Strokes are kept in these units whatever size the pad is drawn.
  */
-export const WRITE_PAD = { width: 200, height: 120, baseline: 100 } as const;
+export const WRITE_PAD: WritePadSpace = { width: 200, height: 120, baseline: 100 };
+
+/** The size of the write pad's own space and where its baseline is, in its units. */
+export interface WritePadSpace {
+  readonly width: number;
+  readonly height: number;
+  readonly baseline: number;
+}
 
 /** One point of a stroke, in write pad units. */
 export interface PadPoint {

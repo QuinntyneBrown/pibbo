@@ -60,6 +60,26 @@
   }
 }
 
+.digit-pad__write {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-child);
+  height: var(--target-child);
+  margin-right: var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  box-shadow: inset 0 0 0 2px var(--color-border);
+  touch-action: manipulation;
+
+  &:disabled {
+    visibility: hidden;
+  }
+}
+
 .icon {
   width: var(--size-4);
   height: var(--size-4);

@@ -13,6 +13,7 @@ export * from './lib/round-shell/round-shell';
 export * from './lib/count-set/count-set';
 export * from './lib/tally/tally';
 export * from './lib/number-track/number-track';
+export * from './lib/write-pad/write-pad';
 export * from './lib/digit-pad/digit-pad';
 export * from './lib/answer-bar/answer-bar';
 export * from './lib/word-tiles/word-tiles';

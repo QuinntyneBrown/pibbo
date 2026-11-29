@@ -9,23 +9,30 @@ import {
 } from '@angular/core';
 import { BrowserAssetPreloader } from '../../browser/browser-asset-preloader';
 import {
+  type Stroke,
   ASSET_PRELOADER,
   AUDIO_PLAYER,
   CLOCK,
   RANDOM_SOURCE,
   type Instruction,
   ACTIVITY_EXIT,
+  WRITE_PAD,
 } from '@pibbo/api';
 import {
   AnswerBar,
   DigitPad,
   NumberTrack,
   RoundShell,
+  WritePad,
   type AnswerBarKind,
 } from '@pibbo/components';
 import {
+  addStroke,
   checkNumeral,
   clearDigits,
+  clearStrokes,
+  numeralOutline,
+  usePad,
   countNumber,
   digitsOf,
   hasWriting,
@@ -55,7 +62,7 @@ const HINT_STEP_MS = 700;
  */
 @Component({
   selector: 'pb-count-and-write',
-  imports: [RoundShell, NumberTrack, DigitPad, AnswerBar],
+  imports: [RoundShell, NumberTrack, WritePad, DigitPad, AnswerBar],
   templateUrl: './count-and-write.html',
   styleUrl: './count-and-write.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,6 +77,7 @@ export class CountAndWrite {
 
   protected readonly content = COUNT_AND_WRITE;
   protected readonly trackLength = TRACK_LENGTH;
+  protected readonly space = WRITE_PAD;
   protected readonly round = signal(startCountAndWriteRound(this.random, COUNT_AND_WRITE));
   /** Rounds finished in this play. */
   protected readonly done = signal(0);
@@ -80,6 +88,7 @@ export class CountAndWrite {
   private endHold: (() => void) | null = null;
 
   protected readonly shown = computed(() => targetShown(this.round()));
+  protected readonly outline = computed(() => numeralOutline(this.round().target));
   /** What Pibbo asks: the next number while counting, then the target to write. */
   protected readonly instruction = computed<Instruction>(() => {
     const round = this.round();
@@ -155,12 +164,29 @@ export class CountAndWrite {
   protected async countNumber(n: number): Promise<void> {
     const { round, spoken } = countNumber(this.round(), n);
     if (spoken === null) return;
-    const next = round.phase === 'writing' ? useKeys(round) : round;
-    this.round.set(next);
+    this.round.set(round);
     const outcome = await this.audio.play(numberRecording(spoken));
-    if (next.phase === 'writing' && outcome !== 'stopped' && this.round() === next) {
+    if (round.phase === 'writing' && outcome !== 'stopped' && this.round() === round) {
       void this.ask();
     }
+  }
+
+  /** A finger lifted from the pad: its stroke is kept. */
+  protected addStroke(stroke: Stroke): void {
+    this.round.set(addStroke(this.round(), stroke));
+  }
+
+  protected clearStrokes(): void {
+    this.round.set(clearStrokes(this.round()));
+  }
+
+  /** The number keys take the pad's place (the tap-only fallback), and back. */
+  protected useKeys(): void {
+    this.round.set(useKeys(this.round()));
+  }
+
+  protected usePad(): void {
+    this.round.set(usePad(this.round()));
   }
 
   protected writeDigit(digit: number): void {

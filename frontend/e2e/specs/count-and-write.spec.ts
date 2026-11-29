@@ -104,3 +104,178 @@ test.describe('Count and write: count along the number track', () => {
       .toEqual([...HOME, COUNT_ALONG, number(1), ...oneTo(13), WHAT_NEXT, number(14)]);
   });
 });
+
+test.describe('Count and write: the write pad', () => {
+  test.use({ seed: TARGET_14, viewport: { width: 360, height: 640 } });
+
+  test('Given 1 to 13 counted on a 360 x 640 px viewport, when the child is asked to write, then the write pad shows 14 dotted on its baseline and takes strokes, and nothing scrolls', async ({
+    page,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await expect(count.writePad).toBeHidden();
+
+    await count.countAlong();
+
+    await expect(count.writePad).toBeVisible();
+    await expect(count.guide).toHaveCount(1);
+    await expect(count.surface).toHaveAccessibleName('Write 14 here');
+    await expect(count.padClear).toBeHidden();
+    for (const target of [count.surface, count.useKeys, count.action]) {
+      expect(await count.inView(target)).toBe(true);
+    }
+    const keys = (await count.useKeys.boundingBox())!;
+    expect(keys.width).toBeGreaterThanOrEqual(60);
+    expect(keys.height).toBeGreaterThanOrEqual(60);
+    expect(await count.scrolls()).toBe(false);
+  });
+
+  test('Given the child is writing 14, when they draw on the pad, then each stroke is shown, the target cell shows 14, a Clear pill appears and Check takes a touch; Clear removes every stroke', async ({
+    page,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    await expect(count.action).toBeDisabled();
+
+    await count.trace();
+
+    await expect(count.ink).toHaveCount(3);
+    await expect(count.cell(14)).toHaveText('14');
+    await expect(count.cell(14)).toHaveClass(/track__cell--written/);
+    await expect(count.cell(14)).toHaveAccessibleName('14, the number to write');
+    await expect(count.padClear).toBeVisible();
+    await expect(count.padClear).toHaveText('Clear');
+    const clear = (await count.padClear.boundingBox())!;
+    expect(clear.height).toBeGreaterThanOrEqual(60);
+    await expect(count.surface).toHaveAccessibleName('Write 14 here, 3 strokes');
+    await expect(count.action).toBeEnabled();
+    expect(await count.scrolls()).toBe(false);
+
+    await count.touch(count.padClear);
+
+    await expect(count.ink).toHaveCount(0);
+    await expect(count.cell(14)).toHaveText('?');
+    await expect(count.padClear).toBeHidden();
+    await expect(count.action).toBeDisabled();
+  });
+});
+
+test.describe('Count and write: the pad beside the track', () => {
+  test.use({ seed: TARGET_14, viewport: { width: 1280, height: 720 } });
+
+  test('Given a width of 64rem or more, when the round is shown, then the track and the write pad sit side by side, the pad dimmed and taking no strokes until the writing', async ({
+    page,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+
+    await expect(count.writePad).toBeVisible();
+    await expect(count.writePad).toHaveAttribute('aria-disabled', 'true');
+    await expect(count.useKeys).toBeDisabled();
+    const track = (await count.track.boundingBox())!;
+    const pad = (await count.writePad.boundingBox())!;
+    expect(pad.x).toBeGreaterThanOrEqual(track.x + track.width);
+    await count.draw([
+      [
+        [60, 30],
+        [140, 90],
+      ],
+    ]);
+    await expect(count.ink).toHaveCount(0);
+    expect(await count.scrolls()).toBe(false);
+
+    await count.countAlong();
+
+    await expect(count.writePad).not.toHaveAttribute('aria-disabled', 'true');
+    await count.trace();
+    await expect(count.ink).toHaveCount(3);
+    expect(await count.scrolls()).toBe(false);
+  });
+});
+
+test.describe('Count and write: one finger at a time', () => {
+  test.use({ seed: TARGET_14, viewport: { width: 412, height: 839 }, hasTouch: true });
+
+  test('Given a finger already drawing, when a second finger or a resting palm touches the pad, then it draws nothing', async ({
+    page,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+
+    await count.touchDraw([
+      { from: [70, 30], to: [70, 95] },
+      { from: [130, 30], to: [130, 95] },
+    ]);
+    await expect(count.ink).toHaveCount(1);
+
+    await count.touchDraw([{ from: [40, 40], to: [160, 80], radius: 80 }]);
+    await expect(count.ink).toHaveCount(1);
+
+    await count.touchDraw([{ from: [130, 30], to: [130, 95] }]);
+    await expect(count.ink).toHaveCount(2);
+  });
+});
+
+test.describe('Count and write: the number keys, a tap-only fallback', () => {
+  test.use({ seed: TARGET_14 });
+
+  test('Given the child is writing, when they touch the number keys button, then the keys replace the pad: each key says its digit and fills the next box, a third is ignored, Clear empties the boxes and the pencil goes back to the pad', async ({
+    page,
+    spoken,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+    await count.countAlong();
+    await expect(count.useKeys).toHaveAccessibleName('Use number keys');
+
+    await count.openKeys();
+
+    await expect(count.writePad).toHaveCount(0);
+    await expect(count.keys).toHaveCount(10);
+    for (const b of await count.boxes(count.keys)) {
+      expect(b.width).toBeGreaterThanOrEqual(60);
+      expect(b.height).toBeGreaterThanOrEqual(60);
+    }
+    expect(await count.scrolls()).toBe(false);
+    await count.write('147');
+    await expect(count.filledSlots).toHaveText(['1', '4']);
+    await expect(count.written).toHaveAttribute('aria-label', 'You wrote 14');
+    await expect(count.cell(14)).toHaveText('14');
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-2))
+      .toEqual([number(1), number(4)]);
+    await count.touch(count.clear);
+    await expect(count.filledSlots).toHaveCount(0);
+    await expect(count.action).toBeDisabled();
+
+    await expect(count.usePad).toHaveAccessibleName('Write with your finger');
+    await count.touch(count.usePad);
+
+    await expect(count.pad).toHaveCount(0);
+    await expect(count.writePad).toBeVisible();
+    await count.trace();
+    await expect(count.action).toBeEnabled();
+  });
+
+  test('Given only a keyboard, when the child plays a round, then they count along the track and write the numeral with the number keys', async ({
+    page,
+  }) => {
+    const count = new CountAndWritePage(page);
+    await count.openFromHome();
+
+    for (let n = 1; n <= 13; n++) {
+      await expect(count.cell(n)).toBeEnabled();
+      await count.cell(n).press('Enter');
+    }
+    await expect(count.useKeys).toBeEnabled();
+    await count.useKeys.press('Enter');
+    await count.key(1).press('Enter');
+    await count.key(4).press('Enter');
+    await expect(count.action).toBeEnabled();
+    await count.action.press('Enter');
+
+    await expect(count.answerBar).toHaveClass(/answer-bar--right/);
+  });
+});

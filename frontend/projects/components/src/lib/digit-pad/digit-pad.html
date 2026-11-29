@@ -1,6 +1,22 @@
 <div class="digit-pad">
-  <p class="visually-hidden" id="write">Write how many</p>
+  <p class="visually-hidden" id="write">{{ ask() }}</p>
   <div class="digit-pad__slots" role="status" [attr.aria-label]="label()">
+    @if (switchable()) {
+      <button
+        type="button"
+        class="digit-pad__write"
+        aria-label="Write with your finger"
+        [disabled]="locked()"
+        (pbTap)="pad.emit()"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"
+          />
+          <path d="m15 5 4 4" />
+        </svg>
+      </button>
+    }
     @for (digit of boxes(); track $index) {
       <span
         class="digit-pad__slot"

@@ -1,0 +1,163 @@
+:host {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+
+  @media (min-width: 64rem), (max-height: 30rem) {
+    width: auto;
+  }
+}
+
+// The pad is 5:3 and takes one finger at a time; rough strokes are enough (ADR 0045).
+.write-pad {
+  display: flex;
+  width: 100%;
+  max-width: 30rem;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+
+  @media (min-width: 64rem) {
+    width: 26rem;
+  }
+
+  // A phone on its side: the pad's buttons beside it.
+  @media (max-height: 30rem) {
+    width: auto;
+    max-width: none;
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.write-pad--idle {
+  opacity: 0.45;
+
+  // Below 64rem the pad appears only for the writing: one thing at a time.
+  @media (max-width: 63.99rem) {
+    display: none;
+  }
+
+  .write-pad__surface {
+    pointer-events: none;
+  }
+}
+
+.write-pad__surface {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-border);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  @media (max-height: 30rem) {
+    width: auto;
+    height: 8.5rem;
+  }
+}
+
+.write-pad__base {
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.write-pad__guide {
+  fill: none;
+  stroke: var(--color-count-trace);
+  stroke-width: 2;
+  stroke-dasharray: 3 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.write-pad__ink {
+  fill: none;
+  stroke: var(--color-count-strong);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.write-pad__ink--model {
+  stroke: var(--color-success);
+}
+
+.write-pad__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-targets);
+
+  @media (max-height: 30rem) {
+    flex-direction: column-reverse;
+  }
+}
+
+.write-pad__keys,
+.write-pad__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--target-child);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  box-shadow: inset 0 0 0 2px var(--color-border);
+  touch-action: manipulation;
+}
+
+.write-pad__keys {
+  width: var(--target-child);
+
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+
+.write-pad__clear {
+  gap: var(--space-1-5);
+  padding: 0 var(--space-5);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+
+  &:disabled {
+    visibility: hidden;
+  }
+}
+
+.icon {
+  width: var(--size-4);
+  height: var(--size-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--sm {
+  width: var(--size-3);
+  height: var(--size-3);
+}
+
+@media (forced-colors: active) {
+  .write-pad__surface {
+    border: 2px solid CanvasText;
+  }
+
+  .write-pad__ink {
+    stroke: CanvasText;
+  }
+
+  .write-pad__guide {
+    stroke: GrayText;
+  }
+}

@@ -17,14 +17,30 @@
       [length]="trackLength"
       (touched)="countNumber($event)"
     />
-    @if (round().phase !== 'counting') {
+    @if (round().mode === 'keys' && round().phase !== 'counting') {
       <pb-digit-pad
         [written]="round().written"
         [answer]="round().phase === 'modelled'"
         [lit]="lit()"
         [locked]="round().phase !== 'writing'"
+        [ask]="instruction().text"
+        [switchable]="true"
         (wrote)="writeDigit($event)"
         (cleared)="clearDigits()"
+        (pad)="usePad()"
+      />
+    } @else {
+      <pb-write-pad
+        [space]="space"
+        [numeral]="round().target"
+        [outline]="outline()"
+        [strokes]="round().strokes"
+        [idle]="round().phase === 'counting'"
+        [locked]="round().phase !== 'writing'"
+        [model]="round().phase === 'modelled'"
+        (stroked)="addStroke($event)"
+        (cleared)="clearStrokes()"
+        (keys)="useKeys()"
       />
     }
   </div>
