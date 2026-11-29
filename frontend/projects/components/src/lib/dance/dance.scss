@@ -31,6 +31,25 @@
       gap: var(--space-2);
     }
   }
+
+  // A short phone upright (320 x 568): Pibbo above the numeral, beside the four rows of five,
+  // so the controls stay above the answer bar with nothing to scroll (ADR 0036).
+  @media (max-width: 30rem) and (min-height: 30.01rem) and (max-height: 38rem) {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-4);
+
+    .dance {
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .controls {
+      grid-column: 1 / -1;
+    }
+  }
 }
 
 .dance {
@@ -71,7 +90,7 @@
     font-size: var(--font-size-8xl);
   }
 
-  @media (max-height: 30rem) {
+  @media (max-height: 30rem), (max-width: 30rem) and (max-height: 38rem) {
     font-size: var(--font-size-7xl);
   }
 }
@@ -92,17 +111,22 @@
   }
 }
 
+// The numbers 1 to 20 in rows of ten, so 11 sits under 1 and the tens line up; rows of five
+// on a phone upright (ADR 0036).
 .chant {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(10, auto);
   justify-content: center;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 
-  @media (max-height: 30rem) {
-    flex-wrap: nowrap;
+  @media (max-width: 30rem) and (min-height: 30.01rem) {
+    grid-template-columns: repeat(5, auto);
+  }
+
+  @media (max-height: 30rem), (max-width: 30rem) and (max-height: 38rem) {
     gap: var(--space-1);
   }
 }
@@ -128,7 +152,7 @@
     font-size: var(--font-size-lg);
   }
 
-  @media (max-height: 30rem) {
+  @media (max-height: 30rem), (max-width: 30rem) and (max-height: 38rem) {
     width: var(--size-5);
     height: var(--size-5);
   }

@@ -59,7 +59,9 @@
     height: 6rem;
   }
 
-  @media (max-height: 30rem) {
+  // A phone on its side, or a short phone upright where Pibbo sits beside the dance's rows
+  // (ADR 0036).
+  @media (max-height: 30rem), (max-width: 30rem) and (max-height: 38rem) {
     width: 5rem;
     height: 5rem;
   }

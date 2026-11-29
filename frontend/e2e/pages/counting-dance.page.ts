@@ -94,6 +94,30 @@ export class CountingDancePage {
     return this.figure.evaluate((el) => getComputedStyle(el.parentElement!).rotate !== 'none');
   }
 
+  /** How the row of numbers is laid out: its columns, its rows, and whether 11 sits under 1. */
+  async rowLayout(): Promise<{ columns: number; rows: number; elevenUnderOne: boolean }> {
+    return this.beats.evaluateAll((all) => {
+      const boxes = all.map((el) => el.getBoundingClientRect());
+      const columns = new Set(boxes.map((b) => Math.round(b.left))).size;
+      const rows = new Set(boxes.map((b) => Math.round(b.top))).size;
+      const [one, eleven] = [boxes[0]!, boxes[10]!];
+      return {
+        columns,
+        rows,
+        elevenUnderOne: Math.round(one.left) === Math.round(eleven.left) && eleven.top > one.top,
+      };
+    });
+  }
+
+  /** Whether the controls sit wholly above the answer bar. */
+  async controlsClearOfTheBar(): Promise<boolean> {
+    return this.page.evaluate(() => {
+      const controls = document.querySelector('.controls')!.getBoundingClientRect();
+      const bar = document.querySelector('.answer-bar')!.getBoundingClientRect();
+      return controls.bottom <= bar.top;
+    });
+  }
+
   async scrolls(): Promise<boolean> {
     return this.page.evaluate(() => {
       const el = document.scrollingElement ?? document.documentElement;

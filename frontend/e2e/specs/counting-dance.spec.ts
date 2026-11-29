@@ -169,3 +169,44 @@ test.describe('Counting dance: Pibbo at the size its mock draws on a tablet', ()
     expect(await dance.scrolls()).toBe(false);
   });
 });
+
+const WIDTHS = [
+  { name: 'a short phone upright', viewport: { width: 320, height: 568 }, columns: 5 },
+  { name: 'a phone upright', viewport: { width: 360, height: 640 }, columns: 5 },
+  { name: 'a phone on its side', viewport: { width: 640, height: 360 }, columns: 10 },
+  { name: 'a tablet upright', viewport: { width: 768, height: 1024 }, columns: 10 },
+  { name: 'a desktop', viewport: { width: 1280, height: 800 }, columns: 10 },
+];
+
+for (const { name, viewport, columns } of WIDTHS) {
+  test.describe(`Counting dance: 1 to 20 on ${name}`, () => {
+    test.use({ viewport });
+
+    test(`Given ${name}, when the dance plays past 10 and pauses, then the numbers 1 to 20 are in rows of ${columns}, 11 under 1, the controls clear of the answer bar, with nothing to scroll`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const dance = new CountingDancePage(page);
+      await dance.openFromHome();
+
+      expect(await dance.rowLayout()).toEqual({
+        columns,
+        rows: 20 / columns,
+        elevenUnderOne: true,
+      });
+      expect(await dance.scrolls()).toBe(false);
+      expect(await dance.controlsClearOfTheBar()).toBe(true);
+
+      await dance.touch(dance.play);
+      await dance.wait(12 * SLOW);
+      await dance.touch(dance.play);
+
+      await expect(dance.number).toHaveText('13');
+      await expect(dance.now).toHaveText('13');
+      await expect(dance.said).toHaveCount(12);
+      await expect(dance.play).toHaveText(/Keep dancing/);
+      expect(await dance.scrolls()).toBe(false);
+      expect(await dance.controlsClearOfTheBar()).toBe(true);
+    });
+  });
+}

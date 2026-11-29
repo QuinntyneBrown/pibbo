@@ -143,6 +143,21 @@
   }
 }
 
+// With nothing to say and no way on yet, the mocks draw the bar as a thin line's worth of room
+// on a small phone either way up (.answer-bar:has(.answer-bar__spacer)); an activity that asks
+// for the room (`fit`) gets it, so the game above keeps its height (ADR 0036).
+@media (max-width: 39.99rem) and (max-height: 52rem) and (orientation: portrait),
+  (orientation: landscape) and (min-width: 32rem) and (max-width: 44rem) and (max-height: 30rem) {
+  .answer-bar[data-fit]:has(.answer-bar__spacer) {
+    padding: 0;
+    border: 0;
+
+    .answer-bar__spacer {
+      height: var(--space-2);
+    }
+  }
+}
+
 .icon {
   width: var(--size-4);
   height: var(--size-4);
