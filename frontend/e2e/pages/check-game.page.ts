@@ -196,6 +196,11 @@ export class CheckGamePage {
   }
 
   /** The names on the earned pictures, in the order they are shown. */
+  /** The three stars under an earned picture (L2-042 #5). */
+  earnedStars(name: string): Locator {
+    return this.earned.filter({ hasText: name }).locator('.skills__stars');
+  }
+
   async earnedNames(): Promise<string[]> {
     return this.page.locator('.skills__title').allInnerTexts();
   }

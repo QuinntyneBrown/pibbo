@@ -31,6 +31,10 @@
           <p>{{ lines.upNext.text }} {{ next.activity.name }}</p>
         } @else {
           <p>{{ lines.done.text }}</p>
+          <!-- The lesson's star (L2-042 #3); the line says it, so it is hidden from a screen reader. -->
+          <svg class="star star--on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" />
+          </svg>
         }
       </div>
       @if (next(); as next) {

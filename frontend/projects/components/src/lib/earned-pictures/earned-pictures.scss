@@ -163,7 +163,34 @@
   text-align: center;
 }
 
+// The game's stars under its name, as on Home (L2-042 #5).
+.skills__stars {
+  justify-content: center;
+  margin-top: var(--space-1);
+}
+
+// Where room is short (a phone upright, or on its side), the stars sit beside the glyph, a little
+// smaller, so a picture is no taller; a long glyph lets them wrap under it.
+@mixin stars-beside-glyph {
+  .skills__picture {
+    flex-flow: row wrap;
+    column-gap: var(--space-1);
+  }
+
+  .skills__title {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .skills__stars {
+    margin-top: 0;
+    --star-size: calc(var(--size-2) * 0.75);
+  }
+}
+
 @media (orientation: landscape) and (min-width: 32rem) and (max-height: 30rem) {
+  @include stars-beside-glyph;
+
   .results__hero {
     padding-block: var(--space-2);
   }
@@ -202,6 +229,8 @@
 
 // A narrow phone: a shorter header, so eight earned pictures stay in view.
 @media (max-width: 29.99rem) {
+  @include stars-beside-glyph;
+
   .results__hero {
     gap: var(--space-1) var(--space-2);
     padding-block: var(--space-2);

@@ -25,6 +25,8 @@ export class HomePage {
   readonly me: Locator;
   readonly childPill: Locator;
   readonly childInitial: Locator;
+  /** The star pill: every star earned, under the top bar (L2-042 #4). */
+  readonly starPill: Locator;
 
   constructor(private readonly page: Page) {
     this.root = page.locator('.home');
@@ -38,6 +40,35 @@ export class HomePage {
     this.me = page.locator('.home__me');
     this.childPill = this.me.locator('.pill--child');
     this.childInitial = this.childPill.locator('.pill__initial');
+    this.starPill = this.me.locator('.pill--stars');
+  }
+
+  /** The three stars under an activity picture's name (L2-042 #2). */
+  stars(name: string): Locator {
+    return this.activity(name).locator('.game-card__stars');
+  }
+
+  /** The lit stars of an activity picture. */
+  litStars(name: string): Locator {
+    return this.stars(name).locator('.star--on');
+  }
+
+  /** Keeps `value` as the stars before Pibbo opens, on every load of the page. */
+  async keepStars(value: unknown): Promise<void> {
+    await this.page.addInitScript(
+      (kept) => localStorage.setItem('pibbo:stars', kept),
+      JSON.stringify(value),
+    );
+  }
+
+  /** The stars kept on the device, as stored. */
+  async storedStars(): Promise<unknown> {
+    return this.page.evaluate(() => JSON.parse(localStorage.getItem('pibbo:stars') ?? 'null'));
+  }
+
+  async reload(): Promise<void> {
+    await this.page.reload();
+    await expect(this.root).toBeVisible();
   }
 
   group(name: GroupName): Locator {

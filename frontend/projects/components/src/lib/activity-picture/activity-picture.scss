@@ -4,6 +4,7 @@
 
 .game-card {
   --depth: var(--color-depth);
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -65,6 +66,16 @@
   flex: 1;
   flex-direction: column;
   padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+// Three stars at the foot of the glyph band, under the glyph, so the card is no taller and Home
+// still fits a phone upright (L2-024 #3). They come after the name in the DOM, so a screen
+// reader hears "Count the toys, 2 of 3 stars" (L2-042 #2).
+.game-card__stars {
+  position: absolute;
+  inset-block-start: calc(var(--size-12) - var(--space-2) - var(--size-2));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
 }
 
 .game-card__title {

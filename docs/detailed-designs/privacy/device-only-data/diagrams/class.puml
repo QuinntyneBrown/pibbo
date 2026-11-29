@@ -20,4 +20,10 @@ class BrowserProgressStore {
   -prefix = "pibbo:"
 }
 BrowserProgressStore ..|> ProgressStore
+class StoredStars <<pibbo:stars>> {
+  +version: 1
+  +games: Record<activity id, 1..3>
+  +lessons: lesson id[]
+}
+ProgressStore ..> StoredStars : read, write (ADR 0043)
 @enduml

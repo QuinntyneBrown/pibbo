@@ -1,6 +1,6 @@
 # 0028: Practice is kept on the device, and a grown-up has an area
 
-**Status:** Accepted (journeys 23 and 24, decided by the repository owner); the "no name" of #1 superseded by ADR 0041
+**Status:** Accepted (journeys 23 and 24, decided by the repository owner); the "no name" of #1 superseded by ADR 0041; #1's "no count" amended by ADR 0043 (stars)
 
 ## Context
 

@@ -87,6 +87,16 @@ img { display: block; max-width: 100%; }
 .star--md { width: var(--size-3); height: var(--size-3); }
 .star--lg { width: var(--size-5); height: var(--size-5); }
 .stars { display: flex; gap: var(--space-0-5); }
+.star--sm { width: var(--size-2); height: var(--size-2); }
+.skills__stars { justify-content: center; margin-top: var(--space-1); }
+/* Where room is short (a phone upright, or on its side), an earned picture's stars sit beside its glyph, a little smaller, so it is no taller (L2-042). */
+@media (max-width: 29.99rem), (orientation: landscape) and (min-width: 32rem) and (max-height: 30rem) {
+  .skills__picture { flex-flow: row wrap; column-gap: var(--space-1); }
+  .skills__title { flex-basis: 100%; order: 1; }
+  .skills__stars { margin-top: 0; }
+  .skills__stars .star { width: calc(var(--size-2) * 0.75); height: calc(var(--size-2) * 0.75); }
+}
+
 
 /* ---------- Activity shell: every game shares it ---------- */
 .shell { display: flex; flex-direction: column; min-height: 100vh; }
@@ -150,7 +160,7 @@ img { display: block; max-width: 100%; }
 .pill__initial { display: inline-flex; align-items: center; justify-content: center; width: var(--size-8); height: var(--size-8); border-radius: var(--radius-full); background: var(--color-success-soft); color: var(--color-success-strong); }
 /* With a name set (L2-041): the child pill under the top bar, then the row as before. */
 .home__me + .home__row { padding-top: var(--space-6); }
-.home__me { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--layout-margin) 0; }
+.home__me { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--layout-margin) 0; }
 .pill--child { max-width: 100%; min-width: 0; font-family: var(--font-read); overflow-wrap: anywhere; }
 .pill--child .pill__initial { flex: none; }
 .home__hero { display: grid; gap: var(--space-4); padding: var(--space-6) var(--layout-margin) 0; }
@@ -209,7 +219,8 @@ img { display: block; max-width: 100%; }
 .game-card--count .game-card__glyph { background: var(--color-count-soft); color: var(--color-count-fg); }
 .game-card__body { display: flex; flex: 1; flex-direction: column; padding: var(--space-3) var(--space-4) var(--space-4); }
 .game-card__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }
-.game-card__stars { margin-top: auto; padding-top: var(--space-2); }
+.game-card { position: relative; }
+.game-card__stars { position: absolute; inset-block-start: calc(var(--size-12) - var(--space-2) - var(--size-2)); inset-inline-start: 50%; transform: translateX(-50%); }
 /* Offline and never opened (L2-033): greyed, with the no-network symbol; grey is never the only sign. */
 .game-card[aria-disabled="true"] .game-card__glyph { position: relative; background: var(--color-bg-sunken); color: var(--color-fg-muted); filter: grayscale(1); }
 .game-card__offline { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); width: var(--size-7); height: var(--size-7); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }

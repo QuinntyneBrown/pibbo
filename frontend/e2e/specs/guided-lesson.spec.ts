@@ -6,7 +6,7 @@ import { LessonPage } from '../pages/lesson.page';
 
 const COUNT_TITLE = '/recordings/lessons/count.wav';
 const UP_NEXT = '/recordings/lessons/up-next.wav';
-const DONE = '/recordings/lessons/done.wav';
+const DONE = '/recordings/lessons/done-star.wav';
 const LESSON = '/recordings/home/lesson.wav';
 const YES = '/recordings/count/yes.wav';
 const name = (id: string) => `/recordings/home/${id}.wav`;
@@ -183,7 +183,7 @@ test.describe('Guided lesson: resuming on the same device', () => {
 
     await expect(lesson.done).toHaveCount(5);
     await expect(lesson.current).toHaveCount(0);
-    await expect(page.locator('.lesson__next p')).toHaveText('Lesson done! You played every game.');
+    await expect(page.locator('.lesson__next p')).toHaveText('Lesson done! You earned a star.');
     await expect.poll(async () => (await spoken.recordings()).at(-1)).toBe(DONE);
     await lesson.touch(lesson.play);
     await expect(home.root).toBeVisible();

@@ -26,5 +26,8 @@
     @if (offline()) {
       <span class="visually-hidden">, needs the internet</span>
     }
+    @if (stars() !== null) {
+      <pb-stars class="game-card__stars" [count]="stars()!" />
+    }
   </span>
 </button>

@@ -16,7 +16,7 @@ describe('RouterActivityExit', () => {
 
   const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-  it('returns Home with the group chosen when not in a lesson', async () => {
+  it('returns Home with the group chosen when not in a lesson, and the path finished after the last Next', async () => {
     await router.navigateByUrl('/count/toys');
     exit.leave('count');
     await settle();
@@ -24,7 +24,7 @@ describe('RouterActivityExit', () => {
     await router.navigateByUrl('/count/toys');
     exit.finish('count');
     await settle();
-    expect(router.url).toBe('/?group=count');
+    expect(router.url).toBe('/?group=count&finished=%2Fcount%2Ftoys');
   });
 
   it('returns to the path when left from a lesson, at the same step', async () => {
@@ -46,7 +46,7 @@ describe('RouterActivityExit', () => {
       await router.navigateByUrl(url);
       exit.finish('count');
       await settle();
-      expect(router.url).toBe('/?group=count');
+      expect(router.url).toBe('/?group=count&finished=%2Fcount%2Ftoys');
     }
   });
 });

@@ -15,12 +15,15 @@ import {
   ACTIVITY_CATALOGUE,
   LESSON_LINES,
   LESSONS,
+  earnGameStar,
+  earnLessonStar,
   finishStep,
   lessonById,
   lessonKey,
   lessonPlace,
   lessonSteps,
   readLessonPlace,
+  STARS_KEY,
 } from '@pibbo/domain';
 
 /**
@@ -94,6 +97,7 @@ export class GuidedLesson {
       this.log.warn(`Lesson "${lesson.id}" names an unknown activity "${id}"; it is skipped.`);
     }
     this.store.write(lessonKey(lesson), lessonPlace(this.current(), this.steps()));
+    this.earnStars(lesson.id);
     const next = this.next();
     // The title when the lesson opens; back from an activity, only what comes next.
     const lines = this.finished() === undefined ? [lesson.recording] : [];
@@ -102,6 +106,31 @@ export class GuidedLesson {
     for (const line of lines) {
       if ((await this.audio.play(line)) === 'stopped') return;
     }
+  }
+
+  /**
+   * Back from a step's last round (`?finished=<n>`): its game earns a star, and the lesson its
+   * one star once every step is done (L2-042 #1, #3, ADR 0043). The address is then replaced
+   * without `finished`, so a reload never earns either twice.
+   */
+  private earnStars(lesson: string): void {
+    const finished = this.finished();
+    if (finished === undefined) return;
+    const n = Number(finished);
+    const step = Number.isInteger(n) && n < this.current() ? this.steps()[n - 1] : undefined;
+    const games = ACTIVITY_CATALOGUE.activities.map((a) => a.id);
+    const lessons = LESSONS.map((l) => l.id);
+    let kept = this.store.read(STARS_KEY);
+    if (step) {
+      kept = earnGameStar(kept, step.activity.id, games, lessons);
+      if (!this.next()) kept = earnLessonStar(kept, lesson, games, lessons);
+      this.store.write(STARS_KEY, kept);
+    }
+    void this.router.navigate([], {
+      queryParams: { finished: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   /** Play: the current step, or a done one again. */

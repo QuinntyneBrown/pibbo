@@ -10,6 +10,7 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 
 - **`ProgressStore`** — contract in `@pibbo/api` (`PROGRESS_STORE`) with `BrowserProgressStore` over `localStorage` under a `pibbo:` key prefix (ADR 0026). `read` takes a guard and treats missing, old or damaged data as absent; `clearProgress` removes every Pibbo key but the volume, and every IndexedDB database named `pibbo…`.
 - **The child's name** — `pibbo:name`, a string, behind the contract `ChildNameStore` (`CHILD_NAME_STORE` in `@pibbo/api`: `read`, `save`, `clear`), implemented by `BrowserChildNameStore` and bound by each screen that uses it (Home, Add together, the check game, the grown-up area), never in `app.config.ts`, so the initial bundle does not grow. It is written only by the grown-up area and only once `childName` (`@pibbo/domain/storage`) accepts it: letters, spaces, hyphens and apostrophes, at most 20, trimmed and with single spaces. `read` passes the stored value through `childName` again, so a missing, damaged or edited value counts as no name, and renders it as text. It is never in a request: the privacy spec plays with a name set and checks no request carries it. Clear name, saving an empty field and clear progress remove it.
+- **Stars** — `pibbo:stars` (`L2-042`, ADR 0043): for each game finished, a count from 1 to 3, and the lessons done; nothing else, no date, answer or miss. Read and written through `PROGRESS_STORE` with the pure rules in `@pibbo/domain/storage/stars.ts`; a damaged or unknown value counts as no stars; only ever added to in play, erased with everything else by clear progress, and never in a request.
 - **`Content Security Policy`** — `connect-src 'self'` and `default-src 'self'` stop calls to any other origin.
 - **`Network-guard fixture`** — Playwright fixture that fails a spec on any request off the Pibbo origin, any request left unanswered and any ask for the microphone or the camera.
 - **`privacy.spec.ts`** — opens every activity Home lists and plays it a little, then the check game and the grown-up area: only GET requests to the Pibbo origin, with no query and no body; no permission asked for; nothing on any screen leads to another origin (ADR 0030).
@@ -22,6 +23,7 @@ The feature realises the following level-2 (L2) requirements. Each L2 requiremen
 |-------|--------------|-------------|
 | `L2-029` | `L1-025` | Nothing about a child leaves the device |
 | `L2-041` | `L1-025`, `L1-030` | The child's name: optional, set by a grown-up, kept on the device, shown and never said (ADR 0041) |
+| `L2-042` | `L1-021`, `L1-022`, `L1-025` | Stars for effort: a game earns a star each time it is finished, up to three, a lesson one when done; shown on Home, the lesson and the check results, kept on the device, never taken away (ADR 0043) |
 
 Acceptance criteria of `L2-029` (Nothing about a child leaves the device):
 

@@ -17,7 +17,7 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 
 - **`CheckGame`** — lazy route `/check` that plays the questions and then shows the results. It provides the asset preloader, fetches this question's and the next question's pictures and recordings, and stops sound and timers when it is destroyed or hidden.
 - **`CheckQuestionView`** (`pb-check-question`) — presentation of what is shown and the three choices (`.stage--question`, `.show`, `.pick`).
-- **`EarnedPictures`** (`pb-earned-pictures`) — presentation of the results: earned pictures grouped as Reading and Counting, each a button; the next game's line under the title (`.results__next`, `.results__game`); Try it (`.results__try`, Chunky ink with an arrow, output `tryIt`) and Home (`.results__home`) (`.results`, `.skills`).
+- **`EarnedPictures`** (`pb-earned-pictures`) — presentation of the results: earned pictures grouped as Reading and Counting, each a button; the next game's line under the title (`.results__next`, `.results__game`); Try it (`.results__try`, Chunky ink with an arrow, output `tryIt`) and Home (`.results__home`) (`.results`, `.skills`). Its `stars` input (activity id to count) draws each earned picture's three stars with `pb-stars` in `.skills__stars` (`L2-042` #5).
 - **`CheckCard`** (`pb-check-card`) — the check game's picture on Home (`.check-card--home`).
 - **`ProgressBar`** (`pb-progress-bar`) — the shell's progress bar, also for 6 to 8 rounds.
 - **`planCheck`**, **`makeQuestion`** — pure functions in `@pibbo/domain/rounds`: which activities are asked, and one question for each, from the activities' own content and the injected random source.
@@ -27,6 +27,7 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 - **Try it** — `CheckGame` stops the sound, adds the suggested id to `pibbo:practised` as Home does, and navigates to its path; the activity's own leave returns Home.
 - **Practice and results** (`@pibbo/domain/storage`) — `readActivities` checks a stored value (version 1, known ids, no repeats); `addActivities` adds without duplicates.
 - **`ProgressStore`** — contract `PROGRESS_STORE` in `@pibbo/api`; `BrowserProgressStore` keeps JSON in `localStorage` under `pibbo:`, never throws, and `clearAll` removes every `pibbo:` key. Home records `pibbo:practised` when an activity is opened; the check game writes `pibbo:earned` when its results are shown.
+- **Stars** — `CheckGame` reads `pibbo:stars` once with `readStars` (`L2-042`, ADR 0043) and gives the counts to `EarnedPictures`. The check earns and removes no star; a game opened by Try it earns its star when finished, as from Home.
 - **`CHECK_GAME`** — content in `check-game-content.json`: the number of rounds, the first lesson's activities (a stand-in until journey 22), each question's instruction, the praise and "Good try! On to the next one." (`goodTry`), the result lines and the next game's leads (`practise`, `ready`). The content check fails the build when a recording is missing.
 
 ### Questions
@@ -59,6 +60,7 @@ The feature realises the following level-2 (L2) requirements. Each L2 requiremen
 | L2 ID | Refines (L1) | Requirement |
 |-------|--------------|-------------|
 | `L2-023` | `L1-021` | Check game. A check game presents 5-8 mixed rounds from what the child has practised and ends with pictures of what they can do. |
+| `L2-042` | `L1-021`, `L1-022`, `L1-025` | Stars for effort: a game earns a star each time it is finished, up to three, a lesson one when done; shown on Home, the lesson and the check results, kept on the device, never taken away (ADR 0043) |
 
 Acceptance criteria of `L2-023` (Check game), in short:
 
@@ -127,6 +129,10 @@ Selection falls back to the first lesson; results show earned pictures and are s
 - Issue #276 says a wrong answer stays as `retry.html` drew it with Try again; ADR 0039 (issue #281) replaced that with "Good try! On to the next one." and is kept.
 - Try it counts as practised (amends ADR 0027 #6), so a game first played from the results can be asked about in the next check.
 - The class and sequence diagrams' `.puml` sources changed; their PNGs need re-rendering (no PlantUML renderer was available).
+
+## Decisions (issue #278)
+
+- Each earned picture shows its game's three stars, read from the same store as Home (ADR 0043). They count finishes, never the check's answers, so the results still hold no score.
 
 ## Open questions
 
