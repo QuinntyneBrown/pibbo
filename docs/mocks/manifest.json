@@ -537,7 +537,8 @@
       "requirements": [
         "L2-029",
         "L2-037",
-        "L2-041"
+        "L2-041",
+        "L2-044"
       ],
       "states": [
         "gate",
@@ -560,18 +561,27 @@
       "id": "brand",
       "kind": "page",
       "title": "Pibbo brand",
-      "route": "(reference)",
-      "requirements": [],
+      "route": "/grown-up/brand",
+      "requirements": [
+        "L2-044"
+      ],
       "states": [
-        "default"
+        "default",
+        "mood-think",
+        "mood-oops",
+        "mood-cheer",
+        "tagline-edit",
+        "tagline-invalid",
+        "tagline-set"
       ],
       "prototype_frame": "hJsTNgw8Kuq2xNiY8yArB6",
       "subject": "none",
       "not_applicable": {
-        "loading": "A static reference sheet.",
-        "empty": "A static reference sheet.",
-        "error": "A static reference sheet."
-      }
+        "loading": "Everything shown is in the route’s chunk; nothing is fetched.",
+        "empty": "The sheet always shows the lockups, moods, colours and typefaces; with no tagline kept it shows the usual one (default).",
+        "error": "Nothing here can fail: storage that cannot be used keeps nothing and the usual tagline shows; a refused tagline is tagline-invalid."
+      },
+      "opens_from": "grown-up"
     }
   ]
 }

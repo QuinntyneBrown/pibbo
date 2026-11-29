@@ -11,6 +11,9 @@
     const mood = samples.find(sample => sample.dataset.mood === args.get('heroMood'));
     const figure = mood ? mood.cloneNode(true) : hero;
     figure.setAttribute('class', hero.getAttribute('class'));
+    figure.setAttribute('role', 'img');
+    figure.removeAttribute('aria-hidden');
+    if (mood) figure.setAttribute('aria-label', 'Pibbo, ' + mood.closest('.moods__card').querySelector('.moods__name').textContent);
     lockup.querySelector('.pibbo').replaceWith(figure);
     tagline.textContent = args.get('tagline') ?? defaultTagline;
   }
