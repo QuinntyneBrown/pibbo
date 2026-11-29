@@ -13,6 +13,8 @@ const number = (n: number) => `/recordings/numbers/${n}.wav`;
 const START_TEN = 18;
 /** The seed whose first round starts at 3, the smallest start (ADR 0037). */
 const START_THREE = 7;
+/** The seed whose first round starts at 20, the largest start (ADR 0037). */
+const START_TWENTY = 36;
 
 test.describe('Rocket countdown', () => {
   test.use({ seed: START_TEN });
@@ -126,3 +128,36 @@ test.describe('Rocket countdown from 3', () => {
     await expect(countdown.rocket).toHaveClass(/launch__rocket--off/);
   });
 });
+
+const WIDTHS = [
+  { name: 'a short phone upright', viewport: { width: 320, height: 568 }, launch: 'stacked' },
+  { name: 'a phone upright', viewport: { width: 360, height: 640 }, launch: 'stacked' },
+  { name: 'a large phone upright', viewport: { width: 412, height: 915 }, launch: 'stacked' },
+  { name: 'a small tablet upright', viewport: { width: 700, height: 900 }, launch: 'stacked' },
+  { name: 'a phone on its side', viewport: { width: 640, height: 360 }, launch: 'beside' },
+  { name: 'a tablet upright', viewport: { width: 768, height: 1024 }, launch: 'beside' },
+  { name: 'a desktop', viewport: { width: 1280, height: 800 }, launch: 'beside' },
+] as const;
+
+for (const { name, viewport, launch } of WIDTHS) {
+  test.describe(`Rocket countdown from 20 on ${name}`, () => {
+    test.use({ seed: START_TWENTY, viewport });
+
+    test(`Given ${name}, when a round from 20 is shown, then the launch is ${launch === 'stacked' ? 'below' : 'beside'} the track and the choices, every choice is at least 60 × 60 px, and nothing scrolls`, async ({
+      page,
+    }) => {
+      const countdown = new RocketCountdownPage(page);
+      await countdown.openFromHome();
+
+      await expect(countdown.now).toHaveText('20');
+      await expect(countdown.cells).toHaveCount(21);
+      expect(await countdown.launchLayout()).toEqual({ launch, clear: true });
+      for (const choice of await countdown.choices.all()) {
+        const box = (await choice.boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(60);
+        expect(box.height).toBeGreaterThanOrEqual(60);
+      }
+      expect(await countdown.scrolls()).toBe(false);
+    });
+  });
+}

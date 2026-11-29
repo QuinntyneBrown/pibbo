@@ -61,6 +61,26 @@ export class RocketCountdownPage {
     return this.rocket.evaluate((el) => getComputedStyle(el).translate);
   }
 
+  /**
+   * Where the launch stands: below the track and the choices (`stacked`) or beside them
+   * (`beside`), and whether all of it stays clear of the answer bar.
+   */
+  async launchLayout(): Promise<{ launch: 'stacked' | 'beside' | 'overlapping'; clear: boolean }> {
+    return this.page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const [left, launch, bar] = [box('.countdown__left'), box('.launch'), box('.answer-bar')];
+      return {
+        launch:
+          launch.top >= left.bottom
+            ? 'stacked'
+            : launch.left >= left.right
+              ? 'beside'
+              : 'overlapping',
+        clear: Math.max(left.bottom, launch.bottom) <= bar.top,
+      };
+    });
+  }
+
   async scrolls(): Promise<boolean> {
     return this.page.evaluate(() => {
       const el = document.scrollingElement ?? document.documentElement;
