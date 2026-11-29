@@ -45,3 +45,4 @@
 | [0041](0041-the-childs-name-optional-and-device-only.md) | A grown-up may set the child's name, kept on the device and never said | Accepted; supersedes the no-name parts of 0006, 0013 and 0028; amends 0029 |
 | [0042](0042-add-together-both-players-add-at-once.md) | Add together: both players add at once, each with their own + and − | Accepted; supersedes 0013 #1 and #2 and the spoken turn in 0041 #3 |
 | [0043](0043-stars-for-effort-kept-on-the-device.md) | Stars come back, for effort only, kept on the device and never taken away | Accepted; supersedes 0026 #2; amends 0027 #1 and 0028 #1 |
+| [0044](0044-home-lesson-card-subject-tabs-and-headings.md) | Home leads with the lesson card, and pages its games by heading | Accepted; supersedes the Lesson picture of 0026 and More of 0014; amends 0041 and 0043 |
