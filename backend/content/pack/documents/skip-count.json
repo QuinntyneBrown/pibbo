@@ -1,0 +1,55 @@
+{
+  "id": "skip-count",
+  "kind": "skip-count",
+  "body": {
+    "steps": [2, 5, 10],
+    "hops": 10,
+    "roundsPerPlay": 5,
+    "hopBy": {
+      "2": { "text": "Hop by 2s.", "recording": "/recordings/count/hop-by-2s.wav" },
+      "5": { "text": "Hop by 5s.", "recording": "/recordings/count/hop-by-5s.wav" },
+      "10": { "text": "Hop by 10s.", "recording": "/recordings/count/hop-by-10s.wav" }
+    },
+    "ask": {
+      "text": "Where do we land next?",
+      "recording": "/recordings/count/where-do-we-land-next.wav",
+      "picture": "ask"
+    },
+    "countOn": { "text": "Count on", "recording": "/recordings/count/count-on.wav" },
+    "moreFrom": { "text": "more from", "recording": "/recordings/count/more-from.wav" },
+    "allTheWay": {
+      "text": "Hop, hop, hop — all the way to",
+      "recording": "/recordings/count/all-the-way-to.wav"
+    },
+    "countedBy": {
+      "2": { "text": "You counted by 2s to", "recording": "/recordings/count/you-counted-by-2s-to.wav" },
+      "5": { "text": "You counted by 5s to", "recording": "/recordings/count/you-counted-by-5s-to.wav" },
+      "10": { "text": "You counted by 10s to", "recording": "/recordings/count/you-counted-by-10s-to.wav" }
+    },
+    "praise": { "recording": "/recordings/count/yes.wav" },
+    "texts": {
+      "title": "Skip-count",
+      "ask": {
+        "text": "{hopBy} Where do we land next?",
+        "say": [{ "slot": "hopBy" }, { "recording": "/recordings/count/where-do-we-land-next.wav" }]
+      },
+      "retry": {
+        "text": "Count on {step} more from {current}.",
+        "say": [
+          { "recording": "/recordings/count/count-on.wav" },
+          { "slot": "step" },
+          { "recording": "/recordings/count/more-from.wav" },
+          { "slot": "current" }
+        ]
+      },
+      "done": {
+        "text": "Hop, hop, hop — all the way to {last}!",
+        "say": [{ "slot": "last" }, { "recording": "/recordings/count/all-the-way-to.wav" }, { "slot": "last" }]
+      },
+      "counted": {
+        "text": "{countedBy} {last}!",
+        "say": [{ "slot": "countedBy" }, { "slot": "last" }]
+      }
+    }
+  }
+}

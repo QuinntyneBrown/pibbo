@@ -1,0 +1,70 @@
+{
+  "kind": "rocket-countdown",
+  "title": "Rocket countdown",
+  "description": "A start number is shown and the child chooses each next number down, from three numerals, until the rocket blasts off at 0.",
+  "activity": true,
+  "fields": {
+    "smallest": {
+      "type": "integer",
+      "title": "The smallest number a round may start from",
+      "min": 5,
+      "max": 20
+    },
+    "largest": {
+      "type": "integer",
+      "title": "The largest number a round may start from",
+      "help": "Every number from 0 to this one is said, so each needs a recording in Numbers.",
+      "min": 5,
+      "max": 20
+    },
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "ask": { "use": "instruction", "title": "The question, said after the number the child is at" },
+    "goingDownFrom": { "use": "line", "title": "After a wrong choice: the words before the number" },
+    "tryAgain": { "use": "line", "title": "After a wrong choice: the words after the number" },
+    "blastOff": { "use": "line", "title": "At 0: said after zero, and shown in place of the question" },
+    "praise": {
+      "use": "spoken",
+      "title": "Praise",
+      "help": "Not said on this screen today: Blast off! is its praise."
+    },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 },
+        "ask": {
+          "type": "object",
+          "title": "While counting down: the number the child is at, then the question",
+          "help": "{current} is the number the child is at.",
+          "fields": {
+            "text": { "type": "template", "slots": ["current"], "max": 60 },
+            "say": { "use": "say" }
+          }
+        },
+        "retry": {
+          "type": "object",
+          "title": "When the child chooses a wrong numeral",
+          "help": "{current} is the number the child goes on from.",
+          "fields": {
+            "text": { "type": "template", "slots": ["current"], "max": 40 },
+            "say": { "use": "say" }
+          }
+        },
+        "done": {
+          "type": "object",
+          "title": "When the child reaches 0",
+          "help": "Zero is said, then Blast off!",
+          "fields": {
+            "text": { "type": "text", "max": 40 },
+            "say": { "use": "say" }
+          }
+        }
+      }
+    }
+  },
+  "rules": [
+    { "rule": "ordered", "fields": ["smallest", "largest"], "orEqual": true },
+    { "rule": "numbers-recorded", "from": 0, "to": { "field": "largest" } }
+  ]
+}

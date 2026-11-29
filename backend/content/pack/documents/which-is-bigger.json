@@ -1,0 +1,32 @@
+{
+  "id": "which-is-bigger",
+  "kind": "which-is-bigger",
+  "body": {
+    "smallest": 0,
+    "largest": 20,
+    "roundsPerPlay": 5,
+    "ask": {
+      "text": "Which number is bigger?",
+      "recording": "/recordings/count/which-is-bigger.wav",
+      "picture": "ask"
+    },
+    "biggerThan": { "text": "is bigger than", "recording": "/recordings/count/is-bigger-than.wav" },
+    "retry": {
+      "text": "Look at the dots. Which has more?",
+      "recording": "/recordings/count/which-has-more.wav"
+    },
+    "praise": { "recording": "/recordings/count/yes.wav" },
+    "texts": {
+      "title": "Which is bigger?",
+      "right": {
+        "text": "{big} is bigger than {small}!",
+        "say": [
+          { "slot": "big" },
+          { "recording": "/recordings/count/is-bigger-than.wav" },
+          { "slot": "small" },
+          { "recording": "/recordings/count/yes.wav" }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "count-and-write",
+  "kind": "count-and-write",
+  "body": {
+    "numbers": [14, 7],
+    "roundsPerPlay": 5,
+    "toys": ["teddy", "duck", "ball"],
+    "count": {
+      "text": "Tap each toy once to count it.",
+      "recording": "/recordings/count/tap-each-toy.wav",
+      "picture": "tap"
+    },
+    "praise": { "recording": "/recordings/count/yes.wav" },
+    "hint": { "text": "Watch me write it.", "recording": "/recordings/count/watch-me.wav" },
+    "model": { "recording": "/recordings/count/there-are.wav" },
+    "write": {
+      "text": "Write how many.",
+      "recording": "/recordings/count/write-how-many.wav",
+      "picture": "ask"
+    },
+    "texts": {
+      "title": "Count and write",
+      "right": {
+        "text": "Yes! {answer}.",
+        "say": [{ "slot": "answer" }, { "recording": "/recordings/count/yes.wav" }]
+      },
+      "modelled": {
+        "text": "There are {answer} toys.",
+        "say": [{ "recording": "/recordings/count/there-are.wav" }, { "slot": "answer" }]
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "kind": "count-and-write",
+  "title": "Count and write",
+  "description": "The child touches each toy in the ten-frames to count it, then writes the numeral with digit tiles.",
+  "activity": true,
+  "fields": {
+    "numbers": {
+      "type": "list",
+      "title": "How many toys a round may show",
+      "help": "Up to 20: two ten-frames hold them, and the digit pad writes two digits.",
+      "min": 1,
+      "max": 20,
+      "unique": true,
+      "of": { "type": "integer", "min": 1, "max": 20 }
+    },
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "toys": {
+      "type": "list",
+      "title": "The toys a round draws from",
+      "min": 1,
+      "max": 20,
+      "unique": true,
+      "of": { "type": "ref", "to": "things#things", "embed": true, "keyAs": "kind", "pick": ["name", "picture"] }
+    },
+    "count": { "use": "instruction", "title": "Asking the child to count the toys" },
+    "praise": {
+      "use": "spoken",
+      "title": "Praise",
+      "help": "Said after the number when the child writes the right numeral."
+    },
+    "hint": {
+      "use": "line",
+      "title": "After a wrong numeral",
+      "help": "Shown and said, then Pibbo touches each right digit and says it."
+    },
+    "model": {
+      "use": "spoken",
+      "title": "The words before the answer",
+      "help": "Said before the number when Pibbo shows the answer."
+    },
+    "write": { "use": "instruction", "title": "Asking the child to write the numeral" },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 },
+        "right": {
+          "type": "object",
+          "title": "When the child writes the right numeral",
+          "fields": {
+            "text": { "type": "template", "slots": ["answer"], "max": 40 },
+            "say": { "use": "say" }
+          }
+        },
+        "modelled": {
+          "type": "object",
+          "title": "When Pibbo shows the answer",
+          "fields": {
+            "text": { "type": "template", "slots": ["answer"], "max": 40 },
+            "say": { "use": "say" }
+          }
+        }
+      }
+    }
+  },
+  "rules": [
+    { "rule": "numbers-recorded", "from": 0, "to": 9 },
+    { "rule": "numbers-recorded", "from": 1, "to": { "field": "numbers" } }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "which-is-bigger",
+  "title": "Which is bigger?",
+  "description": "Two numbers, each a numeral over its dots in ten-frames; the child chooses the bigger.",
+  "activity": true,
+  "fields": {
+    "smallest": {
+      "type": "integer",
+      "title": "The smallest number a card may show",
+      "min": 0,
+      "max": 20
+    },
+    "largest": {
+      "type": "integer",
+      "title": "The largest number a card may show",
+      "help": "Up to 20: a card draws its dots in two ten-frames at most.",
+      "min": 1,
+      "max": 20
+    },
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "ask": { "use": "instruction", "title": "Asking which number is bigger" },
+    "biggerThan": {
+      "use": "line",
+      "title": "The words between the two numbers",
+      "help": "Said after the bigger number and before the smaller when the child is right."
+    },
+    "retry": {
+      "use": "line",
+      "title": "After a wrong choice",
+      "help": "Shown and said while the extra dots of the bigger number are marked."
+    },
+    "praise": {
+      "use": "spoken",
+      "title": "Praise",
+      "help": "Said after the comparison when the child is right."
+    },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 },
+        "right": {
+          "type": "object",
+          "title": "When the child chooses the bigger number",
+          "fields": {
+            "text": { "type": "template", "slots": ["big", "small"], "max": 40 },
+            "say": { "use": "say" }
+          }
+        }
+      }
+    }
+  },
+  "rules": [
+    { "rule": "ordered", "fields": ["smallest", "largest"] },
+    { "rule": "numbers-recorded", "from": { "field": "smallest" }, "to": { "field": "largest" } }
+  ]
+}

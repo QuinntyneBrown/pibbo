@@ -1,0 +1,37 @@
+{
+  "id": "rocket-countdown",
+  "kind": "rocket-countdown",
+  "body": {
+    "smallest": 5,
+    "largest": 20,
+    "roundsPerPlay": 5,
+    "ask": {
+      "text": "What comes next going down?",
+      "recording": "/recordings/count/what-comes-next-going-down.wav",
+      "picture": "ask"
+    },
+    "goingDownFrom": { "text": "Going down from", "recording": "/recordings/count/going-down-from.wav" },
+    "tryAgain": { "text": "try again", "recording": "/recordings/count/try-again.wav" },
+    "blastOff": { "text": "Blast off!", "recording": "/recordings/count/blast-off.wav" },
+    "praise": { "recording": "/recordings/count/yes.wav" },
+    "texts": {
+      "title": "Rocket countdown",
+      "ask": {
+        "text": "We’re at {current}. What comes next going down?",
+        "say": [{ "slot": "current" }, { "recording": "/recordings/count/what-comes-next-going-down.wav" }]
+      },
+      "retry": {
+        "text": "Going down from {current}… try again.",
+        "say": [
+          { "recording": "/recordings/count/going-down-from.wav" },
+          { "slot": "current" },
+          { "recording": "/recordings/count/try-again.wav" }
+        ]
+      },
+      "done": {
+        "text": "3, 2, 1… blast off!",
+        "say": [{ "recording": "/recordings/numbers/0.wav" }, { "recording": "/recordings/count/blast-off.wav" }]
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "kind": "skip-count",
+  "title": "Skip-count",
+  "description": "The child hops along a number line from 0, choosing where each hop lands from three numerals; a switch changes the step.",
+  "activity": true,
+  "fields": {
+    "steps": {
+      "type": "list",
+      "title": "The steps a line may hop by",
+      "help": "The switch offers them in this order. Each needs its own line under Hop by and under You counted by.",
+      "min": 1,
+      "max": 3,
+      "unique": true,
+      "of": { "type": "integer", "min": 2, "max": 10 }
+    },
+    "hops": {
+      "type": "integer",
+      "title": "How many hops make a line",
+      "help": "A line ends at the step times this many, and every number it lands on needs a recording in Numbers. Up to 10: the number line draws ten hops at most.",
+      "min": 5,
+      "max": 10
+    },
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "hopBy": {
+      "type": "map",
+      "title": "Hop by, for each step",
+      "help": "Said and shown before the question.",
+      "min": 1,
+      "max": 3,
+      "keys": { "type": "integer", "min": 2, "max": 10 },
+      "of": { "use": "line" }
+    },
+    "ask": { "use": "instruction", "title": "The question, said after the step's Hop by line" },
+    "countOn": { "use": "line", "title": "After a wrong choice: the words before the step" },
+    "moreFrom": {
+      "use": "line",
+      "title": "After a wrong choice: the words between the step and the number the line has reached"
+    },
+    "allTheWay": { "use": "line", "title": "At the end of the line: the words before the last number" },
+    "countedBy": {
+      "type": "map",
+      "title": "You counted by, for each step",
+      "help": "The words before the last number, shown once the line is done and said by Hear it again.",
+      "min": 1,
+      "max": 3,
+      "keys": { "type": "integer", "min": 2, "max": 10 },
+      "of": { "use": "line" }
+    },
+    "praise": {
+      "use": "spoken",
+      "title": "Praise",
+      "help": "Not said on this screen today: the line at the end of the number line is its praise."
+    },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 },
+        "ask": {
+          "type": "object",
+          "title": "While hopping: the step's Hop by line, then the question",
+          "help": "{hopBy} is the Hop by line of the round's step.",
+          "fields": {
+            "text": { "type": "template", "slots": ["hopBy"], "max": 60 },
+            "say": { "use": "say" }
+          }
+        },
+        "retry": {
+          "type": "object",
+          "title": "When the child chooses a wrong numeral",
+          "help": "{step} is the round's step and {current} the number the line has reached.",
+          "fields": {
+            "text": { "type": "template", "slots": ["step", "current"], "max": 40 },
+            "say": { "use": "say" }
+          }
+        },
+        "done": {
+          "type": "object",
+          "title": "When the child lands on the last number",
+          "help": "{last} is the number the line ends at.",
+          "fields": {
+            "text": { "type": "template", "slots": ["last"], "max": 40 },
+            "say": { "use": "say" }
+          }
+        },
+        "counted": {
+          "type": "object",
+          "title": "Once the line is done, in place of the question",
+          "help": "{countedBy} is the You counted by line of the round's step and {last} the number the line ends at. Said by Hear it again.",
+          "fields": {
+            "text": { "type": "template", "slots": ["countedBy", "last"], "max": 60 },
+            "say": { "use": "say" }
+          }
+        }
+      }
+    }
+  },
+  "rules": [
+    { "rule": "covers", "map": "hopBy", "keys": "steps" },
+    { "rule": "covers", "map": "countedBy", "keys": "steps" },
+    { "rule": "numbers-recorded", "steps": "steps", "hops": "hops" }
+  ]
+}
