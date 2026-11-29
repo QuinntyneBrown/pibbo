@@ -948,6 +948,16 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .numeral--lg { width: var(--size-12); height: var(--size-12); }
 @media (min-width: 40rem) { .numeral--lg { width: var(--size-13); height: var(--size-13); } }
 
+/* Below 768 px, unless on its side: the track and the choices above, the launch below them,
+   as the prototype stacks it. The launch takes the height left over, so a start of 20 and the
+   answer bar still fit with nothing to scroll. */
+@media (max-width: 47.99rem) and (orientation: portrait), (max-width: 47.99rem) and (min-height: 30.01rem) {
+  .shell__game:has(.countdown) { justify-content: flex-start; }
+  .countdown { flex: 1; min-height: 0; flex-direction: column; align-items: center; gap: var(--space-4); }
+  .countdown__left { flex: none; }
+  .countdown .launch { flex: 1 1 0; width: 10rem; height: auto; min-height: 7rem; max-height: 20rem; }
+}
+
 /* ---------- rocket ---------- */
 .rocket { display: block; width: var(--size-10); height: 6.875rem; }
 .rocket__flame { fill: var(--color-art-flame); }
@@ -1113,8 +1123,10 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   .tally .numeral { width: var(--target-child); height: var(--target-child); font-size: var(--font-size-4xl); }
 }
 
-@media (max-width: 39.99rem), (orientation: landscape) and (max-height: 30rem) {
+@media (orientation: landscape) and (max-height: 30rem) {
   .countdown { flex-direction: row; align-items: flex-end; gap: var(--space-3); }
+}
+@media (max-width: 39.99rem), (orientation: landscape) and (max-height: 30rem) {
   .countdown__left { min-width: 0; gap: var(--space-4); }
   .countdown .track-row { justify-content: flex-start; }
   .countdown .track-row__cell { width: var(--size-5); height: var(--size-5); font-size: var(--font-size-lg); }

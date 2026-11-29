@@ -3,7 +3,7 @@
   const list = document.querySelector('.track-row');
   const params = new URLSearchParams(location.hash.slice(1));
   const from = params.get('from');
-  const start = /^\d+$/.test(from) && +from >= 5 && +from <= 20 ? Number(from) : list.children.length - 1;
+  const start = /^\d+$/.test(from) && +from >= 3 && +from <= 20 ? Number(from) : list.children.length - 1;
   const sample = list.querySelector('[aria-current="step"]');
   const first = list.firstElementChild;
   const sampleAt = sample === first ? start : Math.min(start, Number(sample?.textContent));
