@@ -36,10 +36,33 @@ class GroupEntry {
 }
 class HomePage {
   -chosenGroup: Signal<GroupId | null>
+  -stars: Signal<Stars>
+  +finished: string (route path)
   +onGroup(g: GroupId): void
   +onActivity(a: ActivityEntry): void
+}
+class Stars <<@pibbo/domain/storage>> {
+  +games: Record<id, 0..3>
+  +lessons: string[]
+}
+class StarRules <<pure>> {
+  +readStars(value, games, lessons): Stars
+  +earnGameStar(value, id, games, lessons): StoredStars
+  +earnLessonStar(value, id, games, lessons): StoredStars
+  +starTotal(stars): number
+}
+class StarsView <<pb-stars>> {
+  +count: 0..3
+  +size: sm | md | lg
+}
+class StarPill <<pb-star-pill>> {
+  +total: number
 }
 ActivityCatalogue "1" *-- "*" ActivityEntry
 ActivityCatalogue "1" *-- "2" GroupEntry
 HomePage ..> ActivityCatalogue : reads
+HomePage ..> StarRules : reads and earns via PROGRESS_STORE
+StarRules ..> Stars
+HomePage ..> StarsView : per game card
+HomePage ..> StarPill : total
 @enduml

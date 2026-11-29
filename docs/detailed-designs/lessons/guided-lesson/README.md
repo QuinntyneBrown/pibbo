@@ -18,6 +18,7 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 - **`LESSONS`** — the lesson content in `@pibbo/domain/lessons`; which activities and in what order is not decided.
 - **`ProgressStore`** — token `PROGRESS_STORE`, bound at the lesson route to `BrowserProgressStore` over `localStorage` (`pibbo:` prefix); a read that throws or finds nothing is absent; `clearAll` is for the grown-up area's "clear progress".
 - **`ActivityExit`** — token `ACTIVITY_EXIT`, bound to `RouterActivityExit`: an activity's Leave and its last Next go back to the path when opened from a lesson, and to Home with its group otherwise.
+- **Stars** (`L2-042`, ADR 0043) — on `?finished=<n>` the lesson earns step n's game a star with `earnGameStar` (from `@pibbo/domain/storage`, through `PROGRESS_STORE`), and when the path shows done it earns the lesson's star once with `earnLessonStar`; it then replaces the address without `finished`, so a reload never earns either twice. The done line, "Lesson done! You earned a star.", is shown with a lit star (`.lesson__next .star`, `aria-hidden`: the words say it) and said by `lessons/done-star.wav`.
 - **`ClientLog`** — token `CLIENT_LOG`, bound at the lesson route to `ConsoleClientLog` (`console.warn`), for warnings that carry no child data.
 
 ## Requirements
@@ -28,6 +29,7 @@ The feature realises the following level-2 (L2) requirements. Each L2 requiremen
 |-------|--------------|-------------|
 | `L2-022` | `L1-020` | Guided lesson. A lesson is an ordered list of 3-6 activities defined in content, shown as a path; the child never chooses what comes next. |
 | `L2-024` | `L1-022` | Home screen (#4: the lesson picture). |
+| `L2-042` | `L1-021`, `L1-022`, `L1-025` | Stars for effort: a game earns a star each time it is finished, up to three, a lesson one when done; shown on Home, the lesson and the check results, kept on the device, never taken away (ADR 0043) |
 
 Acceptance criteria of `L2-022` (Guided lesson):
 
@@ -35,7 +37,12 @@ Acceptance criteria of `L2-022` (Guided lesson):
 2. Given a lesson in progress, when the child leaves and returns on the same device, then it resumes at that activity; a stored position that is missing, of an old version, damaged or no longer matching the lesson is treated as not there and the lesson starts at step 1.
 3. Given a lesson in progress, when the child touches Home on the path, then the lesson pauses and Home shows with no confirmation dialog; leaving an activity of the lesson returns to the path at the same step.
 4. Given lesson content that names an unknown activity, when the lesson runs, then that step is left off the path and a client warning naming only the lesson and the activity (no child data) is logged.
-5. Given the child finishes the last activity, when the path shows, then every step is done, "Lesson done! You played every game." is spoken and shown, and one touch returns Home.
+5. Given the child finishes the last activity, when the path shows, then every step is done, "Lesson done! You earned a star." is spoken and shown with a star, the lesson's star is kept (`L2-042` #3), and one touch returns Home.
+
+## Decisions (issue #278)
+
+- A lesson done earns a star again (ADR 0043, superseding ADR 0026 #2), and each game finished on the path earns its own; neither is earned twice by a reload.
+- The class diagram's `.puml` changed; its PNG needs re-rendering.
 
 ## Open questions
 

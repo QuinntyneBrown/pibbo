@@ -41,6 +41,15 @@ interface ActivityExit {
   +leave(group): void
   +finish(group): void
 }
+class StarRules <<pure, @pibbo/domain/storage>> {
+  +earnGameStar(value, id, games, lessons): StoredStars
+  +earnLessonStar(value, id, games, lessons): StoredStars
+}
+class StoredStars <<device-only, pibbo:stars>> {
+  +version: 1
+  +games: Record<id, 1..3>
+  +lessons: string[]
+}
 interface ClientLog {
   +warn(message): void
 }
@@ -48,4 +57,6 @@ Lesson "1" --> "3..6" LessonStep
 lessonRules ..> LessonPlace
 lessonRules ..> LessonStep
 ProgressStore ..> LessonPlace
+ProgressStore ..> StoredStars
+StarRules ..> StoredStars
 @enduml

@@ -23,6 +23,10 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 - **`AudioUnlock`** — part of the `AudioPlayer` implementation; the first touch on Home resumes the audio context.
 - **`GrownUpEntry`** — small corner control leading to the grown-up gate (`grown-up/grown-up-gate`). Deferred to journey 24.
 - **`ChildPill`** (`pb-child-pill`, `.pill--child`) — with a name a grown-up set (`L2-041`, ADR 0041), Home reads the name once from `CHILD_NAME_STORE` (bound by Home itself, checked with `childName`) and shows, under the top bar in `.home__me`, the name's initial (`nameInitial`, upper case, hidden from a screen reader) in a leaf circle and the name as text. It is a label, not a button: it says nothing and takes no touch. A long name wraps. With no name, or a damaged one, nothing is drawn and Home is as before. The lesson card greeting "Hi Maya!" waits for the lesson card (issue #279).
+- **`Stars`** (`pb-stars`, `.stars`) — presentation of a game's three stars: inputs `count` (0 to 3) and `size` (`sm`, `md`, `lg`); `role="img"` named "2 of 3 stars", each star `aria-hidden`, lit ones `.star--on`. `ActivityGrid` takes a `stars` input (activity id to count) and `ActivityPicture` a `stars` input, drawn in `.game-card__stars` under the title; More has none. Reused by the check results and, in issue #279, the lesson card.
+- **`StarPill`** (`pb-star-pill`, `.pill--stars`) — the total of every star, a lit star then the number, `role="img"` named "13 stars"; a label like the child pill. Home draws it first in `.home__me` while the total is above 0.
+- **Stars** (`@pibbo/domain/storage/stars.ts`, `L2-042`, ADR 0043) — pure rules over `pibbo:stars` (`{ version: 1, games: { <id>: 1..3 }, lessons: [<id>] }`): `readStars(value, games, lessons)` returns each known game's stars (0 to 3) and the lessons done, anything missing, damaged, unknown or out of range counting as none; `earnGameStar(value, id, games, lessons)` and `earnLessonStar(value, id, games, lessons)` return what to keep, only ever adding (a game stops at 3, a lesson counts once); `starTotal` adds them up. Read and written through `PROGRESS_STORE`, so no new token is bound. Home reads them once on opening.
+- **Finishing a game** — `RouterActivityExit.finish` returns a game opened from Home to `/?group=<group>&finished=<its path>`. Home's `finished` input names the activity by its path; Home earns its star with `earnGameStar`, writes it, and replaces the address without `finished`, so a reload never earns it twice; then the stars and the total show the new count.
 
 ## Requirements
 
@@ -32,6 +36,7 @@ The feature realises the following level-2 (L2) requirements. Each L2 requiremen
 |-------|--------------|-------------|
 | `L2-024` | `L1-022` | Home screen. Home shows two groups, Count and Read, each a picture spoken when touched. Choosing a group shows its activities as pictures, at most 6 per screen. |
 | `L2-041` | `L1-025`, `L1-030` | The child's name: optional, set by a grown-up, kept on the device, shown and never said (ADR 0041) |
+| `L2-042` | `L1-021`, `L1-022`, `L1-025` | Stars for effort: a game earns a star each time it is finished, up to three, a lesson one when done; shown on Home, the lesson and the check results, kept on the device, never taken away (ADR 0043) |
 
 Acceptance criteria of `L2-024` (Home screen):
 
@@ -79,6 +84,12 @@ The first touch unlocks sound. The group name is spoken and shown, then one touc
 - `HomePage` is the lazy route at `/`. The chosen group is a signal, also kept in the URL as `?group=count|read` so the placeholder's Home button returns to the group; nothing is stored.
 - Once an activity picture is touched, Home ignores every further touch until it has navigated (`L2-035` #3).
 - `L2-024` #4 (lesson and check game pictures) is deferred to journeys 22 and 23. Content comes from the bundle; there is no `Pibbo.Api` (journey 27).
+
+## Decisions (issue #278)
+
+- Stars come back for effort only (ADR 0043, reversing audit #33 and #43): three a game card, lit by finishing the game, and a total pill; nothing takes one away. The pill and the stars are labels for a screen reader and take no touch, as the child pill does.
+- The star is earned where the child lands after a finish (Home or the lesson path, both lazy), from the `finished` parameter, so the rules are not in the initial bundle; only the parameter is added to `RouterActivityExit`.
+- The class diagram's `.puml` changed; its PNG needs re-rendering (no PlantUML renderer was available).
 
 ## Open questions
 
