@@ -21,8 +21,7 @@
     <pb-check-question
       [show]="asked.show"
       [choices]="asked.choices"
-      [chosen]="chosen()"
-      [right]="shownAnswer()"
+      [chosen]="round().chosen"
       [locked]="round().phase !== 'choosing'"
       (chose)="choose($event)"
     />

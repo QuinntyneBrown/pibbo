@@ -97,6 +97,10 @@ test.describe('Nothing about a child leaves the device', () => {
 
     await check.openFromHome();
     for (let i = 0; i < 5; i++) await check.answerRightAndGoOn();
+    await expect(check.results).toBeVisible();
+    // The grown-up area is opened by loading Home afresh: let the results' fonts arrive first,
+    // or the reload cancels them, which the network guard reports.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     expect(await outsiders(page)).toEqual([]);
     await grownUp.openArea();
     await grownUp.touch(grownUp.volume.first());

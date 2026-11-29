@@ -7,7 +7,7 @@ Container_Boundary(b, "pibbo (Angular workspace)") {
   Component(page, "CheckGame", "Angular route /check", "Runs mixed questions")
   Component(q, "pb-check-question", "Presentation", "What is shown, and the choices")
   Component(res, "pb-earned-pictures", "Presentation", "Earned activities only")
-  Component(rules, "checkRules, progressRules", "Pure domain functions", "Plan, questions, retry, stored values")
+  Component(rules, "checkRules, progressRules", "Pure domain functions", "Plan, questions, right or wrong, stored values")
   Component(store, "ProgressStore", "Token PROGRESS_STORE", "Device-only")
 }
 Rel(home, store, "Writes practised")

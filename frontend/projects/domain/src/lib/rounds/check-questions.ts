@@ -18,7 +18,7 @@ import { CHECK_GAME, type CheckLine } from './check-game-content';
 import { pickOne, shuffled } from './shuffle';
 
 /** What each activity's own question says, shows and offers. */
-type Asked = Pick<CheckQuestion, 'show' | 'choices' | 'answer' | 'hint' | 'answerSpoken'> & {
+type Asked = Pick<CheckQuestion, 'show' | 'choices' | 'answer'> & {
   /** The instruction as shown, and the recordings that speak it. */
   readonly text: string;
   readonly spoken: readonly string[];
@@ -28,8 +28,6 @@ interface Maker {
   readonly group: CheckQuestion['group'];
   readonly ask: (random: RandomSource) => Asked;
 }
-
-const hint = (l: CheckLine) => ({ text: l.text, spoken: [l.recording] });
 
 const numeral = (n: number): CheckChoice => ({
   id: String(n),
@@ -66,8 +64,6 @@ function howMany(random: RandomSource, numbers: readonly number[], largest: numb
     },
     choices: numeralChoices(answer, largest).map(numeral),
     answer: String(answer),
-    hint: hint(COUNT_THE_TOYS.hint),
-    answerSpoken: [numberRecording(answer)],
   };
 }
 
@@ -82,8 +78,6 @@ function bigger(random: RandomSource): Asked {
     show: { kind: 'none' },
     choices: numbers.map(numeral),
     answer: String(answer),
-    hint: hint(WHICH_IS_BIGGER.retry),
-    answerSpoken: [numberRecording(answer)],
   };
 }
 
@@ -97,8 +91,6 @@ function wordForPicture(random: RandomSource): Asked {
     show: { kind: 'pictures', label: answer.word, pictures: [answer.picture] },
     choices: three(random, answer, others).map((w) => written(w.word)),
     answer: answer.word,
-    hint: hint(CHECK_GAME.hints.words),
-    answerSpoken: [answer.recording],
   };
 }
 
@@ -111,8 +103,6 @@ function rhyme(random: RandomSource): Asked {
     show: { kind: 'none' },
     choices: three(random, answer, set.others).map(pictured),
     answer: answer.word,
-    hint: { text: set.hint.text, spoken: [set.hint.recording] },
-    answerSpoken: [answer.recording],
   };
 }
 
@@ -130,11 +120,6 @@ function sequence(
     show: { kind: 'text', label: shown.join(', '), text: shown.join(', ') },
     choices: choices.map(numeral),
     answer: String(answer),
-    hint: {
-      text: CHECK_GAME.hints.sequence.text,
-      spoken: [CHECK_GAME.hints.sequence.recording, ...said],
-    },
-    answerSpoken: [numberRecording(answer)],
   };
 }
 
@@ -175,7 +160,7 @@ function dance(random: RandomSource): Asked {
 }
 
 function add(random: RandomSource): Asked {
-  const { most, thing, ask, retry } = ADD_TOGETHER;
+  const { most, thing, ask } = ADD_TOGETHER;
   const sets = [between(random, 1, most), between(random, 1, most)];
   const answer = sets[0]! + sets[1]!;
   return {
@@ -188,8 +173,6 @@ function add(random: RandomSource): Asked {
     },
     choices: numeralChoices(answer, 2 * most).map(numeral),
     answer: String(answer),
-    hint: hint(retry),
-    answerSpoken: [numberRecording(answer)],
   };
 }
 
@@ -198,7 +181,7 @@ function simpleWords(): readonly Word[] {
   return SOUND_OUT.words.filter((w) => !w.withoutE && !w.syllables);
 }
 
-/** The child reads the word and finds its picture; the hint sounds it out. */
+/** The child reads the word and finds its picture. */
 function soundOut(random: RandomSource): Asked {
   const words = simpleWords();
   const answer = pickOne(random, words);
@@ -212,11 +195,6 @@ function soundOut(random: RandomSource): Asked {
       words.filter((w) => w !== answer),
     ).map(pictured),
     answer: answer.word,
-    hint: {
-      text: CHECK_GAME.hints.sounds.text,
-      spoken: [CHECK_GAME.hints.sounds.recording, ...answer.sounds.map((s) => s.recording)],
-    },
-    answerSpoken: [answer.recording],
   };
 }
 
@@ -234,11 +212,6 @@ function spelling(random: RandomSource): Asked {
       words.filter((w) => w !== answer),
     ).map((w) => written(w.word)),
     answer: answer.word,
-    hint: {
-      text: CHECK_GAME.hints.word.text,
-      spoken: [CHECK_GAME.hints.word.recording, answer.recording],
-    },
-    answerSpoken: [answer.recording],
   };
 }
 
@@ -257,11 +230,6 @@ function letterSound(random: RandomSource): Asked {
     show: { kind: 'text', label: `the sound ${answer.shown}`, text: answer.shown },
     choices: letters(random, answer, sounds),
     answer: answer.letters,
-    hint: {
-      text: CHECK_GAME.hints.sound.text,
-      spoken: [CHECK_GAME.hints.sound.recording, answer.recording],
-    },
-    answerSpoken: [answer.recording],
   };
 }
 
@@ -279,9 +247,6 @@ function letterForm(random: RandomSource): Asked {
       set.map((p) => p.sound),
     ),
     answer: pair.sound.letters,
-    hint: hint(CHECK_GAME.hints.shape),
-    // A letter makes its sound and is never named.
-    answerSpoken: [pair.sound.recording],
   };
 }
 
@@ -297,11 +262,6 @@ function spot(random: RandomSource): Asked {
       SPOT.words.filter((w) => w !== answer),
     ).map((w) => written(w.word)),
     answer: answer.word,
-    hint: {
-      text: CHECK_GAME.hints.word.text,
-      spoken: [CHECK_GAME.hints.word.recording, answer.recording],
-    },
-    answerSpoken: [answer.recording],
   };
 }
 
@@ -323,8 +283,6 @@ function sentence(random: RandomSource): Asked {
     show: { kind: 'text', label: `the sentence ${start}`, text: `${start} …` },
     choices: three(random, answer, others).map((w) => written(w.text)),
     answer: answer.text,
-    hint: hint(CHECK_GAME.hints.words),
-    answerSpoken: [asked.recording],
   };
 }
 
@@ -365,12 +323,7 @@ export function makeQuestion(random: RandomSource, activity: string): CheckQuest
     ...(asked.show.kind === 'sum' ? asked.show.sets.flat() : []),
     ...asked.choices.flatMap((c) => c.picture ?? []),
   ];
-  const recordings = [
-    ...asked.spoken,
-    ...asked.choices.flatMap((c) => c.recording ?? []),
-    ...asked.hint.spoken,
-    ...asked.answerSpoken,
-  ];
+  const recordings = [...asked.spoken, ...asked.choices.flatMap((c) => c.recording ?? [])];
   return {
     ...asked,
     activity,

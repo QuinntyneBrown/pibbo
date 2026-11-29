@@ -493,8 +493,8 @@ Frame `uqsXti2BwppQA9k9zEtnFN`.
 
 ### States drawn
 - [ ] View: quiz / results; question 0 to 3
-- [ ] Correct: "Yes!" then the next question
-- [ ] Wrong: "Good try! On to the next one." (moves on; nothing repeated)
+- [x] Correct: "Yes!" then the next question
+- [x] Wrong: "Good try! On to the next one." (moves on; nothing repeated)
 
 ## Shared components
 

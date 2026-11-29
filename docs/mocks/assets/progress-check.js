@@ -69,7 +69,8 @@
   const options = Array.from(document.querySelectorAll('.pick__option'));
   const chosen = params.get('choice');
   const correctIndex = question.options.indexOf(question.answer);
-  const retry = document.querySelector('.answer-bar--retry');
+  // A wrong answer (retry): "Good try! On to the next one." and Next goes on (ADR 0039).
+  const retry = document.querySelector('meta[name="mock:state"]')?.content === 'retry';
   const answered = check?.matches('a');
   const validChoice = /^[0-2]$/.test(chosen);
   let selected = -1;
@@ -118,9 +119,7 @@
   }
   if (params.get('focus') === 'feedback') document.querySelector('.answer-bar a')?.focus();
   if (params.get('focus') === 'answers') options[0].focus();
-  if (retry) {
-    retry.querySelector('a').href = 'default.html#question=' + number;
-  } else if (!check) {
+  if (!check) {
     const next = document.querySelector('.answer-bar a');
     const finished = number === questions.length;
     next.href = finished ? 'results.html' : ['counting-question', 'rhyme-question', 'number-question'][number - 1] + '.html';

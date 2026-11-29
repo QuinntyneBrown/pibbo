@@ -19,9 +19,7 @@ describe('makeQuestion', () => {
         expect(new Set(q.choices.map((c) => c.id)).size).toBe(3);
         expect(q.choices.filter((c) => c.id === q.answer)).toHaveLength(1);
         expect(q.instruction.recording).toBe(q.spoken[0]);
-        expect(q.hint.spoken.length).toBeGreaterThan(0);
-        expect(q.answerSpoken.length).toBeGreaterThan(0);
-        for (const url of [...q.spoken, ...q.hint.spoken, ...q.answerSpoken]) {
+        for (const url of [...q.spoken, ...q.choices.flatMap((c) => c.recording ?? [])]) {
           expect(q.assets).toContain(url);
         }
       }

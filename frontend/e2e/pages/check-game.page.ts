@@ -116,26 +116,41 @@ export class CheckGamePage {
     return names;
   }
 
+  /** The large text shown with the question, if any. */
+  async shownText(): Promise<string> {
+    const text = this.page.locator('.stage--question .show__text');
+    return (await text.count()) ? (await text.textContent())!.trim() : '';
+  }
+
   /**
    * The names of the right choice and of a wrong one, worked out from what is shown, as a
-   * child would. It knows the first lesson's four questions only.
+   * child would. A question is answered once (ADR 0039), so a test that earns it must know the
+   * answer: this covers every question but Letter sounds and Build a sentence.
    */
   async solve(): Promise<{ right: string; wrong: string }> {
     await expect(this.choices).toHaveCount(3);
     const asked = (await this.instruction.textContent())!.trim();
     const names = await this.choiceNames();
-    let right: string;
+    const shown = await this.shownText();
+    const numbers = shown.split(', ').map(Number);
+    let right: string | undefined;
     if (asked.startsWith('How many')) right = String(await this.shownPictures.count());
     else if (asked.startsWith('Which number is bigger'))
       right = String(Math.max(...names.map(Number)));
-    else if (asked.startsWith('Which word goes with the picture'))
+    else if (/^Which word (goes with the picture|says this)/.test(asked))
       right = (await this.show.getAttribute('aria-label'))!;
-    else {
+    else if (asked.startsWith('Which picture goes with this word')) right = shown;
+    else if (asked.startsWith('Which small letter')) right = shown.toLowerCase();
+    else if (asked.startsWith('Find the word')) right = /“(\w+)”/.exec(asked)![1]!;
+    else if (asked.startsWith('Which one rhymes')) {
       const target = /“(\w+)”/.exec(asked)![1]!;
       right = names.find((name) => name.endsWith(target.slice(-2)))!;
+    } else if (numbers.length === 3 && numbers.every(Number.isInteger)) {
+      // Numbers in order, counted on, counted down or skipped: the next goes on the same way.
+      right = String(numbers[2]! + (numbers[2]! - numbers[1]!));
     }
     expect(names, asked).toContain(right);
-    return { right, wrong: names.find((name) => name !== right)! };
+    return { right: right!, wrong: names.find((name) => name !== right)! };
   }
 
   /** Chooses the choice with this name and touches Check. */
@@ -145,9 +160,9 @@ export class CheckGamePage {
   }
 
   /**
-   * Plays every question to the end. `earn` tries one choice after another, so each is
-   * answered right by the third; `miss` is wrong three times, so Pibbo shows the answer.
-   * `how` says which, from the question's instruction. Returns each instruction asked.
+   * Plays every question to the end. `earn` answers right; `miss` answers wrong, which moves
+   * on (ADR 0039). `how` says which, from the question's instruction. Returns each instruction
+   * asked.
    */
   async play(how: (asked: string) => 'earn' | 'miss' = () => 'earn'): Promise<string[]> {
     const asked: string[] = [];
@@ -157,35 +172,19 @@ export class CheckGamePage {
       await expect(this.action).toHaveText('Check');
       const instruction = (await this.instruction.textContent())!.trim();
       asked.push(instruction);
-      if (how(instruction) === 'miss') {
-        const { wrong } = await this.solve();
-        for (let miss = 0; miss < 3; miss++) {
-          await this.answer(wrong);
-          await expect(this.action).not.toHaveText('Check');
-          if (miss < 2) await this.touch(this.action);
-        }
-        await expect(this.action).toHaveText('Next');
-        await this.touch(this.action);
-      } else {
-        await this.answerRightAndGoOn();
-      }
+      const { right, wrong } = await this.solve();
+      await this.answer(how(instruction) === 'miss' ? wrong : right);
+      await expect(this.action).toHaveText('Next');
+      await this.touch(this.action);
     }
     await expect(this.results).toBeVisible();
     return asked;
   }
 
-  /**
-   * Answers any question shown by trying one choice after another, so it is right by the
-   * third, then touches Next.
-   */
+  /** Answers the question shown right, then touches Next. */
   async answerRightAndGoOn(): Promise<void> {
     await expect(this.action).toHaveText('Check');
-    for (const name of await this.choiceNames()) {
-      await this.answer(name);
-      await expect(this.action).not.toHaveText('Check');
-      if ((await this.action.textContent())!.includes('Next')) break;
-      await this.touch(this.action);
-    }
+    await this.answer((await this.solve()).right);
     await expect(this.action).toHaveText('Next');
     await this.touch(this.action);
   }

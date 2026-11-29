@@ -23,8 +23,6 @@ export const COUNT_THE_TOYS = {
     picture: 'ask',
   } satisfies Instruction,
   praise: { recording: '/recordings/count/yes.wav' },
-  /** The check game's how-many hint (ADR 0027): it has no rug to count again. */
-  hint: { text: 'Let’s count them together.', recording: '/recordings/count/count-together.wav' },
   /** After a wrong answer the count starts afresh (L2-002 #2, ADR 0038). */
   retry: { text: 'Hmm, let’s count them again.', recording: '/recordings/count/count-again.wav' },
   model: { recording: '/recordings/count/there-are.wav' },

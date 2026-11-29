@@ -8,7 +8,7 @@ The *check game* presents 5 to 8 mixed *check questions* from what the child has
 - **practised** — an activity the child has opened from Home
 - **earned picture** — an activity's picture, standing for a question answered right
 
-With nothing practised the questions come from the first lesson's activities. Wrong answers follow the normal retry rule.
+With nothing practised the questions come from the first lesson's activities. Each question takes one answer: a wrong one is praised for effort, “Good try! On to the next one.”, and the check moves on (ADR 0039).
 
 ## Description
 
@@ -20,27 +20,30 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 - **`CheckCard`** (`pb-check-card`) — the check game's picture on Home (`.check-card--home`).
 - **`ProgressBar`** (`pb-progress-bar`) — the shell's progress bar, also for 6 to 8 rounds.
 - **`planCheck`**, **`makeQuestion`** — pure functions in `@pibbo/domain/rounds`: which activities are asked, and one question for each, from the activities' own content and the injected random source.
-- **`CheckRound`** — pure state machine: `choosing`, `retry`, `right`, `modelled`, using `answerOutcome` (`L2-026`). `checkQuestionRound` checks the choice. After a right answer the choice stays pressed; after the third miss the right one is ticked and outlined.
+- **`CheckRound`** — pure state machine: `choosing`, then `right` or `wrong`, each over (ADR 0039). `checkQuestionRound` checks the choice. Either way the choice stays pressed, every choice is locked and Next goes on; no answer is ticked. A right answer gives brief praise ("Yes!", `L2-026` #3); a wrong one says and shows "Good try! On to the next one." in the lilac answer bar (`model` kind) while Pibbo looks puzzled (`oh`).
 - **`checkResults`** — what the child sees and hears at the end: the activities answered right (`earnedActivities`: once each, in Home's order), grouped as Reading then Counting, with the title and the recordings to say. It is given no score, count or miss.
 - **Practice and results** (`@pibbo/domain/storage`) — `readActivities` checks a stored value (version 1, known ids, no repeats); `addActivities` adds without duplicates.
 - **`ProgressStore`** — contract `PROGRESS_STORE` in `@pibbo/api`; `BrowserProgressStore` keeps JSON in `localStorage` under `pibbo:`, never throws, and `clearAll` removes every `pibbo:` key. Home records `pibbo:practised` when an activity is opened; the check game writes `pibbo:earned` when its results are shown.
-- **`CHECK_GAME`** — content in `check-game-content.json`: the number of rounds, the first lesson's activities (a stand-in until journey 22), each question's instruction and hint, and the result lines. The content check fails the build when a recording is missing.
+- **`CHECK_GAME`** — content in `check-game-content.json`: the number of rounds, the first lesson's activities (a stand-in until journey 22), each question's instruction, the praise and "Good try! On to the next one." (`goodTry`), and the result lines. The content check fails the build when a recording is missing.
 
 ### Questions
 
-| Activity | Shown | Choices | Hint |
-|---|---|---|---|
-| Count the toys, Count and write | toys | numerals | count them one more time |
-| Which is bigger? | — | three numbers | which has more |
-| Rocket countdown, Skip-count, Counting dance | numbers in order | numerals | listen to the numbers again |
-| Add together | two sets | numerals | count them all |
-| Sound it out | a word | pictures | its sounds, one by one |
-| Letter sounds | a sound as shown | letters | the sound again |
-| Big and small letters | a big letter | small letters | look at its shape |
-| Spell by sound | a picture, and its word spoken | words | listen again |
-| Words and pictures | a picture | words | say each word slowly |
-| Spot the word | — (the word is spoken) | common words | listen again |
-| Rhyme time | — | pictures | the rhyme's own hint |
+| Activity | Shown | Choices |
+|---|---|---|
+| Count the toys, Count and write | toys | numerals |
+| Which is bigger? | — | three numbers |
+| Rocket countdown, Skip-count, Counting dance | numbers in order | numerals |
+| Add together | two sets | numerals |
+| Sound it out | a word | pictures |
+| Letter sounds | a sound as shown | letters |
+| Big and small letters | a big letter | small letters |
+| Spell by sound | a picture, and its word spoken | words |
+| Words and pictures | a picture | words |
+| Spot the word | — (the word is spoken) | common words |
+| Rhyme time | — | pictures |
+| Build a sentence | a sentence without its last word | words |
+
+A question has no hint: it is answered once (ADR 0039).
 
 On the narrowest phones the results header is shorter, and on a phone on its side each subject's heading sits beside its pictures, so eight earned pictures never scroll. In that orientation sequences stay on one line and 14 things are drawn small beside the choices.
 
@@ -57,7 +60,7 @@ The feature realises the following level-2 (L2) requirements. Each L2 requiremen
 Acceptance criteria of `L2-023` (Check game), in short:
 
 1. Results show only earned pictures: no score, percentage, red mark, count of misses or name. They are spoken and shown; each says its name when touched; with none, "You played the check game!" is shown with no list.
-2. A wrong answer follows the normal retry rule (`L2-026`); a question answered only by being shown earns nothing.
+2. A wrong answer says and shows "Good try! On to the next one." with Next, which goes on to the next question (or the results); it is not asked again, no answer is shown, it earns nothing and nothing is taken away. This is the check game's own rule in place of `L2-026` #1 and #2 (ADR 0039).
 3. Saved results stay on the device only and are erased by "clear progress": only the ids of activities practised and earned.
 4. With no practice history, or one that is damaged or unreadable, the questions come from the first lesson's activities.
 5. With history, the questions come from the practised activities only, 5 to 8 of them, never the same activity twice in a row when there are two or more.
@@ -95,6 +98,11 @@ Only activity ids are stored; misses are never stored.
 Selection falls back to the first lesson; results show earned pictures and are saved on the device only.
 
 ![Sequence for run the check game](diagrams/sequence-run-check-game.png)
+
+## Decisions (issue #281)
+
+- A wrong answer moves on (ADR 0039, amending ADR 0027 #1): `CheckPhase` is `choosing | right | wrong`, `tryCheckAgain` and the count of misses go, and `CheckQuestion` loses `hint` and `answerSpoken`. `pb-check-question` loses its `right` input and tick. The check game's hint lines, "Here is the answer." and their recordings go from the content; `goodTry` and `check/good-try.wav` come in.
+- Next after a wrong answer is the same control and step as after a right one, so the results follow the last question whichever way it was answered.
 
 ## Open questions
 

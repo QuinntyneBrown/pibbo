@@ -39,10 +39,6 @@ export interface CheckQuestion {
   readonly choices: readonly CheckChoice[];
   /** The id of the right choice. */
   readonly answer: string;
-  /** What a wrong answer is helped with (L2-026 #1). */
-  readonly hint: { readonly text: string; readonly spoken: readonly string[] };
-  /** The recordings that say the right answer, when Pibbo shows it (L2-026 #2). */
-  readonly answerSpoken: readonly string[];
   /** The pictures and recordings fetched before the question is shown. */
   readonly assets: readonly string[];
 }
