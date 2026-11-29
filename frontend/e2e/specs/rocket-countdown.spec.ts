@@ -9,8 +9,10 @@ const TRY_AGAIN = '/recordings/count/try-again.wav';
 const BLAST_OFF = '/recordings/count/blast-off.wav';
 const number = (n: number) => `/recordings/numbers/${n}.wav`;
 
-/** The seed whose first round starts at 10 (ADR 0011). */
-const START_TEN = 24;
+/** The seed whose first round starts at 10 (ADR 0011, ADR 0037). */
+const START_TEN = 18;
+/** The seed whose first round starts at 3, the smallest start (ADR 0037). */
+const START_THREE = 7;
 
 test.describe('Rocket countdown', () => {
   test.use({ seed: START_TEN });
@@ -98,5 +100,29 @@ test.describe('Rocket countdown', () => {
     await expect(countdown.message).toHaveCount(0);
     await countdown.step(6);
     await expect.poll(async () => (await spoken.recordings()).at(-1)).toBe(number(6));
+  });
+});
+
+test.describe('Rocket countdown from 3', () => {
+  test.use({ seed: START_THREE });
+
+  test('Given the random source draws the smallest start, when the round begins, then the start is 3, "three" is spoken and shown, the track holds 3, 2, 1 and 0, and choosing 2, 1 and 0 blasts off', async ({
+    page,
+    spoken,
+  }) => {
+    const countdown = new RocketCountdownPage(page);
+    await countdown.openFromHome();
+
+    await expect(countdown.now).toHaveText('3');
+    await expect(countdown.track).toHaveAttribute('aria-label', 'Counting down from 3');
+    await expect(countdown.cells).toHaveCount(4);
+    await expect(countdown.instruction).toHaveText('We’re at 3. What comes next going down?');
+    await expect.poll(() => spoken.recordings()).toEqual([...HOME, number(3), ASK]);
+
+    for (const n of [2, 1, 0]) await countdown.step(n);
+
+    await expect(countdown.said).toHaveText(['3', '2', '1', '0']);
+    await expect(countdown.message).toHaveText('3, 2, 1… blast off!');
+    await expect(countdown.rocket).toHaveClass(/launch__rocket--off/);
   });
 });

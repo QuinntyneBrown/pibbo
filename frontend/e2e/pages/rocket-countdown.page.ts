@@ -7,6 +7,7 @@ export class RocketCountdownPage {
   readonly instruction: Locator;
   readonly progress: Locator;
   readonly track: Locator;
+  readonly cells: Locator;
   readonly said: Locator;
   readonly now: Locator;
   readonly choices: Locator;
@@ -19,6 +20,7 @@ export class RocketCountdownPage {
     this.instruction = page.locator('.bubble__text');
     this.progress = page.locator('.progress');
     this.track = page.locator('.track-row');
+    this.cells = page.locator('.track-row__cell');
     this.said = page.locator('.track-row__cell--said');
     this.now = page.locator('.track-row__cell--now');
     this.choices = page.locator('.countdown .choices .numeral');

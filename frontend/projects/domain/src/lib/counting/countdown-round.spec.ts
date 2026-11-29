@@ -7,6 +7,7 @@ import {
   startCountdownRound,
   type CountdownRound,
 } from './countdown-round';
+import { ROCKET_COUNTDOWN } from './countdown-content';
 
 const range = { smallest: 5, largest: 20 };
 
@@ -22,6 +23,12 @@ describe('startCountdownRound', () => {
     );
     expect(startCountdownRound(sequence(0.999), range).start).toBe(20);
     expect(startCountdownRound(sequence(5 / 16), range).start).toBe(10);
+  });
+
+  it("draws from the content's 3 to 20 (L2-006 #4, ADR 0037)", () => {
+    expect(startCountdownRound(sequence(0), ROCKET_COUNTDOWN).start).toBe(3);
+    expect(startCountdownRound(sequence(1 / 18), ROCKET_COUNTDOWN).start).toBe(4);
+    expect(startCountdownRound(sequence(0.999), ROCKET_COUNTDOWN).start).toBe(20);
   });
 
   it('refuses a range with no start above 0', () => {

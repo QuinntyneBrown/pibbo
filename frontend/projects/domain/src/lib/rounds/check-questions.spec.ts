@@ -38,6 +38,13 @@ describe('makeQuestion', () => {
     expect(Number(q.answer)).toBe(Math.max(...q.choices.map((c) => Number(c.id))));
   });
 
+  it('counts down from 3 to a 0 it offers (ADR 0037 #2)', () => {
+    const q = makeQuestion({ next: () => 0 }, 'rocket-countdown');
+
+    expect(q.answer).toBe('0');
+    expect(q.choices.map((c) => c.id)).toEqual(['0', '1', '2']);
+  });
+
   it('refuses an activity it has no question for', () => {
     expect(() => makeQuestion(stepping(0), 'nothing')).toThrow();
   });
