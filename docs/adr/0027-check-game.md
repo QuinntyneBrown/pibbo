@@ -1,6 +1,6 @@
 # 0027: The check game: one question for each activity, and what the device keeps
 
-**Status:** Accepted (journey 23); what the device keeps is open for the repository owner
+**Status:** Accepted (journey 23); what the device keeps is open for the repository owner; #1 amended by ADR 0039 (the wrong answer) and ADR 0040 (the results suggest a next game again)
 
 ## Context
 
