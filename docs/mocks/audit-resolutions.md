@@ -21,7 +21,7 @@ How each issue from the audit comparing these mocks with the Magic Patterns prot
 | [#31](https://github.com/QuinntyneBrown/pibbo/issues/31) | departure | Already recorded: More is required by L2-024 #7 and ADR 0014 for a group of more than 6. |
 | [#32](https://github.com/QuinntyneBrown/pibbo/issues/32) | departure | Already recorded: 5 a screen plus More (L2-024 #7, ADR 0014), so nothing scrolls. |
 | [#33](https://github.com/QuinntyneBrown/pibbo/issues/33) | departure | Already recorded: no stars or score (AGENTS.md, L2-025 #4). |
-| [#34](https://github.com/QuinntyneBrown/pibbo/issues/34) | departure | Already recorded: no child name (AGENTS.md privacy, ADR 0006). |
+| [#34](https://github.com/QuinntyneBrown/pibbo/issues/34) | align (reversed) | Was a departure: no child name (AGENTS.md privacy, ADR 0006). Reversed by the repository owner in issue #277 (ADR 0041): the data is sample data, so a name a grown-up sets behind the gate, optional and kept on the device only, is shown on Home, in Add together and on the check game's results (`home/named`, `add-together/named`, `progress-check/results-named`, `grown-up/name-set`). |
 | [#35](https://github.com/QuinntyneBrown/pibbo/issues/35) | departure | Already recorded; since the merge of main, journey 22 draws the lesson picture and the lesson keeps its place (ADR 0026). |
 | [#36](https://github.com/QuinntyneBrown/pibbo/issues/36) | departure | Already recorded: the subject tabs became two large group pictures (.switch--groups), 60 px targets 16 px apart. |
 | [#37](https://github.com/QuinntyneBrown/pibbo/issues/37) | departure | Count before Read follows AGENTS.md and L2-024; recorded in the Home details bullet. |
