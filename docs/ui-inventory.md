@@ -340,7 +340,7 @@ Frame `ssCmdyySHgJieyyT6RSNsG`. Reading.
 - [ ] Lowercase tiles, shuffled (PairMatch)
 
 ### States drawn
-- [ ] Letter sets "A B D G", "M N H R", "E F Q T"
+- [x] Letter sets "A B D G", "M N H R", "E F Q T"
 - [ ] Pairs found 0 to 4
 - [ ] Correct: "Every letter found its partner!"
 
@@ -358,7 +358,7 @@ Frame `i8mQ2u4bAv95bb92nf7tc5`. Reading.
 - [ ] Picture tiles, shuffled (PairMatch, Picture)
 
 ### States drawn
-- [ ] Themes "By the sea" / "Dress-up box" (hat, cap, cape, teddy)
+- [x] Themes "By the sea" / "Dress-up box" (hat, cap, cape, teddy)
 - [ ] Pairs found 0 to 4
 - [ ] Correct: "You read all the by the sea words!"
 
