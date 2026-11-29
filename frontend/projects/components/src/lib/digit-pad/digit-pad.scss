@@ -95,6 +95,15 @@
   grid-template-columns: repeat(5, var(--target-child));
   gap: var(--space-1-5);
 
+  // Five 60 px keys do not fit a 320 px phone: four columns, 9 and 0 centred on the last row.
+  @media (max-width: 22.49rem) {
+    grid-template-columns: repeat(4, var(--target-child));
+
+    .digit-pad__key:nth-last-child(2) {
+      grid-column-start: 2;
+    }
+  }
+
   @media (min-width: 40rem) {
     grid-template-columns: repeat(5, var(--size-11));
     gap: var(--space-3);
