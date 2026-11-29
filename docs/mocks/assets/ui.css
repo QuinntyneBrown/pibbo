@@ -444,16 +444,19 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .player { display: flex; flex-direction: column; padding: var(--space-4); border-radius: var(--radius-2xl); }
 .player--count { background: var(--color-count-soft); }
 .player--reward { background: var(--color-reward-soft); }
-/* Whose turn it is: the turn symbol (a star, a moon) by shape and colour, and a ring on the
-   player whose turn it is; never a name (L2-008, ADR 0013). */
-.player[aria-current="step"] { box-shadow: inset 0 0 0 var(--space-1) var(--color-fg); }
+/* Each player is a symbol (a star, a moon), by shape and colour. Both add at once, so no player
+   is marked as having the turn (L2-008, ADR 0013, ADR 0042). */
 .turn { display: inline-block; flex: none; width: var(--size-7); height: var(--size-7); stroke: var(--color-fg); stroke-width: 1.5; stroke-linejoin: round; }
 .turn--star { fill: var(--color-count-strong); }
 .turn--moon { fill: var(--color-reward-strong); }
 .player__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .player__name { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); white-space: nowrap; }
-/* + and − belong to the player whose turn it is, beside the sum; the other player has none (ADR 0013). */
-.turn-controls { display: flex; gap: var(--gap-targets); }
+/* Both players' + and − at once, on each side of the sum: the star's under the star, the
+   moon's under the moon, each tinted as its player. A touch changes only its own player's set
+   (ADR 0042). */
+.turn-controls { display: flex; flex: none; gap: var(--gap-targets); }
+.turn-controls--star .round-btn { background: var(--color-count-soft); }
+.turn-controls--moon .round-btn { background: var(--color-reward-soft); }
 .player__adds { color: var(--color-fg-muted); }
 /* With a name set (L2-041): the star's player shows it after the star; "adds 3" wraps under it
    in a narrow panel (on a phone on its side, where there is no second line, it is left to the sum
@@ -475,6 +478,12 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .plus { display: flex; align-items: center; justify-content: center; font-family: var(--font-read); font-size: var(--font-size-6xl); font-weight: var(--font-weight-bold); color: var(--color-fg-muted); }
 .sum-row { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
 @media (min-width: 40rem) { .sum-row { flex-direction: row; gap: var(--space-6); } }
+/* On a phone held upright the sum takes its own line and the two pairs share the line under it,
+   one at each side, so four buttons and their gaps fit 320 px. */
+@media (max-width: 39.99rem) and (min-height: 30.01rem) {
+  .sum-row:has(.turn-controls) { flex-direction: row; flex-wrap: wrap; justify-content: space-between; width: 100%; row-gap: var(--space-2); column-gap: var(--gap-targets); }
+  .sum-row:has(.turn-controls) .sum { order: -1; flex-basis: 100%; text-align: center; }
+}
 .sum { font-family: var(--font-read); font-size: var(--font-size-5xl); font-weight: var(--font-weight-bold); white-space: nowrap; }
 .sum__answer { display: inline-block; min-width: 1.6ch; padding: 0 var(--space-2); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-count-strong); text-align: center; }
 .sum__answer--right { background: var(--color-success-soft); color: var(--color-success-strong); }
@@ -1582,7 +1591,6 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
     border: 2px dashed GrayText;
   }
   .player { outline: 1px solid CanvasText; outline-offset: -1px; }
-  .player[aria-current="step"] { outline: 4px double CanvasText; outline-offset: -4px; }
   .round-btn { border: 2px solid ButtonText; }
   .round-btn:disabled { opacity: 1; border-color: GrayText; }
   .sum__answer { outline: 1px solid CanvasText; outline-offset: -1px; }
