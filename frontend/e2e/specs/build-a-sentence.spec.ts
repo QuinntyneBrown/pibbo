@@ -6,7 +6,7 @@ import { LessonPage } from '../pages/lesson.page';
 
 const HOME = [
   '/recordings/home/read.wav',
-  '/recordings/home/more.wav',
+  '/recordings/home/headings/words-and-sentences.wav',
   '/recordings/home/build-a-sentence.wav',
 ];
 const ASK = '/recordings/read/put-the-words-in-order.wav';
@@ -81,7 +81,8 @@ test.describe('Build a sentence: a round', () => {
     await sentence.touch(sentence.leave);
 
     await expect(home.group('Read')).toHaveAttribute('aria-pressed', 'true');
-    await expect(home.more).toBeVisible();
+    await expect(home.heading('Words and sentences')).toHaveAttribute('aria-pressed', 'true');
+    await expect(home.activity('Build a sentence')).toBeVisible();
   });
 });
 

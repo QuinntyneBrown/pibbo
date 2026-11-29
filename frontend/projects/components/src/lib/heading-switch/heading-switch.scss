@@ -1,0 +1,117 @@
+// A group's headings (docs/mocks/pages/home, docs/design-system/components/group-switch.html).
+// On a phone they share the width, glyph over name; from 48rem they size to their names.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.switch--headings {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--gap-targets);
+  max-width: 100%;
+
+  @media (min-width: 48rem) {
+    grid-auto-columns: max-content;
+  }
+
+  @media (orientation: landscape) and (max-height: 30rem) {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+.switch__option--heading {
+  --depth: var(--color-depth);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--target-child);
+  min-height: var(--target-child);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  box-shadow: 0 var(--press-depth) 0 var(--depth);
+  touch-action: manipulation;
+
+  &:active {
+    transform: translateY(var(--press-travel));
+    box-shadow: 0 var(--press-depth-down) 0 var(--depth);
+  }
+
+  // Chosen: the soft subject colour, an outline and a tick, so colour is not the only sign.
+  &[aria-pressed='true'] {
+    background: var(--color-count-soft);
+    box-shadow: inset 0 0 0 3px var(--color-count-strong);
+
+    &::after {
+      position: absolute;
+      inset-block-start: var(--space-1);
+      inset-inline-end: var(--space-2);
+      content: '\2713';
+      line-height: 1;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    flex-direction: row;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-6) var(--space-2) var(--space-4);
+    font-size: var(--font-size-lg);
+  }
+
+  @media (orientation: landscape) and (max-height: 30rem) {
+    flex-direction: column;
+    gap: 0;
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+}
+
+.switch--headings-read .switch__option--heading[aria-pressed='true'] {
+  background: var(--color-read-soft);
+  box-shadow: inset 0 0 0 3px var(--color-read-strong);
+}
+
+.switch__heading-glyph {
+  color: var(--color-count-strong);
+  font-family: var(--font-read);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+
+  @media (prefers-color-scheme: dark) {
+    color: var(--color-count-fg);
+  }
+
+  @media (orientation: landscape) and (max-height: 30rem) {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.switch--headings-read .switch__heading-glyph {
+  color: var(--color-read-strong);
+
+  @media (prefers-color-scheme: dark) {
+    color: var(--color-read-fg);
+  }
+}
+
+@media (forced-colors: active) {
+  .switch__option--heading {
+    border: 2px solid ButtonText;
+
+    &[aria-pressed='true'] {
+      border: 4px double Highlight;
+    }
+  }
+}

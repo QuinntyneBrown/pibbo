@@ -1,0 +1,13 @@
+<div class="switch switch--headings" [class.switch--headings-read]="group() === 'read'">
+  @for (heading of headings(); track heading.id) {
+    <button
+      type="button"
+      class="switch__option switch__option--heading"
+      [attr.aria-pressed]="heading.id === chosen()"
+      (pbTap)="touched.emit(heading)"
+    >
+      <span class="switch__heading-glyph" aria-hidden="true">{{ heading.glyph }}</span>
+      {{ heading.name }}
+    </button>
+  }
+</div>

@@ -3,7 +3,11 @@ import { test, expect } from '../fixtures/test';
 import { HomePage } from '../pages/home.page';
 import { SpellBySoundPage } from '../pages/spell-by-sound.page';
 
-const HOME = ['/recordings/home/read.wav', '/recordings/home/spell-by-sound.wav'];
+const HOME = [
+  '/recordings/home/read.wav',
+  '/recordings/home/headings/sounds-into-words.wav',
+  '/recordings/home/spell-by-sound.wav',
+];
 const LISTEN = '/recordings/read/listen.wav';
 const PICK = '/recordings/read/pick-a-letter-for-each-sound.wav';
 const CHECK_IT = '/recordings/read/check-it.wav';

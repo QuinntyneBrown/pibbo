@@ -88,6 +88,7 @@ export class CountAndWritePage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Count'));
+    await home.showActivity('Count and write');
     await home.touch(home.activity('Count and write'));
     await expect(this.root).toBeVisible();
   }

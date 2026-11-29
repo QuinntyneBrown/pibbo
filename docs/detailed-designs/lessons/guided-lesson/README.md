@@ -6,7 +6,7 @@ A *guided lesson* is an ordered list of 3 to 6 activities defined in content, dr
 
 - **lesson path** — row of step marks, with the current step shown by shape (larger, with a play mark) and colour
 
-Home on the path pauses the lesson with no confirmation; returning on the same device resumes at the same activity. Home's Count and Read screens each show their lesson as a Lesson picture.
+Home on the path pauses the lesson with no confirmation; returning on the same device resumes at the same activity. Home shows the chosen group's lesson as a lesson card (issue #279, ADR 0044): "Today's lesson" over the title, a dot per step (done, current, later) and Start or Keep going, which opens the path where the child left off.
 
 ## Description
 
@@ -14,7 +14,8 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 
 - **`LessonPage`** — lazy route `/lesson/:subject` in `pibbo`: reads the lesson and its stored place, speaks "Up next", opens the current activity at its own route with `?lesson=<id>&step=<n>`, and advances on `?finished=<n>`.
 - **`LessonPath`** — presentation component (`pb-lesson-path`) keeping the mock's `.path` classes: done nodes play again, the current node has `aria-current="step"`, later nodes are disabled.
-- **`lessonRules`** — pure functions in `@pibbo/domain/lessons`: `lessonSteps` (drops unknown activities), `readLessonPlace` (checks a stored value), `lessonPlace`, `finishStep`.
+- **`lessonRules`** — pure functions in `@pibbo/domain/lessons`: `lessonSteps` (drops unknown activities), `readLessonPlace` (checks a stored value), `lessonPlace`, `finishStep`, and `lessonProgress` (steps done from a stored place, for Home's lesson card: missing or damaged is none, done is all).
+- **Home's lesson card** (`pb-lesson-card`, `L2-043` #2 to #4) — reads the place only; touching the greeting and title speaks `LESSON_LINES.today` and the lesson's title, and Start or Keep going speaks `LESSON_LINES.start` or `keepGoing` and navigates to `/lesson/<id>`, which then speaks the title, "Up next" and the activity as before. The `picture` line ("Lesson") is gone.
 - **`LESSONS`** — the lesson content in `@pibbo/domain/lessons`; which activities and in what order is not decided.
 - **`ProgressStore`** — token `PROGRESS_STORE`, bound at the lesson route to `BrowserProgressStore` over `localStorage` (`pibbo:` prefix); a read that throws or finds nothing is absent; `clearAll` is for the grown-up area's "clear progress".
 - **`ActivityExit`** — token `ACTIVITY_EXIT`, bound to `RouterActivityExit`: an activity's Leave and its last Next go back to the path when opened from a lesson, and to Home with its group otherwise.
@@ -28,7 +29,8 @@ The feature realises the following level-2 (L2) requirements. Each L2 requiremen
 | L2 ID | Refines (L1) | Requirement |
 |-------|--------------|-------------|
 | `L2-022` | `L1-020` | Guided lesson. A lesson is an ordered list of 3-6 activities defined in content, shown as a path; the child never chooses what comes next. |
-| `L2-024` | `L1-022` | Home screen (#4: the lesson picture). |
+| `L2-024` | `L1-022` | Home screen (#4: the lesson card). |
+| `L2-043` | `L1-021`, `L1-022`, `L1-023` | Home's lesson card: greeting, title, step dots, Start or Keep going (ADR 0044) |
 | `L2-042` | `L1-021`, `L1-022`, `L1-025` | Stars for effort: a game earns a star each time it is finished, up to three, a lesson one when done; shown on Home, the lesson and the check results, kept on the device, never taken away (ADR 0043) |
 
 Acceptance criteria of `L2-022` (Guided lesson):
@@ -43,6 +45,11 @@ Acceptance criteria of `L2-022` (Guided lesson):
 
 - A lesson done earns a star again (ADR 0043, superseding ADR 0026 #2), and each game finished on the path earns its own; neither is earned twice by a reload.
 - The class diagram's `.puml` changed; its PNG needs re-rendering.
+
+## Decisions (issue #279)
+
+- Home's Lesson picture is replaced by the lesson card (ADR 0044, reversing audit #17 and #35). The card shows progress from the same stored place the path keeps; it never writes it, so the path stays the one place a lesson advances.
+- Start with no step done, Keep going after, including a done lesson, which opens the done path.
 
 ## Open questions
 

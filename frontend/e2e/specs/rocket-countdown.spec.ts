@@ -2,7 +2,11 @@
 import { test, expect } from '../fixtures/test';
 import { RocketCountdownPage } from '../pages/rocket-countdown.page';
 
-const HOME = ['/recordings/home/count.wav', '/recordings/home/rocket-countdown.wav'];
+const HOME = [
+  '/recordings/home/count.wav',
+  '/recordings/home/headings/numbers.wav',
+  '/recordings/home/rocket-countdown.wav',
+];
 const ASK = '/recordings/count/what-comes-next-going-down.wav';
 const GOING_DOWN = '/recordings/count/going-down-from.wav';
 const TRY_AGAIN = '/recordings/count/try-again.wav';

@@ -18,13 +18,16 @@ end box
 box "Frontend — browser services (audio, storage)" #FFF4E5
   participant "AudioPlayer" as audio
 end box
-actor -> grid : Touch Count picture
-grid -> page : touched(Count)
+actor -> page : Touch the Counting tab
 page -> audio : Unlock audio context (first touch)
-page -> audio : play("name-count") [L2-024 #1]
-page -> cat : activitiesIn(Count)
-cat --> page : up to 6 ActivityEntry
-page --> grid : activities
+page -> audio : play("Counting") [L2-024 #1]
+page -> cat : headingsFor(count), activitiesUnder(first heading)
+cat --> page : headings, that heading's ActivityEntry
+page --> grid : the lesson card, headings and activities [L2-043 #1, #5]
+actor -> page : Touch the Numbers heading
+page -> audio : play("Numbers") [L2-043 #5]
+page -> cat : activitiesUnder(numbers)
+page --> grid : Numbers' activities
 actor -> grid : Touch one activity picture
 grid -> page : touched(activity)
 page -> audio : play(activity.nameRecordingId) [L2-024 #2]

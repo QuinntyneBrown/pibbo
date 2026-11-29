@@ -165,7 +165,7 @@
   var guided = (lesson === 'read' || lesson === 'count') && Number.isInteger(current) && current >= 1 && current <= 6 &&
     Number.isInteger(game) && game >= 1 && game <= 5;
   var home = params.get('home');
-  var fromHome = ['default', 'counting', 'counting-more', 'first-visit'].includes(home);
+  var fromHome = ['default', 'reading-sounds', 'reading-words', 'counting', 'counting-numbers', 'named', 'offline', 'first-visit'].includes(home);
   var shell = document.querySelector('.shell');
 
   function pathHref(step) {
@@ -205,7 +205,7 @@
       track.firstElementChild.className = 'progress__fill progress__fill--' + game;
     }
   }
-  document.querySelectorAll('.home a.game-card:not(.game-card--more)').forEach(function (link) {
+  document.querySelectorAll('.home a.game-card').forEach(function (link) {
     var url = new URL(link.href);
     url.searchParams.set('begin', '1');
     url.searchParams.set('home', location.pathname.split('/').pop().replace('.html', ''));
@@ -215,7 +215,7 @@
   var homeFocus = params.get('homeFocus');
   if (homeFocus && document.querySelector('.home')) {
     var target = homeFocus === 'subject' ? '.switch--groups [aria-pressed="true"]'
-      : homeFocus === 'games' ? '.game-group__grid a' : null;
+      : homeFocus === 'heading' ? '.switch--headings [aria-pressed="true"]' : null;
     var focusTarget = target ? document.querySelector(target) : Array.from(document.querySelectorAll('.game-card')).find(function (card) {
       return new URL(card.href).pathname.split('/').at(-2) === homeFocus;
     });
@@ -262,6 +262,7 @@
     if (button) {
       var targetUrl = new URL(destination(button.dataset.mockHref));
       if (event.detail === 0 && button.closest('.switch--groups')) targetUrl.searchParams.set('homeFocus', 'subject');
+      if (event.detail === 0 && button.closest('.switch--headings')) targetUrl.searchParams.set('homeFocus', 'heading');
       location.assign(targetUrl.href);
       return;
     }
@@ -269,7 +270,6 @@
     if (link && /\.html$/.test(new URL(link.href).pathname) && !link.getAttribute('href').startsWith('#')) {
       var linkUrl = new URL(destination(link.href));
       if (event.isTrusted && event.detail === 0 && link.closest('.mock-bar__states')) linkUrl.searchParams.set('focusReview', 'state');
-      if (event.detail === 0 && link.matches('.game-card--more')) linkUrl.searchParams.set('homeFocus', 'games');
       link.href = linkUrl.href;
     }
   });

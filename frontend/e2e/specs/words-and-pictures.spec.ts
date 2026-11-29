@@ -3,7 +3,11 @@ import { test, expect } from '../fixtures/test';
 import { HomePage } from '../pages/home.page';
 import { WordsAndPicturesPage } from '../pages/words-and-pictures.page';
 
-const HOME = ['/recordings/home/read.wav', '/recordings/home/words-and-pictures.wav'];
+const HOME = [
+  '/recordings/home/read.wav',
+  '/recordings/home/headings/words-and-sentences.wav',
+  '/recordings/home/words-and-pictures.wav',
+];
 const ASK = '/recordings/read/by-the-sea-read-a-word.wav';
 /** The cast: the mock's "by the sea" words that Sound it out already has. */
 const WORDS = ['boat', 'ship', 'sun'];

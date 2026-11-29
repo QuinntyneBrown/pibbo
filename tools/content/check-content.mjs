@@ -387,7 +387,8 @@ for (const lesson of lessonContent.lessons ?? []) {
   if (!lesson.title) problems.push(`lesson "${lesson.id}": no title`);
   fileExists(lesson.recording, `lesson "${lesson.id}" recording`);
 }
-for (const line of ["upNext", "done", "picture"]) {
+// Home's lesson card says "Today's lesson", "Start" and "Keep going" (L2-043, ADR 0044).
+for (const line of ["upNext", "done", "today", "start", "keepGoing"]) {
   if (!lessonContent.lines?.[line]?.text)
     problems.push(`lesson ${line}: no text`);
   fileExists(

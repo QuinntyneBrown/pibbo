@@ -55,6 +55,7 @@ export class WordsAndPicturesPage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Read'));
+    await home.showActivity('Words and pictures');
     await home.touch(home.activity('Words and pictures'));
     await expect(this.root).toBeVisible();
   }

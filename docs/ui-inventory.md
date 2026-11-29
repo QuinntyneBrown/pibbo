@@ -100,30 +100,30 @@ sheet, not a child-facing screen.
 Frame `qWbazJPhFtQFND16jvAWTf`.
 
 ### Layout
-- [ ] Top bar
-- [ ] Lesson and check row (lesson card wide, check card narrow; stacked on a phone)
-- [ ] Subject switch
-- [ ] Game groups grid (2 columns phone, 3 tablet, 5 desktop)
+- [x] Top bar (the wordmark, the star and child pills, the grown-up entry: ADR 0044)
+- [x] Lesson and check row (lesson card wide, check card narrow from 48rem; on a phone the check card sits beside the tabs so nothing scrolls: ADR 0044)
+- [x] Subject switch (first, above the lesson card, so choosing a subject moves nothing: ADR 0044)
+- [x] Game groups grid (2 columns phone, 3 tablet, 5 desktop; one heading's games at a time: ADR 0044)
 
 ### Components
 - [ ] Wordmark, 40 px (Wordmark)
-- [x] Star total badge (sum of stars across games) (the star pill under the top bar, every game and lesson star, ADR 0043)
-- [x] Child badge: initial in a leaf circle and the name "Maya" (the child pill under the top bar, ADR 0041)
-- [ ] Lesson card, berry for Reading / sky for Counting
-- [ ] Lesson card greeting "Hi Maya! Today’s lesson" (the name is ready, ADR 0041; waits for the lesson card, issue #279)
-- [ ] Lesson title ("Sounds that team up" / "Numbers up and down")
-- [ ] Lesson step dots: done (sun, long), current (white, long), later (faint, short)
-- [ ] Lesson button "Start" / "Keep going" with arrow (Chunky, sun)
-- [ ] Lesson card Pibbo, happy, 150 px, hidden on a phone (Pibbo)
+- [x] Star total badge (sum of stars across games) (the star pill in the top bar, every game and lesson star, ADR 0043, ADR 0044)
+- [x] Child badge: initial in a leaf circle and the name "Maya" (the child pill in the top bar, ADR 0041, ADR 0044)
+- [x] Lesson card, berry for Reading / sky for Counting (`pb-lesson-card`, ADR 0044)
+- [x] Lesson card greeting "Hi Maya! Today’s lesson" (the name shown, only "Today’s lesson" said: ADR 0041, ADR 0044)
+- [x] Lesson title ("Sounds that team up" / "Numbers up and down"; with the greeting, one target that speaks both)
+- [x] Lesson step dots: done (reward, long), current (white, long), later (faint, short), named "2 of 5 games done"
+- [x] Lesson button "Start" / "Keep going" with arrow (Chunky, reward: the palette's sun became reward), spoken, opens the lesson
+- [x] Lesson card Pibbo, happy, 150 px, hidden on a phone (Pibbo)
 - [ ] Check card "What do I know?" / "A quick game that shows how much you’ve learned." with thinking Pibbo (Pibbo)
-- [ ] Subject tabs "Reading" / "Counting" (selected tab takes the subject colour)
-- [ ] Group heading per group (Reading: Letters, Sounds into words, Words and sentences; Counting: Counting, Numbers)
+- [x] Subject tabs "Reading" / "Counting" (selected tab takes the subject colour, with its glyph and a tick; Counting first, audit #37 kept)
+- [x] Group heading per group (Reading: Letters, Sounds into words, Words and sentences; Counting: Counting, Numbers): each a picture and a name, spoken when touched; one heading's games show at a time (ADR 0044)
 - [x] Game tile: glyph band (e.g. "map", "1 2 3"), title, three stars filled by progress (one lit for each finish, up to three, at the foot of the glyph band, ADR 0043)
-- [ ] Reading lists 14 game tiles; Counting lists 7
+- [ ] Reading lists 14 game tiles; Counting lists 7 (Home lists every game that exists, 8 Reading and 7 Counting; the prototype's six further Reading tiles are words inside Sound it out, which cannot be opened at one yet: ADR 0044 #7)
 
 ### States drawn
-- [ ] Subject: read / count
-- [ ] Lesson progress 0 to 5 ("Start" at 0, "Keep going" after)
+- [x] Subject: read / count (`home/default`, `home/counting`)
+- [x] Lesson progress 0 to 5 ("Start" at 0, "Keep going" after; `?lesson=0` to `5` on the mocks)
 
 ## Guided Lesson
 
@@ -149,7 +149,7 @@ Frame `5AdBwAcgFZqygAN7r2paEj`.
 - [ ] Button "Play game N" (Chunky, berry/sky)
 
 ### States drawn
-- [ ] Subject: read / count
+- [x] Subject: read / count (`home/default`, `home/counting`)
 - [ ] Current step 0 to 4
 - [x] Lesson done: cheering Pibbo, "Lesson done! You earned a star.", star, "Back home" (Chunky, leaf) (ADR 0043)
 

@@ -7,8 +7,8 @@
 <meta name="mock:kind" content="page">
 <meta name="mock:screen" content="home">
 <meta name="mock:state" content="first-visit">
-<meta name="mock:requirements" content="L2-024, L2-023, L2-035, L2-042">
-<meta name="description" content="First visit: the two group pictures, Count and Read, and nothing chosen yet. The first touch unlocks sound.">
+<meta name="mock:requirements" content="L2-023, L2-024, L2-035, L2-033, L2-037, L2-041, L2-042, L2-043">
+<meta name="description" content="First visit: the two subject tabs, Counting and Reading, and the check card; nothing chosen yet and nothing spoken. The first touch unlocks sound.">
 <script src="../../assets/appearance.js"></script>
 <link rel="stylesheet" href="../../assets/tokens.css">
 <link rel="stylesheet" href="../../assets/ui.css">
@@ -19,22 +19,22 @@
 <div class="home">
   <header class="home__top">
     <span class="wordmark wordmark--md" role="img" aria-label="Pibbo"><span aria-hidden="true">p</span><span class="wordmark__stem" aria-hidden="true"><span class="wordmark__seed"></span><span class="wordmark__leaf"></span></span><span aria-hidden="true">bbo</span></span>
+    
     <a class="grown-up-entry" href="../grown-up/gate.html" aria-label="For grown-ups"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
   </header>
   <main class="home__main" id="main" tabindex="-1" aria-labelledby="screen-title">
     <h1 id="screen-title" class="visually-hidden">Choose an activity</h1>
-    <div class="home__row">
-    <nav class="home__subjects" aria-label="Groups"><div class="switch switch--groups"><button type="button" class="switch__option switch__option--group press" aria-pressed="false" data-mock-href="counting.html"><span class="switch__glyph" aria-hidden="true">1 2 3</span>Count</button><button type="button" class="switch__option switch__option--group switch__option--read press" aria-pressed="false" data-mock-href="default.html"><span class="switch__glyph" aria-hidden="true">a b c</span>Read</button></div></nav>
+    <nav class="home__subjects" aria-label="Subjects"><div class="switch switch--groups"><button type="button" class="switch__option switch__option--group press" aria-pressed="false" data-mock-href="counting.html"><span class="switch__glyph" aria-hidden="true">1 2 3</span>Counting</button><button type="button" class="switch__option switch__option--group switch__option--read press" aria-pressed="false" data-mock-href="default.html"><span class="switch__glyph" aria-hidden="true">a b c</span>Reading</button></div></nav>
+    
     <div class="home__check"><a class="check-card check-card--home press" href="../progress-check/default.html"><span class="check-card__glyph" aria-hidden="true">?</span><span class="check-card__title">What do I know?</span></a></div>
-    </div>
-    <div class="home__games"></div>
+    
   </main>
 </div>
-<p class="mock-note">Touching a group picture speaks its name (a recording) and shows its activities, at most 6 per screen. Touching an activity picture once speaks its name and opens it. Only activities that exist are shown. The check game has its own picture, “What do I know?”, which is spoken when touched and opens it. The padlock alone in the top corner is the grown-up entry, at least 48 px from every activity picture; touching it speaks nothing. Every target is at least 60 × 60 px with 16 px between targets. No star is earned yet, so there is no star pill; once a group is chosen each picture shows three unlit stars until its game is finished (L2-042).</p>
+<p class="mock-note">No subject is chosen when Home first opens, so nothing is spoken before the first touch and there is no lesson card yet; the tabs come first, so the lesson card and games appear under them and nothing the child touches moves. No star is earned yet, so there is no star pill. </p>
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html#state-home-first-visit" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">Home · Choose an activity</span>
-  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="reading-more.html"><span class="mock-bar__label--descenders">reading-more</span></a></li><li><a href="counting.html"><span class="mock-bar__label--descenders">counting</span></a></li><li><a href="counting-more.html"><span class="mock-bar__label--descenders">counting-more</span></a></li><li><a href="first-visit.html" aria-current="page">first-visit</a></li><li><a href="offline.html">offline</a></li><li><a href="named.html">named</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="reading-sounds.html"><span class="mock-bar__label--descenders">reading-sounds</span></a></li><li><a href="reading-words.html"><span class="mock-bar__label--descenders">reading-words</span></a></li><li><a href="counting.html"><span class="mock-bar__label--descenders">counting</span></a></li><li><a href="counting-numbers.html"><span class="mock-bar__label--descenders">counting-numbers</span></a></li><li><a href="first-visit.html" aria-current="page">first-visit</a></li><li><a href="offline.html">offline</a></li><li><a href="named.html">named</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>

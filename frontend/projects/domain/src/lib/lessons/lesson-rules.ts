@@ -75,3 +75,20 @@ export function finishStep(
   const n = typeof finished === 'string' ? Number(finished) : finished;
   return n === current && current <= steps.length ? current + 1 : current;
 }
+
+/** How far a lesson has gone on this device, for Home's lesson card (L2-043 #3). */
+export interface LessonProgress {
+  /** Steps finished, 0 to `total`. */
+  readonly done: number;
+  /** Steps on the path. */
+  readonly total: number;
+}
+
+/**
+ * Steps done from a stored place (ADR 0044): the steps before the current one, every step once
+ * the lesson is done, and none when the place is missing, damaged or no longer matches the path.
+ */
+export function lessonProgress(stored: unknown, steps: readonly LessonStep[]): LessonProgress {
+  const step = readLessonPlace(stored, steps) ?? 1;
+  return { done: step - 1, total: steps.length };
+}

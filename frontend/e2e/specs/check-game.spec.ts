@@ -97,6 +97,7 @@ test.describe('Check game: what has been practised', () => {
     const home = new HomePage(page);
     await home.open();
     await home.touch(home.group('Count'));
+    await home.showActivity('Rocket countdown');
     await home.touch(home.activity('Rocket countdown'));
     await home.touch(check.leave);
     await home.touch(check.card());
@@ -117,6 +118,7 @@ test.describe('Check game: what has been practised', () => {
     const home = new HomePage(page);
     await check.openWithStored('practised', '{"version":1,"activities":["count-the-toys"]}');
     await home.touch(home.group('Count'));
+    await home.showActivity('Count the toys');
     await home.touch(home.activity('Count the toys'));
 
     await expect(check.root).toBeVisible();

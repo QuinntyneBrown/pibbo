@@ -53,6 +53,7 @@ export class SkipCountPage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Count'));
+    await home.showActivity('Skip-count');
     await home.touch(home.activity('Skip-count'));
     await expect(this.root).toBeVisible();
   }

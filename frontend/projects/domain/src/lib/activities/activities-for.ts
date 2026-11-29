@@ -1,7 +1,10 @@
-import type { Activity, ActivityCatalogue, ActivityGroup, GroupId } from '@pibbo/api';
-
-/** The most activity pictures one screen of Home shows (L2-024). */
-export const ACTIVITIES_PER_SCREEN = 6;
+import type {
+  Activity,
+  ActivityCatalogue,
+  ActivityGroup,
+  ActivityHeading,
+  GroupId,
+} from '@pibbo/api';
 
 /** The activities of a group, in catalogue order. */
 export function activitiesFor(
@@ -12,40 +15,42 @@ export function activitiesFor(
   return catalogue.activities.filter((a) => a.group === group);
 }
 
-/** One screen of a group on Home: its activities, and whether More is shown after them. */
-export interface ActivityScreen {
-  readonly activities: readonly Activity[];
-  readonly more: boolean;
+/** A group's headings on Home, in catalogue order (L2-043 #5, ADR 0044). */
+export function headingsFor(
+  catalogue: ActivityCatalogue,
+  group: GroupId | null,
+): readonly ActivityHeading[] {
+  if (group === null) return [];
+  return catalogue.headings.filter((h) => h.group === group);
+}
+
+/** The heading of `group` with this id, or null when the value names none (from a URL, say). */
+export function headingById(
+  catalogue: ActivityCatalogue,
+  group: GroupId | null,
+  id: unknown,
+): ActivityHeading | null {
+  return headingsFor(catalogue, group).find((h) => h.id === id) ?? null;
 }
 
 /**
- * Screen `screen` of a group (ADR 0014): all of it when it fits on one screen; otherwise five
- * a screen and More, which leads to the next. Screens wrap, so the last one's More (screen + 1)
- * shows the first again.
+ * The heading holding the activity whose route is `path` (with or without a query), or null for
+ * anything else: Home presses it when the child comes back from that activity (L2-043 #6).
  */
-export function activityScreen(
-  catalogue: ActivityCatalogue,
-  group: GroupId | null,
-  screen: number,
-): ActivityScreen {
-  const all = activitiesFor(catalogue, group);
-  if (all.length <= ACTIVITIES_PER_SCREEN) return { activities: all, more: false };
-  const perScreen = ACTIVITIES_PER_SCREEN - 1;
-  const screens = Math.ceil(all.length / perScreen);
-  const at = ((Math.trunc(screen) % screens) + screens) % screens;
-  return { activities: all.slice(at * perScreen, (at + 1) * perScreen), more: true };
+export function headingOf(catalogue: ActivityCatalogue, path: unknown): ActivityHeading | null {
+  if (typeof path !== 'string') return null;
+  const route = path.split(/[?#]/)[0];
+  const activity = catalogue.activities.find((a) => a.path === route);
+  return (activity && catalogue.headings.find((h) => h.id === activity.heading)) ?? null;
 }
 
-/** More, drawn as an activity picture of the chosen group: it speaks "More" when touched. */
-export function moreFor(group: GroupId): Activity {
-  return {
-    id: 'more',
-    group,
-    name: 'More',
-    glyph: '',
-    recording: '/recordings/home/more.wav',
-    path: '',
-  };
+/** The activities under a heading, in catalogue order: one screen of Home. */
+export function activitiesUnder(
+  catalogue: ActivityCatalogue,
+  heading: ActivityHeading | null,
+): readonly Activity[] {
+  if (heading === null) return [];
+  return catalogue.activities.filter((a) => a.group === heading.group && a.heading === heading.id);
 }
 
 /** The group with this id, or null when the value is not a group (from a URL, say). */

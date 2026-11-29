@@ -16,7 +16,7 @@ const SEVEN = {
 };
 
 test.describe('Stars on Home', () => {
-  test('Given stars kept on the device, when Home shows Count, then each picture shows its three stars lit by finishes, More none, and the star pill the total of every star', async ({
+  test('Given stars kept on the device, when Home shows Counting, then each picture shows its three stars lit by finishes, and the star pill in the top bar the total of every star', async ({
     page,
     spoken,
   }) => {
@@ -31,17 +31,18 @@ test.describe('Stars on Home', () => {
     await expect(home.activity('Count the toys')).toHaveAccessibleName(
       /Count the toys\s*2 of 3 stars/,
     );
+    await home.touch(home.heading('Numbers'));
     await expect(home.litStars('Rocket countdown')).toHaveCount(3);
     await expect(home.litStars('Which is bigger?')).toHaveCount(0);
     await expect(home.stars('Which is bigger?')).toHaveAccessibleName('0 of 3 stars');
-    await expect(home.more.locator('.game-card__stars')).toHaveCount(0);
     await expect(home.starPill).toHaveText('7');
+    await expect(home.top.locator('.pill--stars')).toBeVisible();
     await expect(home.starPill).toHaveAccessibleName('7 stars');
 
     const before = (await spoken.recordings()).length;
     await home.touch(home.starPill);
     expect((await spoken.recordings()).length).toBe(before);
-    await expect(page).toHaveURL(/\/\?group=count$/);
+    await expect(page).toHaveURL(/\/\?group=count&heading=numbers$/);
   });
 
   test('Given no star kept, when Home shows Read, then each picture shows three unlit stars and there is no star pill', async ({
@@ -50,6 +51,7 @@ test.describe('Stars on Home', () => {
     const home = new HomePage(page);
     await home.open();
     await home.touch(home.group('Read'));
+    await home.touch(home.heading('Sounds into words'));
 
     await expect(home.stars('Sound it out').locator('.star')).toHaveCount(3);
     await expect(home.litStars('Sound it out')).toHaveCount(0);
@@ -82,7 +84,7 @@ test.describe('Stars on Home', () => {
 
     await expect(page).toHaveURL(/\/\?group=count$/);
     await expect(home.starPill).toHaveText('1');
-    await home.touch(home.more);
+    await expect(home.heading('Counting')).toHaveAttribute('aria-pressed', 'true');
     await expect(home.litStars('Counting dance')).toHaveCount(1);
     await home.reload();
     await expect(home.starPill).toHaveText('1');
@@ -132,6 +134,25 @@ test.describe('Stars on Home', () => {
       await home.touch(home.group(group));
       await expect(home.activities.first().locator('.game-card__stars')).toBeVisible();
       expect(await home.scrolls()).toBe(false);
+    }
+  });
+
+  test('Given stars and a name, when every heading of Counting and Reading is shown, then both pills sit in the top bar and nothing scrolls', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('pibbo:name', '"Maya"'));
+    const home = new HomePage(page);
+    await home.keepStars(SEVEN);
+    await home.open();
+    await expect(home.top.locator('.pill--stars')).toBeVisible();
+    await expect(home.top.locator('.pill--child')).toBeVisible();
+    for (const group of ['Count', 'Read'] as const) {
+      await home.touch(home.group(group));
+      for (const heading of await home.headings.all()) {
+        await home.touch(heading);
+        await expect(heading).toHaveAttribute('aria-pressed', 'true');
+        expect(await home.scrolls()).toBe(false);
+      }
     }
   });
 

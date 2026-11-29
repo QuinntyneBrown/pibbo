@@ -44,6 +44,7 @@ export class SpellBySoundPage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Read'));
+    await home.showActivity('Spell by sound');
     await home.touch(home.activity('Spell by sound'));
     await expect(this.root).toBeVisible();
   }

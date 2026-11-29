@@ -5,7 +5,7 @@ import { RhymeTimePage } from '../pages/rhyme-time.page';
 
 const HOME = [
   '/recordings/home/read.wav',
-  '/recordings/home/more.wav',
+  '/recordings/home/headings/words-and-sentences.wav',
   '/recordings/home/rhyme-time.wav',
 ];
 const WHICH = '/recordings/read/which-words-rhyme-with.wav';
@@ -65,7 +65,8 @@ test.describe('Rhyme time: a round', () => {
     await rhyme.touch(rhyme.leave);
 
     await expect(home.group('Read')).toHaveAttribute('aria-pressed', 'true');
-    await expect(home.more).toBeVisible();
+    await expect(home.heading('Words and sentences')).toHaveAttribute('aria-pressed', 'true');
+    await expect(home.activity('Rhyme time')).toBeVisible();
   });
 });
 

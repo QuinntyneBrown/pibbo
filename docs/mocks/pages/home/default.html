@@ -1,373 +1,44 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Home · Choose an activity · default — Pibbo mocks</title>
-    <meta name="mock:kind" content="page" />
-    <meta name="mock:screen" content="home" />
-    <meta name="mock:state" content="default" />
-    <meta name="mock:requirements" content="L2-024, L2-035, L2-042" />
-    <meta
-      name="description"
-      content="Read chosen: “Read” is spoken and the first five reading activities are shown as pictures, with More."
-    />
-    <meta name="mock:requirements" content="L2-024, L2-023, L2-035, L2-042" />
-    <meta
-      name="description"
-      content="Read chosen: “Read” is spoken and the reading activities are shown as pictures."
-    />
-    <script src="../../assets/appearance.js"></script>
-    <link rel="stylesheet" href="../../assets/tokens.css" />
-    <link rel="stylesheet" href="../../assets/ui.css" />
-    <link rel="stylesheet" href="../../assets/mock.css" />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to activity choices</a>
-    <div class="home">
-      <header class="home__top">
-        <span class="wordmark wordmark--md" role="img" aria-label="Pibbo"
-          ><span aria-hidden="true">p</span
-          ><span class="wordmark__stem" aria-hidden="true"
-            ><span class="wordmark__seed"></span
-            ><span class="wordmark__leaf"></span></span
-          ><span aria-hidden="true">bbo</span></span
-        >
-        <a
-          class="chunky chunky--read home__lesson press"
-          href="../guided-lesson/default.html"
-          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="5" cy="18" r="2.5" />
-            <circle cx="19" cy="6" r="2.5" />
-            <path
-              d="M7.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"
-            /></svg
-          >Lesson</a
-        >
-        <a
-          class="grown-up-entry"
-          href="../grown-up/gate.html"
-          aria-label="For grown-ups"
-          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg
-        ></a>
-      </header>
-      <main
-        class="home__main"
-        id="main"
-        tabindex="-1"
-        aria-labelledby="screen-title"
-      >
-        <h1 id="screen-title" class="visually-hidden">Choose an activity</h1>
-        <div class="home__me">
-          <span class="pill pill--stars" role="img" aria-label="13 stars"
-            ><svg
-              class="star star--md star--on"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-              /></svg
-            >13</span
-          >
-        </div>
-        <div class="home__row">
-          <nav class="home__subjects" aria-label="Groups">
-            <div class="switch switch--groups">
-              <button
-                type="button"
-                class="switch__option switch__option--group press"
-                aria-pressed="false"
-                data-mock-href="counting.html"
-              >
-                <span class="switch__glyph" aria-hidden="true">1 2 3</span
-                >Count</button
-              ><button
-                type="button"
-                class="switch__option switch__option--group switch__option--read press"
-                aria-pressed="true"
-              >
-                <span class="switch__glyph" aria-hidden="true">a b c</span>Read
-              </button>
-            </div>
-          </nav>
-          <div class="home__check">
-            <a
-              class="check-card check-card--home press"
-              href="../progress-check/default.html"
-              ><span class="check-card__glyph" aria-hidden="true">?</span
-              ><span class="check-card__title">What do I know?</span></a
-            >
-          </div>
-        </div>
-        <div class="home__games">
-          <section class="game-group" aria-labelledby="g-read">
-            <h2 class="game-group__title" id="g-read">Read</h2>
-            <ul class="game-group__grid">
-              <li>
-                <a
-                  class="game-card game-card--read press"
-                  href="../sound-it-out/default.html"
-                  ><span class="game-card__glyph" aria-hidden="true">map</span
-                  ><span class="game-card__body"
-                    ><span class="game-card__title">Sound it out</span
-                    ><span
-                      class="stars game-card__stars"
-                      role="img"
-                      aria-label="3 of 3 stars"
-                      ><svg
-                        class="star star--sm star--on"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm star--on"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm star--on"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg></span></span
-                ></a>
-              </li>
-              <li>
-                <a
-                  class="game-card game-card--read press"
-                  href="../letter-sounds/start.html"
-                  ><span class="game-card__glyph" aria-hidden="true">m s t</span
-                  ><span class="game-card__body"
-                    ><span class="game-card__title">Letter sounds</span
-                    ><span
-                      class="stars game-card__stars"
-                      role="img"
-                      aria-label="2 of 3 stars"
-                      ><svg
-                        class="star star--sm star--on"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm star--on"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg></span></span
-                ></a>
-              </li>
-              <li>
-                <a
-                  class="game-card game-card--read press"
-                  href="../big-and-small-letters/default.html"
-                  ><span class="game-card__glyph" aria-hidden="true">B b</span
-                  ><span class="game-card__body"
-                    ><span class="game-card__title">Big and small letters</span
-                    ><span
-                      class="stars game-card__stars"
-                      role="img"
-                      aria-label="1 of 3 stars"
-                      ><svg
-                        class="star star--sm star--on"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg></span></span
-                ></a>
-              </li>
-              <li>
-                <a
-                  class="game-card game-card--read press"
-                  href="../spell-by-sound/default.html"
-                  ><span class="game-card__glyph" aria-hidden="true">s u _</span
-                  ><span class="game-card__body"
-                    ><span class="game-card__title">Spell by sound</span
-                    ><span
-                      class="stars game-card__stars"
-                      role="img"
-                      aria-label="0 of 3 stars"
-                      ><svg
-                        class="star star--sm"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg></span></span
-                ></a>
-              </li>
-              <li>
-                <a
-                  class="game-card game-card--read press"
-                  href="../words-and-pictures/default.html?begin=1"
-                  ><span class="game-card__glyph" aria-hidden="true">boat</span
-                  ><span class="game-card__body"
-                    ><span class="game-card__title">Words and pictures</span
-                    ><span
-                      class="stars game-card__stars"
-                      role="img"
-                      aria-label="1 of 3 stars"
-                      ><svg
-                        class="star star--sm star--on"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg
-                      ><svg
-                        class="star star--sm"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"
-                        /></svg></span></span
-                ></a>
-              </li>
-              <li>
-                <a
-                  class="game-card game-card--read game-card--more press"
-                  href="reading-more.html"
-                  ><span class="game-card__glyph" aria-hidden="true"
-                    ><svg
-                      class="icon icon--lg"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path d="M5 12h14M12 5l7 7-7 7" /></svg></span
-                  ><span class="game-card__body"
-                    ><span class="game-card__title">More</span></span
-                  ></a
-                >
-              </li>
-            </ul>
-          </section>
-        </div>
-      </main>
-    </div>
-    <p class="mock-note">
-      Touching a group picture speaks its name (a recording) and shows its
-      activities, at most 6 per screen. Touching an activity picture once speaks
-      its name and opens it. Only activities that exist are shown. The Lesson
-      picture beside the wordmark is the chosen group’s guided lesson: touching
-      it speaks “Lesson” and opens the lesson path where the child left off. The
-      check game has its own picture, “What do I know?”, which is spoken when
-      touched and opens it. The padlock alone in the top corner is the grown-up
-      entry, at least 48 px from every activity picture; touching it speaks
-      nothing. Every target is at least 60 × 60 px with 16 px between targets.
-      Stars (L2-042, ADR 0043): each activity picture carries three small stars
-      at the foot of its picture, under the glyph, one lit for each time the
-      child has finished that game, up to three; the star pill under the top bar
-      shows every star earned, from the games and the lessons (13 here). A star
-      is only ever added: a wrong answer, leaving early or a check takes none
-      away, and no star is ever compared or lost. The stars and the pill take no
-      touch and say nothing; a screen reader hears “2 of 3 stars” after a
-      picture’s name and “13 stars” on the pill, and a lit star differs from an
-      unlit one by its fill and outline, not its colour alone.
-    </p>
-    <nav class="mock-bar" aria-label="Mock navigation">
-      <a
-        class="mock-bar__home"
-        href="../../index.html#state-home-default"
-        aria-label="All mocks"
-        >⌂</a
-      >
-      <span class="mock-bar__screen">Home · Choose an activity</span>
-      <ul class="mock-bar__states">
-        <li><a href="default.html" aria-current="page">default</a></li>
-        <li>
-          <a href="reading-more.html"
-            ><span class="mock-bar__label--descenders">reading-more</span></a
-          >
-        </li>
-        <li>
-          <a href="counting.html"
-            ><span class="mock-bar__label--descenders">counting</span></a
-          >
-        </li>
-        <li>
-          <a href="counting-more.html"
-            ><span class="mock-bar__label--descenders">counting-more</span></a
-          >
-        </li>
-        <li><a href="first-visit.html">first-visit</a></li>
-        <li><a href="offline.html">offline</a></li>
-        <li><a href="named.html">named</a></li>
-      </ul>
-      <button type="button" data-theme-toggle aria-pressed="false">
-        ☾ Dark
-      </button>
-      <button type="button" data-chrome-toggle aria-label="Hide mock chrome">
-        ×
-      </button>
-    </nav>
-    <script src="../../assets/mock.js"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Choose an activity · default — Pibbo mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="home">
+<meta name="mock:state" content="default">
+<meta name="mock:requirements" content="L2-023, L2-024, L2-035, L2-033, L2-037, L2-041, L2-042, L2-043">
+<meta name="description" content="Reading chosen: the reading lesson card (2 of 5 games done, Keep going), the check card and the Letters heading’s games.">
+<script src="../../assets/appearance.js"></script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/ui.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to activity choices</a>
+<div class="home">
+  <header class="home__top">
+    <span class="wordmark wordmark--md" role="img" aria-label="Pibbo"><span aria-hidden="true">p</span><span class="wordmark__stem" aria-hidden="true"><span class="wordmark__seed"></span><span class="wordmark__leaf"></span></span><span aria-hidden="true">bbo</span></span>
+    <div class="home__me"><span class="pill pill--stars" role="img" aria-label="13 stars"><svg class="star star--md star--on" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg>13</span></div>
+    <a class="grown-up-entry" href="../grown-up/gate.html" aria-label="For grown-ups"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
+  </header>
+  <main class="home__main" id="main" tabindex="-1" aria-labelledby="screen-title">
+    <h1 id="screen-title" class="visually-hidden">Choose an activity</h1>
+    <nav class="home__subjects" aria-label="Subjects"><div class="switch switch--groups"><button type="button" class="switch__option switch__option--group press" aria-pressed="false" data-mock-href="counting.html"><span class="switch__glyph" aria-hidden="true">1 2 3</span>Counting</button><button type="button" class="switch__option switch__option--group switch__option--read press" aria-pressed="true"><span class="switch__glyph" aria-hidden="true">a b c</span>Reading</button></div></nav>
+    <section class="lesson-card lesson-card--read" aria-labelledby="lesson-title"><button type="button" class="lesson-card__hear"><span class="lesson-card__hello">Today’s lesson</span><span class="lesson-card__title" id="lesson-title">Sounds that team up</span></button><div class="lesson-card__foot"><span class="lesson-card__dots" role="img" aria-label="2 of 5 games done"><span class="dot dot--done"></span><span class="dot dot--done"></span><span class="dot dot--now"></span><span class="dot"></span><span class="dot"></span></span><a class="chunky chunky--reward lesson-card__start press" href="../guided-lesson/default.html">Keep going<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div><svg class="pibbo lesson-card__pibbo" viewBox="0 0 120 120" aria-hidden="true"><path class="pibbo__stem" d="M60 30 C60 22 60 18 61 13"/><path class="pibbo__leaf" d="M60 18 C52 18 44 13 43 5 C51 4 59 9 60 18 Z"/><path class="pibbo__leaf" d="M61 15 C66 8 75 5 82 8 C79 16 70 19 61 15 Z"/><ellipse class="pibbo__wing" cx="19" cy="74" rx="9" ry="15" transform="rotate(18 19 74)"/><ellipse class="pibbo__wing" cx="101" cy="74" rx="9" ry="15" transform="rotate(-18 101 74)"/><ellipse class="pibbo__foot" cx="49" cy="108" rx="8" ry="5"/><ellipse class="pibbo__foot" cx="71" cy="108" rx="8" ry="5"/><ellipse class="pibbo__body" cx="60" cy="67" rx="43" ry="41"/><ellipse class="pibbo__belly" cx="60" cy="84" rx="25" ry="18"/><ellipse class="pibbo__white" cx="45" cy="57" rx="11" ry="12.5"/><ellipse class="pibbo__white" cx="75" cy="57" rx="11" ry="12.5"/><circle class="pibbo__ink" cx="46" cy="58.5" r="6.5"/><circle class="pibbo__ink" cx="76" cy="58.5" r="6.5"/><circle class="pibbo__white" cx="48" cy="56" r="2.2"/><circle class="pibbo__white" cx="78" cy="56" r="2.2"/><circle class="pibbo__cheek" cx="30" cy="73" r="6"/><circle class="pibbo__cheek" cx="90" cy="73" r="6"/><path class="pibbo__beak" d="M53 69 Q60 65.5 67 69 Q60 79 53 69 Z"/></svg></section>
+    <div class="home__check"><a class="check-card check-card--home press" href="../progress-check/default.html"><span class="check-card__glyph" aria-hidden="true">?</span><span class="check-card__title">What do I know?</span></a></div>
+    <div class="home__games"><nav aria-label="Reading games"><div class="switch switch--headings switch--headings-read"><button type="button" class="switch__option switch__option--heading press" aria-pressed="true"><span class="switch__heading-glyph" aria-hidden="true">a B</span>Letters</button><button type="button" class="switch__option switch__option--heading press" aria-pressed="false" data-mock-href="reading-sounds.html"><span class="switch__heading-glyph" aria-hidden="true">s·u·n</span>Sounds into words</button><button type="button" class="switch__option switch__option--heading press" aria-pressed="false" data-mock-href="reading-words.html"><span class="switch__heading-glyph" aria-hidden="true">I see</span>Words and sentences</button></div></nav><section class="game-group" aria-labelledby="g-letters"><h2 class="game-group__title visually-hidden" id="g-letters">Letters</h2><ul class="game-group__grid"><li><a class="game-card game-card--read press" href="../letter-sounds/start.html"><span class="game-card__glyph" aria-hidden="true">m s t</span><span class="game-card__body"><span class="game-card__title">Letter sounds</span><span class="stars game-card__stars" role="img" aria-label="2 of 3 stars"><svg class="star star--sm star--on" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg><svg class="star star--sm star--on" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg><svg class="star star--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg></span></span></a></li><li><a class="game-card game-card--read press" href="../big-and-small-letters/default.html"><span class="game-card__glyph" aria-hidden="true">B b</span><span class="game-card__body"><span class="game-card__title">Big and small letters</span><span class="stars game-card__stars" role="img" aria-label="1 of 3 stars"><svg class="star star--sm star--on" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg><svg class="star star--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg><svg class="star star--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg></span></span></a></li></ul></section></div>
+  </main>
+</div>
+<p class="mock-note">Touching a subject tab speaks its name (“Counting”, “Reading”) and shows that subject’s lesson card and its first heading’s games. The lesson card says “Today’s lesson” over the lesson’s title; touching the greeting and title speaks “Today’s lesson” and then the title. Its dots show the lesson’s five games: done (long, lit), the current one (long, white) and later ones (short, faint), so shape carries the state as well as colour; a screen reader hears “2 of 5 games done”. “Start” (no game done) or “Keep going” (one or more) is spoken when touched and opens the lesson path where the child left off. Review every progress state with <code>?lesson=0</code> to <code>?lesson=5</code>. Pibbo sits at the card’s end where there is room and is hidden on a phone. The headings under the card (Reading: Letters, Sounds into words, Words and sentences; Counting: Counting, Numbers) are each a picture and a name, spoken when touched; one heading’s games show at a time, so nothing scrolls at any width, and the chosen heading is filled, outlined and ticked. Touching a game picture once speaks its name and opens it; only games that exist are shown. “What do I know?” is spoken when touched and opens the check game. The star pill and, with a name, the child pill sit in the top bar: labels that take no touch and say nothing. The padlock alone in the top corner is the grown-up entry, at least 48 px from every target. Every target is at least 60 × 60 px with 16 px between targets.</p>
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html#state-home-default" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Home · Choose an activity</span>
+  <ul class="mock-bar__states"><li><a href="default.html" aria-current="page">default</a></li><li><a href="reading-sounds.html"><span class="mock-bar__label--descenders">reading-sounds</span></a></li><li><a href="reading-words.html"><span class="mock-bar__label--descenders">reading-words</span></a></li><li><a href="counting.html"><span class="mock-bar__label--descenders">counting</span></a></li><li><a href="counting-numbers.html"><span class="mock-bar__label--descenders">counting-numbers</span></a></li><li><a href="first-visit.html">first-visit</a></li><li><a href="offline.html">offline</a></li><li><a href="named.html">named</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/home-lesson.js"></script>
+<script src="../../assets/mock.js"></script>
+</body>
 </html>

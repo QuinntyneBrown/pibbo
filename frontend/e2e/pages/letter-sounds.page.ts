@@ -45,6 +45,7 @@ export class LetterSoundsPage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Read'));
+    await home.showActivity('Letter sounds');
     await home.touch(home.activity('Letter sounds'));
     await expect(this.root).toBeVisible();
   }
