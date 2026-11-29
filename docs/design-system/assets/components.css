@@ -123,7 +123,7 @@ img { display: block; max-width: 100%; }
 @media (min-width: 40rem) { .answer-bar { flex-direction: row; align-items: center; justify-content: space-between; padding-block: var(--space-5); } }
 .answer-bar--check { flex-direction: row; justify-content: flex-end; border-top: 2px solid var(--color-border); }
 .answer-bar--correct { background: var(--color-success-soft); }
-.answer-bar--retry { background: var(--color-reward-soft); }
+.answer-bar--retry, .answer-bar--model { background: var(--color-reward-soft); }
 .answer-bar__message { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); }
 .answer-bar--correct .answer-bar__message { color: var(--color-success-strong); }
 [data-theme="dark"] .answer-bar--correct .answer-bar__message { color: var(--color-success-fg); }
