@@ -53,7 +53,7 @@ Prototype `kEXWdPBhS1LJVpJoSCC6YH`. Draws no UI of its own; it routes between fr
 - [ ] In-lesson progress bar shows the game's position in the lesson (1 to 5)
 - [ ] Every game starts fresh (nothing counted, picked or placed)
 - [ ] Sound It Out serves seven journeys by word (map, ship, stop, cape, boat, night, sunset)
-- [ ] Progress Check "Try it" opens the suggested game; "Home" returns home
+- [x] Progress Check "Try it" opens the suggested game; "Home" returns home
 
 ### States drawn
 - [ ] Child name argument ("Maya") carried to Home, Add Together and Progress Check
@@ -486,9 +486,9 @@ Frame `uqsXti2BwppQA9k9zEtnFN`.
 - [ ] Progress bar 1 to 4 across the questions
 - [ ] Results: cheering Pibbo, 120 px (Pibbo)
 - [ ] Results heading "Look what you can do, Maya!"
-- [ ] Results suggestion "You’re ready for vowel teams — like oa in “boat.”"
-- [ ] "Try it" with arrow (Chunky, ink)
-- [ ] "Home" (Chunky, white)
+- [x] Results suggestion "You’re ready for vowel teams — like oa in “boat.”" (as a game, not a sound: "You’re ready for …" or "Let’s practise …", ADR 0040)
+- [x] "Try it" with arrow (Chunky, ink)
+- [x] "Home" (Chunky, white)
 - [ ] Results columns "Reading" and "Counting": each game's glyph, title and three stars
 
 ### States drawn
