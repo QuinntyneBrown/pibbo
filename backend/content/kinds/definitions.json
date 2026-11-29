@@ -1,0 +1,49 @@
+{
+  "definitions": {
+    "roundsPerPlay": {
+      "type": "integer",
+      "min": 1,
+      "max": 20,
+      "title": "Rounds in one play"
+    },
+    "line": {
+      "type": "object",
+      "title": "A line: what is shown, and the recording that says it",
+      "fields": {
+        "text": { "type": "text" },
+        "recording": { "type": "recording" }
+      }
+    },
+    "instruction": {
+      "type": "object",
+      "title": "An instruction: shown, spoken, and drawn as a tap or a question",
+      "fields": {
+        "text": { "type": "text" },
+        "recording": { "type": "recording" },
+        "picture": { "type": "choice", "of": ["tap", "ask"] }
+      }
+    },
+    "spoken": {
+      "type": "object",
+      "title": "A recording played around other words, with the words it says",
+      "fields": {
+        "recording": { "type": "recording" },
+        "text": { "type": "text", "required": false }
+      }
+    },
+    "say": {
+      "type": "list",
+      "title": "What is spoken, in order: a recording, or the recording of whatever fills a slot",
+      "min": 1,
+      "max": 12,
+      "of": {
+        "type": "object",
+        "exactlyOne": ["recording", "slot"],
+        "fields": {
+          "recording": { "type": "recording", "required": false },
+          "slot": { "type": "text", "pattern": "^[a-z][A-Za-z0-9]{0,31}$", "required": false }
+        }
+      }
+    }
+  }
+}

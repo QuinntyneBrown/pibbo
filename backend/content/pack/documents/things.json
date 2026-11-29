@@ -1,0 +1,11 @@
+{
+  "id": "things",
+  "kind": "things",
+  "body": {
+    "things": {
+      "teddy": { "name": "teddy", "plural": "teddies", "picture": "/pictures/count/teddy.jpg" },
+      "duck": { "name": "duck", "plural": "ducks", "picture": "/pictures/count/duck.jpg" },
+      "ball": { "name": "ball", "plural": "balls", "picture": "/pictures/count/ball.jpg" }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "count-the-toys",
+  "kind": "count-the-toys",
+  "body": {
+    "numbers": [5, 7],
+    "roundsPerPlay": 5,
+    "toys": ["teddy", "duck", "ball"],
+    "count": {
+      "text": "Tap each toy once to count it.",
+      "recording": "/recordings/count/tap-each-toy.wav",
+      "picture": "tap"
+    },
+    "howMany": {
+      "text": "How many toys are there?",
+      "recording": "/recordings/count/how-many.wav",
+      "picture": "ask"
+    },
+    "praise": { "recording": "/recordings/count/yes.wav" },
+    "hint": { "text": "Let’s count them together.", "recording": "/recordings/count/count-together.wav" },
+    "model": { "recording": "/recordings/count/there-are.wav" },
+    "texts": {
+      "title": "Count the toys",
+      "right": {
+        "text": "Yes! {answer} toys.",
+        "say": [{ "recording": "/recordings/count/yes.wav" }]
+      },
+      "modelled": {
+        "text": "There are {answer} toys.",
+        "say": [{ "recording": "/recordings/count/there-are.wav" }, { "slot": "answer" }]
+      }
+    }
+  }
+}

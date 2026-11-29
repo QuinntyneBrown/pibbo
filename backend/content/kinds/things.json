@@ -1,0 +1,23 @@
+{
+  "kind": "things",
+  "title": "Things to count",
+  "description": "The things a child counts, each with its name and its picture.",
+  "singleton": "things",
+  "fields": {
+    "things": {
+      "type": "map",
+      "title": "Things, by key",
+      "min": 1,
+      "max": 50,
+      "keys": { "type": "key" },
+      "of": {
+        "type": "object",
+        "fields": {
+          "name": { "type": "text", "max": 24, "title": "One of them" },
+          "plural": { "type": "text", "max": 24, "required": false, "title": "More than one of them" },
+          "picture": { "type": "picture" }
+        }
+      }
+    }
+  }
+}

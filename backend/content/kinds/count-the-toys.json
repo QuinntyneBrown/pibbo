@@ -1,0 +1,55 @@
+{
+  "kind": "count-the-toys",
+  "title": "Count the toys",
+  "description": "The child touches each toy on the rug to count it, then chooses the numeral for how many.",
+  "activity": true,
+  "fields": {
+    "numbers": {
+      "type": "list",
+      "title": "How many toys a round may show",
+      "min": 1,
+      "max": 10,
+      "unique": true,
+      "of": { "type": "integer", "min": 1, "max": 10 }
+    },
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "toys": {
+      "type": "list",
+      "title": "The toys a round draws from",
+      "min": 1,
+      "max": 12,
+      "unique": true,
+      "of": { "type": "ref", "to": "things#things", "embed": true, "keyAs": "kind", "pick": ["name", "picture"] }
+    },
+    "count": { "use": "instruction" },
+    "howMany": { "use": "instruction" },
+    "praise": { "use": "spoken" },
+    "hint": { "use": "line" },
+    "model": { "use": "spoken" },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title" },
+        "right": {
+          "type": "object",
+          "title": "When the child chooses the right numeral",
+          "fields": {
+            "text": { "type": "template", "slots": ["answer"] },
+            "say": { "use": "say" }
+          }
+        },
+        "modelled": {
+          "type": "object",
+          "title": "When Pibbo shows the answer",
+          "fields": {
+            "text": { "type": "template", "slots": ["answer"] },
+            "say": { "use": "say" }
+          }
+        }
+      }
+    }
+  },
+  "rules": [{ "rule": "numbers-recorded", "from": 1, "to": { "field": "numbers", "plus": 1 } }]
+}

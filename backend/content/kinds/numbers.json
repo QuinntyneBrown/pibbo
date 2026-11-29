@@ -1,0 +1,23 @@
+{
+  "kind": "numbers",
+  "title": "Numbers",
+  "description": "Every number Pibbo can say: its word, its recording, and the beat the counting dance says it on.",
+  "singleton": "numbers",
+  "fields": {
+    "numbers": {
+      "type": "map",
+      "title": "Numbers, by numeral",
+      "min": 1,
+      "max": 200,
+      "keys": { "type": "integer", "min": 0, "max": 1000 },
+      "of": {
+        "type": "object",
+        "fields": {
+          "word": { "type": "text", "max": 40, "title": "The number in words" },
+          "recording": { "type": "recording" },
+          "beat": { "type": "recording", "required": false, "title": "The number said over one beat of the dance" }
+        }
+      }
+    }
+  }
+}

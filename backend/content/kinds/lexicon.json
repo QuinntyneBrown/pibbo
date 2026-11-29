@@ -1,0 +1,68 @@
+{
+  "kind": "lexicon",
+  "title": "Words and sounds",
+  "description": "Every sound Pibbo can say and every word it can show. Activities name them by key.",
+  "singleton": "lexicon",
+  "fields": {
+    "sounds": {
+      "type": "map",
+      "title": "Sounds, by key",
+      "min": 1,
+      "keys": { "type": "key" },
+      "of": {
+        "type": "object",
+        "fields": {
+          "letters": { "type": "text", "max": 3, "pattern": "^[a-z]{1,3}$", "title": "The letters on the tile" },
+          "shown": { "type": "text", "max": 12, "title": "How the sound is written, for a screen reader and a recording that cannot play" },
+          "recording": { "type": "recording", "title": "The sound alone, with no vowel added" }
+        }
+      }
+    },
+    "words": {
+      "type": "map",
+      "title": "Words, by their spelling",
+      "min": 1,
+      "keys": { "type": "text", "max": 24, "pattern": "^[a-z]+$" },
+      "of": {
+        "type": "object",
+        "fields": {
+          "sounds": {
+            "type": "list",
+            "required": false,
+            "min": 1,
+            "max": 12,
+            "of": { "type": "ref", "to": "#sounds", "embed": true },
+            "title": "Its sounds, in order"
+          },
+          "syllables": {
+            "type": "list",
+            "required": false,
+            "min": 2,
+            "max": 4,
+            "title": "A longer word's syllables, in order",
+            "of": {
+              "type": "object",
+              "fields": {
+                "letters": { "type": "text", "max": 12, "pattern": "^[a-z]+$" },
+                "sounds": { "type": "list", "min": 1, "max": 4, "of": { "type": "ref", "to": "#sounds", "embed": true } },
+                "shown": { "type": "text", "max": 24 },
+                "recording": { "type": "recording" }
+              }
+            }
+          },
+          "picture": { "type": "picture" },
+          "recording": { "type": "recording" },
+          "withoutE": {
+            "type": "ref",
+            "to": "#words",
+            "embed": true,
+            "keyAs": "word",
+            "required": false,
+            "title": "For a silent-e word: the word without its e"
+          }
+        }
+      }
+    }
+  },
+  "rules": [{ "rule": "word-spelling" }]
+}
