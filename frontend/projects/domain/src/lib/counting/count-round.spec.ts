@@ -7,7 +7,9 @@ import {
   numeralChoices,
   isCountComplete,
   layout,
-  RUG_CELLS,
+  LARGEST_COUNT,
+  RUG_SPOTS,
+  SPOT_FILL,
   startRound,
   touchThing,
   type CountContent,
@@ -28,19 +30,53 @@ const content: CountContent = {
   ],
 };
 
-describe('layout', () => {
-  it('gives each thing its own cell of the rug', () => {
-    for (const n of [1, 5, 10]) {
-      const cells = layout(sequence(0.1, 0.9, 0.5, 0.3), n);
-      expect(cells).toHaveLength(n);
-      expect(new Set(cells).size).toBe(n);
-      for (const c of cells) expect(c).toBeGreaterThanOrEqual(0);
-      for (const c of cells) expect(c).toBeLessThan(RUG_CELLS);
+describe('RUG_SPOTS', () => {
+  // The largest a thing can be: 22% of a 4:3 rug's width, a fifth of a 16:10 rug's (32% of its
+  // height), and a gap of at least 1% on the axis that keeps two things apart.
+  const width = 22;
+  const height = 32;
+  const gap = 1;
+
+  it('keeps every thing on the rug', () => {
+    for (const { x, y } of RUG_SPOTS) {
+      expect(x - width / 2).toBeGreaterThanOrEqual(0);
+      expect(x + width / 2).toBeLessThanOrEqual(100);
+      expect(y - height / 2).toBeGreaterThanOrEqual(0);
+      expect(y + height / 2).toBeLessThanOrEqual(100);
     }
   });
 
-  it('refuses more things than the rug has cells', () => {
-    expect(() => layout(sequence(0), RUG_CELLS + 1)).toThrow(RangeError);
+  it('keeps every two things clear of each other', () => {
+    RUG_SPOTS.forEach((a, i) =>
+      RUG_SPOTS.slice(0, i).forEach((b) => {
+        const apart = Math.abs(a.x - b.x) >= width + gap || Math.abs(a.y - b.y) >= height + gap;
+        expect(apart).toBe(true);
+      }),
+    );
+  });
+
+  it('lists the spots in reading order and takes each one once', () => {
+    const order = [...RUG_SPOTS].sort((a, b) => a.y - b.y || a.x - b.x);
+    expect(order).toEqual([...RUG_SPOTS]);
+    expect([...SPOT_FILL].sort((a, b) => a - b)).toEqual(RUG_SPOTS.map((_, i) => i));
+  });
+
+  it('has a spot for the largest count', () => {
+    expect(RUG_SPOTS.length).toBeGreaterThanOrEqual(LARGEST_COUNT);
+  });
+});
+
+describe('layout', () => {
+  it('takes the first spots of the fill order, in reading order', () => {
+    expect(layout(1)).toEqual([5]);
+    expect(layout(5)).toEqual([0, 3, 5, 6, 8]);
+    expect(layout(7)).toEqual([0, 1, 2, 3, 5, 6, 8]);
+    expect(layout(10)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  it('refuses more things than the rug has spots', () => {
+    expect(() => layout(RUG_SPOTS.length + 1)).toThrow(RangeError);
+    expect(() => layout(0)).toThrow(RangeError);
   });
 });
 
@@ -49,6 +85,7 @@ describe('startRound', () => {
     const round = startRound(sequence(0.99, 0.2, 0.7), content);
     expect(round.answer).toBe(7);
     expect(round.things).toHaveLength(7);
+    expect(round.things.map((t) => t.cell)).toEqual([0, 1, 2, 3, 5, 6, 8]);
     expect(round.countedAs).toEqual([null, null, null, null, null, null, null]);
   });
 

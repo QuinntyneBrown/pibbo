@@ -1,8 +1,33 @@
 import type { RandomSource, Thing } from '@pibbo/api';
 import { answerOutcome, type AnswerOutcome } from '../rounds/answer-outcome';
 
-/** The rug is a 4 x 3 grid; each thing takes its own cell, so no two overlap (L2-002 #3). */
-export const RUG_CELLS = 12;
+/** A spot on the rug: where a thing's centre lies, as a percentage of the rug's width and height. */
+export interface RugSpot {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * The ten fixed spots the things lie scattered at (L2-002 #3, ADR 0038), in reading order. A
+ * thing is at most 22% of the rug's width and 32% of its height, and any two spots are a thing
+ * and a gap apart on one axis, so no two overlap and none leaves the rug. `count-set.scss`
+ * places `rug__toy--0` to `--9` at these spots, as the mock does.
+ */
+export const RUG_SPOTS: readonly RugSpot[] = [
+  { x: 12, y: 16.7 },
+  { x: 63, y: 16.7 },
+  { x: 37, y: 28 },
+  { x: 88, y: 33 },
+  { x: 12, y: 50 },
+  { x: 63, y: 50 },
+  { x: 37, y: 72 },
+  { x: 88, y: 77 },
+  { x: 12, y: 83.3 },
+  { x: 63, y: 83.3 },
+];
+
+/** The order a round takes the spots in, so a round of any size lies scattered over the rug. */
+export const SPOT_FILL: readonly number[] = [5, 0, 6, 3, 8, 1, 2, 7, 4, 9];
 
 /** The largest number a round can ask: L2-001 says 1 to 10. */
 export const LARGEST_COUNT = 10;
@@ -39,21 +64,16 @@ function pick<T>(random: RandomSource, from: readonly T[]): T {
   return from[Math.min(from.length - 1, Math.floor(random.next() * from.length))]!;
 }
 
-/** `count` distinct cells of the rug, chosen by the random source, in reading order. */
-export function layout(random: RandomSource, count: number): number[] {
-  if (count < 1 || count > RUG_CELLS) throw new RangeError(`cannot lay out ${count} things`);
-  const cells = Array.from({ length: RUG_CELLS }, (_, i) => i);
-  for (let i = cells.length - 1; i > 0; i--) {
-    const j = Math.floor(random.next() * (i + 1));
-    [cells[i], cells[j]] = [cells[j]!, cells[i]!];
-  }
-  return cells.slice(0, count).sort((a, b) => a - b);
+/** The spots of a round of `count` things: the first `count` of `SPOT_FILL`, in reading order. */
+export function layout(count: number): number[] {
+  if (count < 1 || count > RUG_SPOTS.length) throw new RangeError(`cannot lay out ${count} things`);
+  return SPOT_FILL.slice(0, count).sort((a, b) => a - b);
 }
 
-/** A new round: how many from the content's numbers, where and which toys from the random source. */
+/** A new round: how many and which toys from the random source; where from the fixed spots. */
 export function startRound(random: RandomSource, content: CountContent): CountRound {
   const answer = pick(random, content.numbers);
-  const things = layout(random, answer).map((cell) => {
+  const things = layout(answer).map((cell) => {
     const toy = pick(random, content.toys);
     return { cell, name: toy.name, picture: toy.picture };
   });

@@ -184,6 +184,20 @@ export class CountTheToysPage {
     return boxes;
   }
 
+  /** Where each toy's centre lies, as a percentage of the rug's width and height. */
+  async toyCentres(): Promise<{ x: number; y: number }[]> {
+    return this.rug.evaluate((rug) => {
+      const area = rug.getBoundingClientRect();
+      return [...rug.querySelectorAll('.rug__toy')].map((toy) => {
+        const box = toy.getBoundingClientRect();
+        return {
+          x: ((box.left + box.width / 2 - area.left) / area.width) * 100,
+          y: ((box.top + box.height / 2 - area.top) / area.height) * 100,
+        };
+      });
+    });
+  }
+
   async scrolls(): Promise<boolean> {
     return this.page.evaluate(() => {
       const el = document.scrollingElement ?? document.documentElement;

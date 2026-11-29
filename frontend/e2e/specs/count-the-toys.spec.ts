@@ -89,6 +89,41 @@ test.describe('Count the toys: a round of things', () => {
   });
 });
 
+test.describe('Count the toys: toys scattered at fixed spots', () => {
+  // The ten spots of the mock (docs/mocks/assets/ui.css), as shares of the rug, and the order a
+  // round takes them in (ADR 0038).
+  const SPOTS = [
+    [12, 16.7],
+    [63, 16.7],
+    [37, 28],
+    [88, 33],
+    [12, 50],
+    [63, 50],
+    [37, 72],
+    [88, 77],
+    [12, 83.3],
+    [63, 83.3],
+  ];
+  const FILL = [5, 0, 6, 3, 8, 1, 2, 7, 4, 9];
+
+  test('Given a round of n toys, when it is laid out, then the toys lie scattered at the first n fixed spots, in reading order, as the mock draws them', async ({
+    page,
+  }) => {
+    const count = new CountTheToysPage(page);
+    await count.openFromHome();
+
+    const n = await count.howMany();
+    const spots = FILL.slice(0, n).sort((a, b) => a - b);
+    const centres = await count.toyCentres();
+    expect(centres).toHaveLength(n);
+    centres.forEach((centre, i) => {
+      const [x, y] = SPOTS[spots[i]!]!;
+      expect(Math.abs(centre.x - x!)).toBeLessThan(1);
+      expect(Math.abs(centre.y - y!)).toBeLessThan(1);
+    });
+  });
+});
+
 test.describe('Count the toys: one touch, one number', () => {
   test('Given none counted, when the child touches a toy, then "one" is spoken, 1 is shown on it and it is marked counted by shape and colour', async ({
     page,
