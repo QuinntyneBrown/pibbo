@@ -74,7 +74,7 @@ interface SoundOutData {
   readonly syllables: SyllablesContent;
 }
 
-interface WordData {
+export interface WordData {
   readonly word: string;
   /** A longer word names its sounds in its syllables instead. */
   readonly sounds?: readonly string[];
@@ -99,7 +99,8 @@ export function soundOutContent(raw: SoundOutData): SoundOutContent {
   };
 }
 
-function resolveWord(w: WordData, sounds: Readonly<Record<string, Sound>>): Word {
+/** Resolves a word's sound keys into its sounds. Throws on a sound that is not in `sounds`. */
+export function resolveWord(w: WordData, sounds: Readonly<Record<string, Sound>>): Word {
   const { withoutE, syllables, ...rest } = w;
   const resolve = (keys: readonly string[]) =>
     keys.map((key) => {

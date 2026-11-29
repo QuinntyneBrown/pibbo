@@ -200,8 +200,8 @@ else {
     fileExists(spell[line]?.recording, `spell ${line} recording`);
   }
 }
-// Words and pictures (ADR 0023): each theme names two to four of Sound it out's words, once each,
-// and its instruction and praise are shown and recorded.
+// Words and pictures (ADR 0023, 0035): each theme names two to four of Sound it out's words or its
+// own, once each, and its instruction and praise are shown and recorded.
 const wordPictures = content.wordPictures;
 if (!wordPictures) problems.push("wordPictures: missing");
 else {
@@ -209,6 +209,31 @@ else {
     problems.push("wordPictures: no rounds per play");
   if (!Array.isArray(wordPictures.themes) || wordPictures.themes.length === 0)
     problems.push("wordPictures: no theme");
+  // A theme's own words (ADR 0035 #5), in Sound it out's shape: a picture, a recording, and up to
+  // four recorded sounds that spell the word.
+  const own = wordPictures.words ?? [];
+  for (const word of own) {
+    const name = word.word ?? "(a word with no name)";
+    fileExists(word.picture, `word "${name}" picture`);
+    fileExists(word.recording, `word "${name}" recording`);
+    const sounds = word.sounds ?? [];
+    if (sounds.length === 0 || sounds.length > 4)
+      problems.push(
+        `word "${name}": ${sounds.length} sounds, not one to four tiles`,
+      );
+    for (const sound of sounds) {
+      const entry = content.sounds?.[sound];
+      if (!entry)
+        problems.push(`word "${name}": sound "${sound}" is not in the sounds`);
+      else fileExists(entry.recording, `sound "${sound}" recording`);
+    }
+    const spelled = sounds
+      .map((s) => content.sounds?.[s]?.letters ?? "")
+      .join("");
+    if (spelled !== name)
+      problems.push(`word "${name}": its sounds spell "${spelled}"`);
+  }
+  const known = [...(content.words ?? []), ...own].map((w) => w.word);
   for (const theme of wordPictures.themes ?? []) {
     const name = theme.name ?? "(a theme with no name)";
     const words = theme.words ?? [];
@@ -217,7 +242,7 @@ else {
     if (new Set(words).size !== words.length)
       problems.push(`theme "${name}": a word is named twice`);
     for (const word of words)
-      if (!(content.words ?? []).some((w) => w.word === word))
+      if (!known.includes(word))
         problems.push(`theme "${name}": "${word}" is not one of the words`);
     for (const line of ["instruction", "praise"]) {
       if (

@@ -85,6 +85,12 @@ export class WordsAndPicturesPage {
     await this.touch(this.picture(picture));
   }
 
+  /** Joins every word shown to its picture, whichever theme the round shows. */
+  async connectEvery(): Promise<void> {
+    await expect(this.matched).toHaveCount(0);
+    for (const word of await this.wordTexts()) await this.connect(word, word);
+  }
+
   async scrolls(): Promise<boolean> {
     return this.page.evaluate(() => {
       const el = document.scrollingElement ?? document.documentElement;
