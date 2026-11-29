@@ -1,0 +1,146 @@
+{
+  "id": "numbers",
+  "kind": "numbers",
+  "body": {
+    "numbers": {
+      "0": {
+        "word": "zero",
+        "recording": "/recordings/numbers/0.wav"
+      },
+      "1": {
+        "word": "one",
+        "recording": "/recordings/numbers/1.wav",
+        "beat": "/recordings/dance/1.wav"
+      },
+      "2": {
+        "word": "two",
+        "recording": "/recordings/numbers/2.wav",
+        "beat": "/recordings/dance/2.wav"
+      },
+      "3": {
+        "word": "three",
+        "recording": "/recordings/numbers/3.wav",
+        "beat": "/recordings/dance/3.wav"
+      },
+      "4": {
+        "word": "four",
+        "recording": "/recordings/numbers/4.wav",
+        "beat": "/recordings/dance/4.wav"
+      },
+      "5": {
+        "word": "five",
+        "recording": "/recordings/numbers/5.wav",
+        "beat": "/recordings/dance/5.wav"
+      },
+      "6": {
+        "word": "six",
+        "recording": "/recordings/numbers/6.wav",
+        "beat": "/recordings/dance/6.wav"
+      },
+      "7": {
+        "word": "seven",
+        "recording": "/recordings/numbers/7.wav",
+        "beat": "/recordings/dance/7.wav"
+      },
+      "8": {
+        "word": "eight",
+        "recording": "/recordings/numbers/8.wav",
+        "beat": "/recordings/dance/8.wav"
+      },
+      "9": {
+        "word": "nine",
+        "recording": "/recordings/numbers/9.wav",
+        "beat": "/recordings/dance/9.wav"
+      },
+      "10": {
+        "word": "ten",
+        "recording": "/recordings/numbers/10.wav",
+        "beat": "/recordings/dance/10.wav"
+      },
+      "11": {
+        "word": "eleven",
+        "recording": "/recordings/numbers/11.wav"
+      },
+      "12": {
+        "word": "twelve",
+        "recording": "/recordings/numbers/12.wav"
+      },
+      "13": {
+        "word": "thirteen",
+        "recording": "/recordings/numbers/13.wav"
+      },
+      "14": {
+        "word": "fourteen",
+        "recording": "/recordings/numbers/14.wav"
+      },
+      "15": {
+        "word": "fifteen",
+        "recording": "/recordings/numbers/15.wav"
+      },
+      "16": {
+        "word": "sixteen",
+        "recording": "/recordings/numbers/16.wav"
+      },
+      "17": {
+        "word": "seventeen",
+        "recording": "/recordings/numbers/17.wav"
+      },
+      "18": {
+        "word": "eighteen",
+        "recording": "/recordings/numbers/18.wav"
+      },
+      "19": {
+        "word": "nineteen",
+        "recording": "/recordings/numbers/19.wav"
+      },
+      "20": {
+        "word": "twenty",
+        "recording": "/recordings/numbers/20.wav"
+      },
+      "25": {
+        "word": "twenty-five",
+        "recording": "/recordings/numbers/25.wav"
+      },
+      "30": {
+        "word": "thirty",
+        "recording": "/recordings/numbers/30.wav"
+      },
+      "35": {
+        "word": "thirty-five",
+        "recording": "/recordings/numbers/35.wav"
+      },
+      "40": {
+        "word": "forty",
+        "recording": "/recordings/numbers/40.wav"
+      },
+      "45": {
+        "word": "forty-five",
+        "recording": "/recordings/numbers/45.wav"
+      },
+      "50": {
+        "word": "fifty",
+        "recording": "/recordings/numbers/50.wav"
+      },
+      "60": {
+        "word": "sixty",
+        "recording": "/recordings/numbers/60.wav"
+      },
+      "70": {
+        "word": "seventy",
+        "recording": "/recordings/numbers/70.wav"
+      },
+      "80": {
+        "word": "eighty",
+        "recording": "/recordings/numbers/80.wav"
+      },
+      "90": {
+        "word": "ninety",
+        "recording": "/recordings/numbers/90.wav"
+      },
+      "100": {
+        "word": "one hundred",
+        "recording": "/recordings/numbers/100.wav"
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "check-game",
+  "title": "The check game",
+  "description": "One question for each activity a child has practised: its lines, its hints and how many questions a game asks.",
+  "singleton": "check-game",
+  "fields": {
+    "rounds": {
+      "type": "object",
+      "title": "How many questions one game asks",
+      "fields": {
+        "fewest": { "type": "integer", "min": 1, "max": 20 },
+        "most": { "type": "integer", "min": 1, "max": 20 }
+      }
+    },
+    "firstLesson": {
+      "type": "list",
+      "title": "What is asked before anything has been practised",
+      "min": 3,
+      "max": 6,
+      "unique": true,
+      "of": { "type": "ref", "to": "catalogue#activities", "by": "id" }
+    },
+    "howMany": {
+      "type": "map",
+      "title": "How many of each thing",
+      "complete": true,
+      "keys": { "type": "ref", "to": "things#things" },
+      "of": { "use": "line" }
+    },
+    "wordForPicture": { "use": "line" },
+    "rhymesWith": { "use": "line" },
+    "comesNext": { "use": "line" },
+    "pictureForWord": { "use": "line" },
+    "letterForSound": { "use": "line" },
+    "smallForBig": { "use": "line" },
+    "wordSaid": { "use": "line" },
+    "findWord": { "use": "line" },
+    "hints": {
+      "type": "object",
+      "fields": {
+        "sequence": { "use": "line" },
+        "sounds": { "use": "line" },
+        "sound": { "use": "line" },
+        "shape": { "use": "line" },
+        "word": { "use": "line" },
+        "words": { "use": "line" }
+      }
+    },
+    "look": { "use": "line" },
+    "played": { "use": "line" },
+    "subjects": {
+      "type": "object",
+      "title": "What each group is called on the last screen",
+      "fields": {
+        "read": { "type": "text", "max": 24 },
+        "count": { "type": "text", "max": 24 }
+      }
+    },
+    "praise": { "use": "line" },
+    "answerIs": { "use": "line" }
+  },
+  "rules": [{ "rule": "ordered", "fields": ["rounds.fewest", "rounds.most"], "orEqual": true }]
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "lessons",
+  "title": "Guided lessons",
+  "description": "Each lesson leads a child through three to six activities in a fixed order.",
+  "singleton": "lessons",
+  "fields": {
+    "lessons": {
+      "type": "list",
+      "min": 1,
+      "max": 20,
+      "unique": "id",
+      "of": {
+        "type": "object",
+        "fields": {
+          "id": { "type": "id" },
+          "kicker": { "type": "text", "max": 32, "title": "The small line above the title" },
+          "title": { "type": "text", "max": 40 },
+          "recording": { "type": "recording" },
+          "activities": {
+            "type": "list",
+            "min": 3,
+            "max": 6,
+            "unique": true,
+            "of": { "type": "ref", "to": "catalogue#activities", "by": "id" }
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "object",
+      "fields": {
+        "upNext": { "use": "line" },
+        "done": { "use": "line" },
+        "picture": { "use": "line" }
+      }
+    }
+  }
+}

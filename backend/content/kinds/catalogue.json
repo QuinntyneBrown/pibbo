@@ -1,0 +1,61 @@
+{
+  "kind": "catalogue",
+  "title": "What Home offers",
+  "description": "The groups and the activities a child can choose on Home, in the order they are shown, and the two pictures that are not activities.",
+  "singleton": "catalogue",
+  "definitions": {
+    "glyph": { "type": "text", "max": 12, "title": "The short text drawn as the picture" },
+    "appPath": { "type": "text", "max": 64, "pattern": "^(/[a-z0-9-]+)+$", "title": "The screen it opens" }
+  },
+  "fields": {
+    "groups": {
+      "type": "list",
+      "min": 1,
+      "max": 6,
+      "unique": "id",
+      "of": {
+        "type": "object",
+        "fields": {
+          "id": { "type": "id" },
+          "name": { "type": "text", "max": 24 },
+          "glyph": { "use": "glyph" },
+          "recording": { "type": "recording" }
+        }
+      }
+    },
+    "activities": {
+      "type": "list",
+      "min": 1,
+      "max": 60,
+      "unique": "id",
+      "of": {
+        "type": "object",
+        "fields": {
+          "id": { "type": "document", "activity": true, "title": "The activity's document" },
+          "group": { "type": "ref", "to": "#groups", "by": "id" },
+          "name": { "type": "text", "max": 32 },
+          "glyph": { "use": "glyph" },
+          "recording": { "type": "recording" },
+          "path": { "use": "appPath" }
+        }
+      }
+    },
+    "checkGame": {
+      "type": "object",
+      "title": "The check game's picture on Home",
+      "fields": {
+        "name": { "type": "text", "max": 32 },
+        "recording": { "type": "recording" },
+        "path": { "use": "appPath" }
+      }
+    },
+    "more": {
+      "type": "object",
+      "title": "More, when a group has more activities than one screen shows",
+      "fields": {
+        "name": { "type": "text", "max": 32 },
+        "recording": { "type": "recording" }
+      }
+    }
+  }
+}

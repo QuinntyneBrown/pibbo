@@ -115,7 +115,7 @@ one whose options do not fit, makes the kind not well formed (`L2-040` #1).
 
 | `rule` | Options | Checks |
 |--------|---------|--------|
-| `ordered` | `fields`: two integer fields | The first is less than the second. |
+| `ordered` | `fields`: the paths of two integer fields; `orEqual`: `true` to allow them equal | The first is less than the second. |
 | `numbers-recorded` | `from`, `to`: an integer or `{ "field", "times"?, "plus"? }` (a list field stands for its smallest value in `from` and its largest in `to`); or `steps` and `hops`: fields; `beat`: `true` when the dance beat is needed | Every whole number from `from` to `to` (or `0` and each multiple of each step up to `hops` of them) is in the `numbers` document, with a `beat` recording when asked. |
 | `covers` | `map`, `keys`: fields | The map has an entry for each value of the list field `keys`. |
 | `word-spelling` | none | In the `lexicon`: the letters of a word's sounds spell it (with a final `e` when it has `withoutE`); its syllables' letters spell it and each syllable's sounds spell the syllable, and together they are the word's sounds; `withoutE` is the word less its `e`, with as many sounds. |

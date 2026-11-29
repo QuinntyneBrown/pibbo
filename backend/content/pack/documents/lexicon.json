@@ -1,0 +1,225 @@
+{
+  "id": "lexicon",
+  "kind": "lexicon",
+  "body": {
+    "sounds": {
+      "m": {
+        "letters": "m",
+        "shown": "/m/",
+        "recording": "/recordings/sounds/m.wav"
+      },
+      "a": {
+        "letters": "a",
+        "shown": "/a/",
+        "recording": "/recordings/sounds/a.wav"
+      },
+      "e": {
+        "letters": "e",
+        "shown": "/e/",
+        "recording": "/recordings/sounds/e.wav"
+      },
+      "a_e": {
+        "letters": "a",
+        "shown": "/ā/",
+        "recording": "/recordings/sounds/a_e.wav"
+      },
+      "p": {
+        "letters": "p",
+        "shown": "/p/",
+        "recording": "/recordings/sounds/p.wav"
+      },
+      "s": {
+        "letters": "s",
+        "shown": "/s/",
+        "recording": "/recordings/sounds/s.wav"
+      },
+      "u": {
+        "letters": "u",
+        "shown": "/u/",
+        "recording": "/recordings/sounds/u.wav"
+      },
+      "n": {
+        "letters": "n",
+        "shown": "/n/",
+        "recording": "/recordings/sounds/n.wav"
+      },
+      "b": {
+        "letters": "b",
+        "shown": "/b/",
+        "recording": "/recordings/sounds/b.wav"
+      },
+      "d": {
+        "letters": "d",
+        "shown": "/d/",
+        "recording": "/recordings/sounds/d.wav"
+      },
+      "g": {
+        "letters": "g",
+        "shown": "/g/",
+        "recording": "/recordings/sounds/g.wav"
+      },
+      "c": {
+        "letters": "c",
+        "shown": "/k/",
+        "recording": "/recordings/sounds/c.wav"
+      },
+      "t": {
+        "letters": "t",
+        "shown": "/t/",
+        "recording": "/recordings/sounds/t.wav"
+      },
+      "o": {
+        "letters": "o",
+        "shown": "/o/",
+        "recording": "/recordings/sounds/o.wav"
+      },
+      "i": {
+        "letters": "i",
+        "shown": "/i/",
+        "recording": "/recordings/sounds/i.wav"
+      },
+      "sh": {
+        "letters": "sh",
+        "shown": "/sh/",
+        "recording": "/recordings/sounds/sh.wav"
+      },
+      "igh": {
+        "letters": "igh",
+        "shown": "/ī/",
+        "recording": "/recordings/sounds/igh.wav"
+      },
+      "oa": {
+        "letters": "oa",
+        "shown": "/ō/",
+        "recording": "/recordings/sounds/oa.wav"
+      }
+    },
+    "words": {
+      "map": {
+        "sounds": [
+          "m",
+          "a",
+          "p"
+        ],
+        "picture": "/pictures/words/map.jpg",
+        "recording": "/recordings/words/map.wav"
+      },
+      "sun": {
+        "sounds": [
+          "s",
+          "u",
+          "n"
+        ],
+        "picture": "/pictures/words/sun.jpg",
+        "recording": "/recordings/words/sun.wav"
+      },
+      "cat": {
+        "sounds": [
+          "c",
+          "a",
+          "t"
+        ],
+        "picture": "/pictures/words/cat.jpg",
+        "recording": "/recordings/words/cat.wav"
+      },
+      "ship": {
+        "sounds": [
+          "sh",
+          "i",
+          "p"
+        ],
+        "picture": "/pictures/words/ship.jpg",
+        "recording": "/recordings/words/ship.wav"
+      },
+      "night": {
+        "sounds": [
+          "n",
+          "igh",
+          "t"
+        ],
+        "picture": "/pictures/words/night.jpg",
+        "recording": "/recordings/words/night.wav"
+      },
+      "boat": {
+        "sounds": [
+          "b",
+          "oa",
+          "t"
+        ],
+        "picture": "/pictures/words/boat.jpg",
+        "recording": "/recordings/words/boat.wav"
+      },
+      "stop": {
+        "sounds": [
+          "s",
+          "t",
+          "o",
+          "p"
+        ],
+        "picture": "/pictures/words/stop.jpg",
+        "recording": "/recordings/words/stop.wav"
+      },
+      "cap": {
+        "sounds": [
+          "c",
+          "a",
+          "p"
+        ],
+        "picture": "/pictures/words/cap.jpg",
+        "recording": "/recordings/words/cap.wav"
+      },
+      "cape": {
+        "sounds": [
+          "c",
+          "a_e",
+          "p"
+        ],
+        "picture": "/pictures/words/cape.jpg",
+        "recording": "/recordings/words/cape.wav",
+        "withoutE": "cap"
+      },
+      "sunset": {
+        "sounds": [
+          "s",
+          "u",
+          "n",
+          "s",
+          "e",
+          "t"
+        ],
+        "syllables": [
+          {
+            "letters": "sun",
+            "sounds": [
+              "s",
+              "u",
+              "n"
+            ],
+            "shown": "clap 1",
+            "recording": "/recordings/words/sun.wav"
+          },
+          {
+            "letters": "set",
+            "sounds": [
+              "s",
+              "e",
+              "t"
+            ],
+            "shown": "clap 2",
+            "recording": "/recordings/syllables/set.wav"
+          }
+        ],
+        "picture": "/pictures/words/sunset.jpg",
+        "recording": "/recordings/words/sunset.wav"
+      },
+      "hat": {
+        "picture": "/pictures/words/hat.jpg",
+        "recording": "/recordings/words/hat.wav"
+      },
+      "bat": {
+        "picture": "/pictures/words/bat.jpg",
+        "recording": "/recordings/words/bat.wav"
+      }
+    }
+  }
+}
