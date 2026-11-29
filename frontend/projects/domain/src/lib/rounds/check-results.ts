@@ -1,6 +1,7 @@
 import type { Activity, CheckNextGame, CheckResultSection, GroupId, Instruction } from '@pibbo/api';
 import type { CheckGameContent } from './check-game-content';
 import { nextGame } from './next-game';
+import { withName } from '../storage/child-name';
 
 /** Reading first, as the mock lists them. */
 const SECTIONS: readonly GroupId[] = ['read', 'count'];
@@ -27,13 +28,15 @@ export function earnedActivities(
 /**
  * The results hold only what was earned and one next game: no score, count or miss goes in,
  * so none can be shown. With nothing earned there is no list and the child is thanked for
- * playing.
+ * playing. With a name a grown-up set, "Look what you can do!" ends with it, shown only: the
+ * recording is the line without the name (L2-041 #4, #5).
  */
 export function checkResults(
   asked: readonly string[],
   right: readonly string[],
   activities: readonly Activity[],
   content: Pick<CheckGameContent, 'look' | 'played' | 'subjects' | 'practise' | 'ready'>,
+  name: string | null = null,
 ): CheckResults {
   const earned = earnedActivities(right, activities);
   const sections = SECTIONS.map((group) => ({
@@ -45,7 +48,7 @@ export function checkResults(
   const suggested = nextGame(asked, right, activities);
   const lead = suggested ? content[suggested.kind] : null;
   return {
-    title: title.text,
+    title: earned.length > 0 ? withName(title.text, name) : title.text,
     sections,
     next: suggested && lead ? { lead: lead.text, activity: suggested.activity } : null,
     spoken: [

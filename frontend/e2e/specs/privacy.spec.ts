@@ -1,9 +1,11 @@
-// Traces to: L2-029
+// Traces to: L2-029, L2-041
 import type { Request } from '@playwright/test';
 import { test, expect } from '../fixtures/test';
 import { CheckGamePage } from '../pages/check-game.page';
 import { everyActivity, openFromHome, playALittle } from '../pages/every-activity';
 import { GrownUpPage } from '../pages/grown-up.page';
+import { AddTogetherPage } from '../pages/add-together.page';
+import { HomePage } from '../pages/home.page';
 
 /** Notes any ask for a permission a child's app never needs (L2-029 #2). */
 function watchPermissions(): void {
@@ -110,5 +112,35 @@ test.describe('Nothing about a child leaves the device', () => {
     expect(await outsiders(page)).toEqual([]);
 
     expect(leaks(requests, new URL(baseURL!).origin)).toEqual([]);
+  });
+
+  test('Given a grown-up sets the child’s name, when Home, Add together and the check game show it, then no request carries it and only GET requests to the Pibbo origin are made', async ({
+    page,
+    baseURL,
+  }) => {
+    const requests: Request[] = [];
+    page.on('request', (r) => requests.push(r));
+    const grownUp = new GrownUpPage(page);
+    const home = new HomePage(page);
+    const add = new AddTogetherPage(page);
+    const check = new CheckGamePage(page);
+
+    await grownUp.openArea();
+    await grownUp.typeName('Maya');
+    await grownUp.touch(grownUp.saveName);
+    await expect(grownUp.nameStatus).toHaveText('Name saved.');
+    await grownUp.touch(grownUp.back);
+    await expect(home.childPill).toContainText('Maya');
+    await add.openFromHome();
+    await expect(add.name('Star')).toHaveText('Maya');
+    await check.openFromHome();
+    for (let i = 0; i < 5; i++) await check.answerRightAndGoOn();
+    await expect(check.resultsTitle).toHaveText('Look what you can do, Maya!');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+    expect(leaks(requests, new URL(baseURL!).origin)).toEqual([]);
+    expect(
+      requests.filter((r) => /maya/i.test(r.url()) || /maya/i.test(JSON.stringify(r.headers()))),
+    ).toEqual([]);
   });
 });

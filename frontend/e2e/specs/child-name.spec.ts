@@ -3,6 +3,7 @@ import { test, expect } from '../fixtures/test';
 import { HomePage } from '../pages/home.page';
 import { GrownUpPage } from '../pages/grown-up.page';
 import { AddTogetherPage } from '../pages/add-together.page';
+import { CheckGamePage } from '../pages/check-game.page';
 
 /** Keeps `name` as the child's name before Pibbo opens, as the grown-up area does. */
 async function keepName(page: import('@playwright/test').Page, name: string): Promise<void> {
@@ -153,6 +154,53 @@ test.describe('The child’s name in Add together', () => {
       expect(name.width).toBeGreaterThan(20);
       const panel = (await add.player('Star').boundingBox())!;
       expect(name.x + name.width).toBeLessThanOrEqual(panel.x + panel.width);
+    });
+  }
+});
+
+test.describe('The child’s name on the check game’s results', () => {
+  test('Given the name Maya, when the results are shown, then the title is “Look what you can do, Maya!” and the recording is the line without the name', async ({
+    page,
+    spoken,
+  }) => {
+    const check = new CheckGamePage(page);
+    await check.openWithStored('name', JSON.stringify('Maya'));
+    await check.openPractised(['which-is-bigger', 'rhyme-time']);
+    await check.play();
+
+    await expect(check.resultsTitle).toHaveText('Look what you can do, Maya!');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Look what you can do, Maya!');
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-5)[0])
+      .toBe('/recordings/check/look-what-you-can-do.wav');
+    expect((await spoken.recordings()).join(' ')).not.toMatch(/maya/i);
+  });
+
+  test('Given no name, when the results are shown, then the title is “Look what you can do!”', async ({
+    page,
+  }) => {
+    const check = new CheckGamePage(page);
+    await check.openPractised(['which-is-bigger']);
+    await check.play();
+
+    await expect(check.resultsTitle).toHaveText('Look what you can do!');
+  });
+
+  for (const [width, height] of [
+    [320, 568],
+    [640, 360],
+  ] as const) {
+    test(`Given the longest name at ${width} x ${height}, when the results are shown, then the title wraps and nothing scrolls`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const check = new CheckGamePage(page);
+      await check.openWithStored('name', JSON.stringify('Wolfgang-Maximilian'));
+      await check.openPractised(['which-is-bigger', 'rhyme-time']);
+      await check.play();
+
+      await expect(check.resultsTitle).toHaveText('Look what you can do, Wolfgang-Maximilian!');
+      expect(await check.scrolls()).toBe(false);
     });
   }
 });

@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import {
   ASSET_PRELOADER,
   AUDIO_PLAYER,
+  CHILD_NAME_STORE,
   CLOCK,
   PROGRESS_STORE,
   RANDOM_SOURCE,
@@ -44,6 +45,7 @@ import {
   type CheckResults,
 } from '@pibbo/domain';
 import { BrowserAssetPreloader } from '../../browser/browser-asset-preloader';
+import { BrowserChildNameStore } from '../../browser/browser-child-name-store';
 
 /** Praise lasts no more than this (L2-026 #3). */
 const PRAISE_MS = 1500;
@@ -59,13 +61,18 @@ const PRAISE_MS = 1500;
   styleUrl: './check-game.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Scoped to the game: its fetches end when the child leaves.
-  providers: [{ provide: ASSET_PRELOADER, useClass: BrowserAssetPreloader }],
+  providers: [
+    { provide: ASSET_PRELOADER, useClass: BrowserAssetPreloader },
+    { provide: CHILD_NAME_STORE, useClass: BrowserChildNameStore },
+  ],
 })
 export class CheckGame {
   private readonly audio = inject(AUDIO_PLAYER);
   private readonly clock = inject(CLOCK);
   private readonly random = inject(RANDOM_SOURCE);
   private readonly router = inject(Router);
+  /** The child's name a grown-up set, for the results' title, shown only (L2-041 #4). */
+  private readonly childName = inject(CHILD_NAME_STORE).read();
   private readonly preloader = inject(ASSET_PRELOADER);
   private readonly progress = inject(PROGRESS_STORE);
 
@@ -177,6 +184,7 @@ export class CheckGame {
       this.earned,
       ACTIVITY_CATALOGUE.activities,
       CHECK_GAME,
+      this.childName,
     );
     this.results.set(results);
     this.keep();

@@ -30,6 +30,23 @@ describe('checkResults', () => {
     ]);
   });
 
+  it('ends the title with the child’s name, shown only: the recording is the same', () => {
+    const asked = ['which-is-bigger'];
+    const results = checkResults(asked, asked, activities, CHECK_GAME, 'Maya');
+
+    expect(results.title).toBe('Look what you can do, Maya!');
+    expect(results.spoken[0]).toBe(CHECK_GAME.look.recording);
+  });
+
+  it('keeps the title as it is with no name, and when nothing was earned', () => {
+    expect(checkResults(['rhyme-time'], ['rhyme-time'], activities, CHECK_GAME, null).title).toBe(
+      'Look what you can do!',
+    );
+    expect(checkResults(['rhyme-time'], [], activities, CHECK_GAME, 'Maya').title).toBe(
+      'You played the check game!',
+    );
+  });
+
   it('leaves out a subject with nothing earned', () => {
     const results = checkResults(
       ['rhyme-time', 'which-is-bigger'],
