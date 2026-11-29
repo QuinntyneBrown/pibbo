@@ -407,30 +407,64 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .tally__number { font-family: var(--font-read); font-size: var(--font-size-8xl); font-weight: var(--font-weight-bold); line-height: 1; color: var(--color-count-strong); }
 
 
-/* ---------- Count and write ---------- */
-.track { display: grid; width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
-@media (min-width: 40rem) { .track { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .track { flex: 1; } }
-.track__cell {
-  display: flex; aspect-ratio: 1; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent); color: var(--color-fg-muted);
-  font-family: var(--font-read); font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold);
+/* ---------- Count and write to 20 (issue #280, ADR 0045) ---------- */
+/* The number track 1 to 20: five columns on a phone and beside the pad, ten across between.
+   Only the next number takes a touch; every cell that does is at least 60 px, 6 px apart.
+   While writing (below 64rem) it shrinks to a strip that takes no touches, so the pad fits. */
+.stage--track { gap: var(--space-4); }
+@media (min-width: 64rem) { .stage--track { flex-direction: row; justify-content: center; align-items: center; gap: var(--space-10); } }
+.track { --cell: var(--target-child); display: grid; flex: none; grid-template-columns: repeat(5, var(--cell)); grid-auto-rows: var(--cell); gap: var(--space-1-5); margin: 0; padding: 0; list-style: none; }
+@media (max-width: 22.49rem) { .track { grid-template-columns: repeat(4, var(--cell)); } }
+@media (min-width: 48rem) { .track { grid-template-columns: repeat(10, var(--cell)); } }
+@media (min-width: 64rem) { .track { --cell: var(--size-11); grid-template-columns: repeat(5, var(--cell)); } }
+@media (max-height: 30rem) and (min-width: 40rem) { .track { grid-template-columns: repeat(10, var(--cell)); gap: var(--space-1); } }
+@media (max-height: 30rem) and (min-width: 40rem) and (max-width: 43.99rem) { .track { grid-template-columns: repeat(7, var(--cell)); } }
+@media (max-width: 63.99rem) {
+  .track--small { --cell: var(--size-4); grid-template-columns: repeat(10, var(--cell)); gap: var(--space-1); }
+  .track--small .track__cell { border-radius: var(--radius-sm); font-size: var(--font-size-sm); }
+  .track--small .track__cell--next, .track--small .track__cell--target { box-shadow: none; }
+  .stage--track .write-pad--idle { display: none; }
 }
-@media (min-width: 40rem) { .track__cell { font-size: var(--font-size-3xl); } }
-.track__cell--done { background: var(--color-count-strong); color: var(--color-fg-on-strong); }
-.track__cell--next { background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 4px var(--color-count); }
-.track__cell--target { background: var(--color-surface); color: var(--color-count-strong); border: 3px dashed var(--color-count-strong); }
-.write-pad { position: relative; width: 100%; max-width: 24rem; flex: none; }
-.write-pad--idle { opacity: 0.5; }
-.write-pad__surface { display: block; width: 100%; border-radius: var(--radius-2xl); background: var(--color-surface); touch-action: none; }
-.write-pad__base { stroke: var(--color-border); stroke-width: 3; stroke-linecap: round; }
-.write-pad__guide { fill: none; stroke: var(--color-count-trace); stroke-width: 3; stroke-dasharray: 8 9; font-family: var(--font-read); font-weight: var(--font-weight-bold); font-size: 210px; }
-.write-pad__ink { fill: none; stroke: var(--color-count-strong); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.track__cell {
+  display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent); color: var(--color-fg-muted);
+  font-family: var(--font-read); font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); line-height: 1; touch-action: manipulation;
+}
+@media (min-width: 64rem) { .track__cell { font-size: var(--font-size-3xl); } }
+.track__cell:disabled { cursor: default; }
+.track__cell--later { opacity: 0.55; }
+.track__cell--done { background: var(--color-count-strong); color: var(--color-fg-on-strong); opacity: 1; }
+.track__cell--next { background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 4px var(--color-count), 0 var(--press-depth) 0 var(--color-depth); }
+.track__cell--target { background: var(--color-surface); color: var(--color-count-strong); outline: 3px dashed var(--color-count-strong); outline-offset: -3px; }
+.track__cell--target.track__cell--done { background: var(--color-count-strong); color: var(--color-fg-on-strong); outline-style: solid; }
+
+/* The write pad: a baseline, the numeral dotted, and the child's strokes. It takes one finger
+   at a time; rough strokes are enough (L2-004). Dimmed and still while the child counts. */
+.write-pad { display: flex; width: 100%; max-width: 30rem; flex: none; flex-direction: column; align-items: stretch; gap: var(--space-3); }
+@media (min-width: 64rem) { .write-pad { width: 26rem; } }
+.write-pad--idle { opacity: 0.45; }
+.write-pad__surface { display: block; width: 100%; aspect-ratio: 5 / 3; border-radius: var(--radius-2xl); background: var(--color-surface); box-shadow: inset 0 0 0 2px var(--color-border); touch-action: none; user-select: none; -webkit-user-select: none; }
+.write-pad--idle .write-pad__surface { pointer-events: none; }
+.write-pad__base { stroke: var(--color-border-strong); stroke-width: 1.5; stroke-linecap: round; }
+.write-pad__guide { fill: none; stroke: var(--color-count-trace); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; stroke-linejoin: round; }
+.write-pad__ink { fill: none; stroke: var(--color-count-strong); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; vector-effect: none; }
+.write-pad__ink--model { stroke: var(--color-success); }
 [data-theme="dark"] .write-pad__ink { stroke: var(--color-count); }
-.write-pad__clear {
-  position: absolute; right: var(--space-3); top: var(--space-3); display: flex; align-items: center; gap: var(--space-1-5);
-  height: var(--size-7); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: var(--color-bg);
-  color: var(--color-fg-muted); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold);
+[data-theme="dark"] .write-pad__ink--model { stroke: var(--color-success-fg); }
+.write-pad__tools { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-targets); }
+.write-pad__keys { display: inline-flex; align-items: center; justify-content: center; width: var(--target-child); height: var(--target-child); padding: 0; border: 0; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 2px var(--color-border); touch-action: manipulation; }
+.write-pad__clear { height: var(--target-child); padding: 0 var(--space-5); border: 0; background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 2px var(--color-border); touch-action: manipulation; }
+.write-pad__clear:disabled { visibility: hidden; }
+.write-pad__keys:disabled { opacity: 0.45; }
+.digit-pad__write { display: inline-flex; align-items: center; justify-content: center; width: var(--target-child); height: var(--target-child); margin-right: var(--space-2); padding: 0; border: 0; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-fg); box-shadow: inset 0 0 0 2px var(--color-border); touch-action: manipulation; }
+.digit-pad__write:disabled { visibility: hidden; }
+/* A phone on its side: the small track, the pad and the pad's buttons side by side. */
+@media (max-height: 30rem) {
+  .stage--track { flex-direction: row; align-items: center; justify-content: center; gap: var(--space-3); }
+  .track--small { grid-template-columns: repeat(5, var(--cell)); }
+  .stage--write .write-pad { flex-direction: row; width: auto; max-width: none; align-items: center; }
+  .stage--write .write-pad__surface { width: auto; height: 8.5rem; }
+  .stage--write .write-pad__tools { flex-direction: column-reverse; }
 }
 
 /* ---------- Which is bigger ---------- */
@@ -1160,24 +1194,10 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .placeholder__home { min-height: var(--target-child); min-width: var(--size-12); }
 
 /* Count and write (journey 5): ten-frames of things, and the digit pad that writes the numeral. */
-.tenframes { --cell: clamp(var(--target-child), calc((100vw - 2 * var(--layout-margin) - 6 * var(--space-1-5)) / 5), var(--size-11)); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
-@media (min-width: 64rem) { .tenframes { flex-direction: row; } }
-.tenframes--small { --cell: var(--size-4); flex-direction: row; }
-.tenframe { display: grid; grid-template-columns: repeat(5, var(--cell)); grid-auto-rows: var(--cell); gap: var(--space-1-5); padding: var(--space-1-5); border-radius: var(--radius-lg); background: var(--color-count-soft); }
-.tenframes--small .tenframe { gap: var(--space-0-5); padding: var(--space-0-5); border-radius: var(--radius-sm); }
-.tenframe__cell { border-radius: var(--radius-md); box-shadow: inset 0 0 0 2px var(--color-border); }
-.tenframes--small .tenframe__cell { border-radius: var(--radius-full); }
-.tenframe__thing { container-type: inline-size; position: relative; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--color-surface); touch-action: manipulation; }
-.tenframe__thing .picture { display: block; width: 100%; height: 100%; pointer-events: none; }
-.tenframe__thing--counted .picture { opacity: 0.6; }
-.tenframes--small .tenframe__thing { border-radius: var(--radius-full); }
-.tenframes--small .tenframe__thing .picture { opacity: 1; border-radius: var(--radius-full); }
-.tenframe__badge { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; justify-content: center; width: 60%; height: 60%; border-radius: var(--radius-full); background: var(--color-count-strong); color: var(--color-fg-on-strong); box-shadow: 0 0 0 3px var(--color-surface); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); translate: -50% -50%; }
-.tenframes--small .tenframe__badge { display: none; }
 
 /* The stamp shares a small tile with the toy it identifies. */
 @container (max-width: 7rem) {
-  .rug__badge, .tenframe__badge {
+  .rug__badge {
     inset: auto var(--space-0-5) var(--space-0-5) auto;
     translate: none;
     width: clamp(1.5rem, 38cqi, 2.25rem);
@@ -1188,7 +1208,7 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rug__badge--new, .tenframe__badge--new { animation: count-stamp 180ms var(--ease-out-quint); }
+  .rug__badge--new { animation: count-stamp 180ms var(--ease-out-quint); }
   @keyframes count-stamp { from { scale: 0.6; opacity: 0; } to { scale: 1; opacity: 1; } }
 }
 
@@ -1341,10 +1361,8 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   .story__word { padding-inline: var(--space-1); }
 }
 @media (orientation: landscape) and (min-width: 32rem) and (max-height: 30rem) {
-  .stage--writing, .tenframes { flex-direction: row; }
+  .stage--writing { flex-direction: row; }
   .stage--writing { justify-content: center; gap: var(--space-4); }
-  .tenframes:not(.tenframes--small) { --cell: var(--target-child); }
-  .tenframes--small { flex-direction: column; }
   .digit-pad { flex-direction: row; }
   .digit-pad__keys { grid-template-columns: repeat(5, var(--target-child)); grid-auto-rows: var(--target-child); }
   .digit-pad__key { height: var(--target-child); }
@@ -1417,9 +1435,6 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 }
 
 @media (max-width: 22rem) and (orientation: portrait) {
-  .shell__game:has(.tenframes) { padding-inline: var(--space-1); }
-  .tenframes:not(.tenframes--small) { --cell: var(--target-child); }
-  .tenframe { gap: var(--space-0-5); padding: var(--space-0-5); }
   .player { padding: var(--space-2); }
   .player__name { flex-wrap: wrap; justify-content: center; gap: var(--space-1); }
   .player__name .turn { width: var(--size-5); height: var(--size-5); }
@@ -1441,8 +1456,6 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   .stage--writing .digit-pad__keys { column-gap: var(--space-1); }
   .stage--writing .digit-pad__slots { gap: var(--space-1); flex-wrap: wrap; max-width: 8rem; justify-content: center; }
   .stage--writing .digit-pad__clear { margin-left: 0; }
-  .stage--writing .tenframes { gap: var(--space-1); }
-  .stage--writing .tenframe { padding: var(--space-0-5); gap: var(--space-0-5); }
   .sum-row { flex-direction: row; gap: var(--space-3); }
   .player { padding: var(--space-2); }
   .stage:has(.players) { gap: var(--space-2); }
@@ -1470,12 +1483,6 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   .shell__game:has(.rug) { padding-block: 0; }
   .shell:has(.rug) .answer-bar { padding-block: 0; border-top-width: 1px; }
   .shell:has(.rug) .shell__top, .shell:has(.rug) .shell__ask { padding-block: 0; }
-  .shell:has(.tenframes:not(.tenframes--small)) { grid-template-rows: auto 1fr; grid-template-columns: 7rem 1fr 8rem; }
-  .shell:has(.tenframes:not(.tenframes--small)) .shell__ask { grid-column: 2 / -1; padding-block: 0; }
-  .shell:has(.tenframes:not(.tenframes--small)) .shell__game { grid-column: 1 / 3; padding-block: 0; }
-  .shell:has(.tenframes:not(.tenframes--small)) .answer-bar { grid-column: 3; align-self: end; border: 0; }
-  .shell:has(.tenframes:not(.tenframes--small)) .shell__top { padding-block: 0; }
-  .stage--writing .tenframes:not(.tenframes--small) { flex-direction: column; gap: var(--space-0-5); }
   .launch { height: 11rem; }
   .stage:has(.before) { grid-template-columns: 1fr auto; row-gap: var(--space-1); }
   .stage:has(.before) .before { padding-block: 0; }
@@ -1595,7 +1602,6 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   .stage--writing .digit-pad__keys { grid-area: 1 / 2 / 3 / 3; }
   .stage--writing .digit-pad__slots { flex-wrap: nowrap; max-width: none; }
   .stage--writing .digit-pad__slot { height: var(--target-child); }
-  .stage--writing .tenframes--small { flex-direction: row; --cell: var(--size-2); }
 }
 
 @media (orientation: landscape) and (min-width: 35.5rem) and (max-width: 44rem) and (max-height: 30rem) {
@@ -1656,7 +1662,7 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 
 /* Compact layouts bring controls close to the viewport. Keep the keyboard ring in view. */
 @media (orientation: portrait) and (max-width: 39.99rem) and (max-height: 52rem) {
-  :is(.lesson__top .chunky, .shell__top .chunky, .tenframe__thing, .digit-pad__key):focus-visible {
+  :is(.lesson__top .chunky, .shell__top .chunky, .track__cell, .digit-pad__key):focus-visible {
     outline-offset: 0;
   }
   .story__word:focus-visible { outline-offset: calc(-1 * var(--stroke-focus)); }
@@ -1680,7 +1686,6 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   .stage:has(.dance) .chant { gap: var(--space-1); }
   .stage:has(.dance) .chant__beat { width: var(--size-6); height: var(--size-6); }
   .stage:has(.dance) .pibbo { width: var(--size-12); height: var(--size-12); }
-  .tenframes:not(.tenframes--small) { --cell: var(--target-child); }
   .stage:has(> .rug) { display: grid; grid-template-columns: minmax(17rem, 3fr) minmax(0, 2fr); align-items: center; gap: var(--space-2); }
   .stage:has(> .rug) .rug { justify-self: center; }
   .rug__toy { min-width: var(--target-child); }
@@ -1726,7 +1731,7 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   .round-btn { border: 2px solid ButtonText; }
   .round-btn:disabled { opacity: 1; border-color: GrayText; }
   .sum__answer { outline: 1px solid CanvasText; outline-offset: -1px; }
-  .ten-frame__cell, .tenframe__cell { border: 1px solid CanvasText; }
+  .ten-frame__cell { border: 1px solid CanvasText; }
   .digit-pad__slot { outline: 2px solid CanvasText; outline-offset: -2px; }
   .digit-pad__slot--answer { outline: 4px double CanvasText; outline-offset: -4px; }
   .game-card__glyph { border-bottom: 2px solid CanvasText; }
@@ -1756,7 +1761,7 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
   .rhyme-target { outline: 2px solid CanvasText; outline-offset: -2px; }
   .word-card__tick { border: 2px solid ButtonText; }
   .pair:disabled[data-partner]::after { forced-color-adjust: none; background: CanvasText; }
-  .rug__badge, .tenframe__badge { border: 2px solid CanvasText; }
+  .rug__badge { border: 2px solid CanvasText; }
   .numeral.numeral--answer { border: 4px double Highlight; }
   .bubble { outline: 1px solid CanvasText; outline-offset: -1px; }
   .hear { border: 2px solid ButtonText; }
@@ -1823,7 +1828,7 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 }
 
 @media (orientation: portrait) {
-  .shell:has(.answer-bar__message, .pairs, .compare, .countdown, .number-line, .rug, .tenframes, .spot, .tiles, .players, .dance) { container: activity / inline-size; }
+  .shell:has(.answer-bar__message, .pairs, .compare, .countdown, .number-line, .rug, .track, .spot, .tiles, .players, .dance) { container: activity / inline-size; }
 }
 @container activity (max-width: 14rem) {
   .answer-bar:has(.answer-bar__message) { flex-direction: column; align-items: stretch; max-width: 100vw; }
@@ -1885,13 +1890,6 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 
 @container activity (max-width: 14rem) {
   .stage > .rug { min-width: 0; max-width: 100%; }
-  .shell__game:has(.tenframes:not(.tenframes--small)) { padding-inline: 2px; }
-  .stage--writing .tenframes { width: 100%; flex-direction: column; }
-  .stage--writing .tenframe { gap: 2px; padding: 2px; }
-  .stage--writing .tenframes:not(.tenframes--small) .tenframe {
-    width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: auto;
-  }
-  .stage--writing .tenframe > * { aspect-ratio: 1; }
   .stage--writing .digit-pad { width: 100%; }
   .stage--writing .digit-pad__slots { width: 100%; justify-content: center; gap: var(--space-1); }
   .stage--writing .digit-pad__slot, .stage--writing .digit-pad__clear {
