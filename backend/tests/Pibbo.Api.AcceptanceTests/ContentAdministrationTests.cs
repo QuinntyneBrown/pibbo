@@ -140,8 +140,8 @@ public sealed class ContentAdministrationTests : IDisposable
     {
         // The declared type is never trusted: each of these says it is something it is not.
         { "/recordings/words/cat.mp3", SampleFiles.Wav(), "audio/mpeg" },
-        { "/recordings/words/cat.wav", SampleFiles.Wav(), "audio/wav" },
-        { "/pictures/words/cat.jpg", SampleFiles.Jpeg(), "image/jpeg" },
+        { "/recordings/words/cat.wav", SampleFiles.Mp3(), "audio/wav" },
+        { "/pictures/words/cat.jpg", SampleFiles.Png(), "image/jpeg" },
         { "/pictures/words/cat.webp", SampleFiles.Png(), "image/webp" },
         { "/recordings/words/cat.mp3", Encoding.UTF8.GetBytes("just some text"), "audio/mpeg" },
         { "/pictures/words/upload.svg", Encoding.UTF8.GetBytes("<html><body>not a picture</body></html>"), "image/svg+xml" },

@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Pibbo.Api.AcceptanceTests/Pibbo.Api.AcceptanceTests.csproj" />
+    <Project Path="tests/Pibbo.Domain.Tests/Pibbo.Domain.Tests.csproj" />
   </Folder>
 </Solution>

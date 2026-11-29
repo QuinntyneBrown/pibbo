@@ -11,11 +11,17 @@ public sealed record MediaType(string ContentType, string Extension, string Fold
     public static readonly MediaType Ogg = new("audio/ogg", "ogg", AssetPath.Recordings, Megabyte);
     public static readonly MediaType Webp = new("image/webp", "webp", AssetPath.Pictures, 2 * Megabyte);
     public static readonly MediaType Svg = new("image/svg+xml", "svg", AssetPath.Pictures, 2 * Megabyte);
+    public static readonly MediaType Wav = new("audio/wav", "wav", AssetPath.Recordings, Megabyte);
+    public static readonly MediaType Jpeg = new("image/jpeg", "jpg", AssetPath.Pictures, 2 * Megabyte);
 
     /// <summary>The largest file any kind allows. Nothing past it is read.</summary>
     public const int MaxUploadBytes = 2 * Megabyte;
 
-    public static IReadOnlyList<MediaType> All { get; } = [Mpeg, Ogg, Webp, Svg];
+    public static IReadOnlyList<MediaType> All { get; } = [Mpeg, Ogg, Wav, Webp, Svg, Jpeg];
+
+    /// <summary>The type a path's extension names, or null. Extensions are lowercase, as paths are.</summary>
+    public static MediaType? ForExtension(string extension) =>
+        All.FirstOrDefault(type => string.Equals(type.Extension, extension, StringComparison.Ordinal));
 
     public bool FitsPath(string path) =>
         path.StartsWith($"/{Folder}/", StringComparison.Ordinal) && AssetPath.ExtensionOf(path) == Extension;
@@ -36,6 +42,16 @@ public sealed record MediaType(string ContentType, string Extension, string Fold
         if (bytes.Length >= 12 && bytes.StartsWith("RIFF"u8) && bytes[8..12].SequenceEqual("WEBP"u8))
         {
             return Webp;
+        }
+
+        if (bytes.Length >= 12 && bytes.StartsWith("RIFF"u8) && bytes[8..12].SequenceEqual("WAVE"u8))
+        {
+            return Wav;
+        }
+
+        if (bytes.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF]))
+        {
+            return Jpeg;
         }
 
         return LooksLikeSvg(bytes) ? Svg : null;

@@ -89,7 +89,9 @@ form).
 ### Text
 
 The allow-list is letters, digits, spaces and `' ’ ‘ “ ” - – — ? ! . , : ; … + _ ♪ / ·` and
-nothing else: nothing markup, a template or a script needs (`L2-031` #4). A `template` may also
+nothing else: nothing markup, a template or a script needs (`L2-031` #4). Text is in Unicode
+normal form C, so a letter with an accent is one character (`ā`), and a combining mark, an
+invisible character or half of a surrogate pair is refused. A `template` may also
 hold `{name}` slots; each name is `^[a-z][A-Za-z0-9]{0,31}$` and must be in `slots`. Text never
 begins or ends with a space.
 
@@ -110,7 +112,14 @@ begins or ends with a space.
 
 ## Content rules
 
-A rule is a small, tested piece of the domain that a kind turns on by name. An unknown rule, or
+A rule is a small, tested piece of the domain that a kind turns on by name. A kind may turn the
+same rule on more than once (Count and write needs two ranges of numbers recorded).
+
+A rule's options name fields by path: field names joined by dots, from the body. A path steps
+into every item of a list and every value of a map it meets, so `themes.words` is every word of
+every theme. Where a rule reads a word, the value is the word itself, or an object whose `word`
+or `text` is the word: `sentence-tiles` reads a sentence's `text`, `words` and `extra`, and
+`rhyme-endings` a set's `target`, `end`, `rhymes` and `others`. An unknown rule, or
 one whose options do not fit, makes the kind not well formed (`L2-040` #1).
 
 | `rule` | Options | Checks |
@@ -137,6 +146,12 @@ one whose options do not fit, makes the kind not well formed (`L2-040` #1).
 | `lessons` | `lessons` | The guided lessons and their lines. |
 | `check-game` | `check-game` | The check game's lines and limits. |
 | one per activity | the activity's kind | Everything one activity's rounds use: its numbers or words, its lines, its limits. |
+
+## Limits on any document
+
+A body is at most 16 levels deep and 5,000 values; with its embedded references filled in, at
+most 100,000. A `pattern` is at most 200 characters and runs without backtracking. Past a limit
+the document is refused with a problem; the service never stops or slows for it.
 
 ## What is served
 
