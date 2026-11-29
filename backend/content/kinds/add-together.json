@@ -1,0 +1,61 @@
+{
+  "kind": "add-together",
+  "title": "Add together",
+  "description": "Two players, a star and a moon, take turns adding things to a pond on one device, then choose the numeral for how many there are altogether.",
+  "activity": true,
+  "fields": {
+    "most": {
+      "type": "integer",
+      "title": "The most things one player may add",
+      "help": "Up to 5: the two ponds are drawn for 5 and 5 side by side. Every number up to twice this and one more is said, so each needs a recording in Numbers.",
+      "min": 1,
+      "max": 5
+    },
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "thing": {
+      "type": "ref",
+      "title": "The thing the players add",
+      "help": "The turn lines and the retry line name it in their words and recordings: change them together.",
+      "to": "things#things",
+      "embed": true,
+      "keyAs": "kind",
+      "pick": ["name", "picture"]
+    },
+    "turns": {
+      "type": "object",
+      "title": "Whose turn it is",
+      "help": "Said and shown when the player's turn starts. A player is a symbol and a colour, never a name.",
+      "fields": {
+        "star": { "use": "instruction", "title": "The star's turn" },
+        "moon": { "use": "instruction", "title": "The moon's turn" }
+      }
+    },
+    "ask": { "use": "instruction", "title": "Asking how many there are altogether" },
+    "retry": {
+      "use": "line",
+      "title": "After a wrong total",
+      "help": "Said after every thing is counted aloud from 1 to the total."
+    },
+    "and": { "use": "line", "title": "The word between the two sets" },
+    "make": { "use": "line", "title": "The word before the total" },
+    "teamwork": { "use": "line", "title": "Praise for both players, after the total" },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 },
+        "right": {
+          "type": "object",
+          "title": "When the players choose the right total",
+          "help": "{star} and {moon} are how many each player added and {total} how many altogether.",
+          "fields": {
+            "text": { "type": "template", "slots": ["star", "moon", "total"], "max": 60 },
+            "say": { "use": "say" }
+          }
+        }
+      }
+    }
+  },
+  "rules": [{ "rule": "numbers-recorded", "from": 1, "to": { "field": "most", "times": 2, "plus": 1 } }]
+}

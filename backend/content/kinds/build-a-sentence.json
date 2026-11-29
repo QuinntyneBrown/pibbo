@@ -1,0 +1,105 @@
+{
+  "kind": "build-a-sentence",
+  "title": "Build a sentence",
+  "description": "The child touches word tiles to put the words of a short sentence in order on a strip, then checks it.",
+  "activity": true,
+  "definitions": {
+    "tile": {
+      "type": "object",
+      "title": "A word tile: the word as drawn, and the recording that says it",
+      "fields": {
+        "text": {
+          "type": "text",
+          "max": 8,
+          "pattern": "^[A-Za-z]+[.]?$",
+          "title": "The word as drawn",
+          "help": "One word, with its capital letter or full stop when the sentence has one there."
+        },
+        "recording": { "type": "recording", "title": "The word alone" }
+      }
+    }
+  },
+  "fields": {
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "ask": {
+      "use": "line",
+      "title": "The instruction",
+      "help": "Shown and said when a round starts, drawn as a question."
+    },
+    "praise": {
+      "use": "line",
+      "title": "Praise",
+      "help": "Said after the sentence, and shown after it in quotes, when the strip holds the sentence in order."
+    },
+    "hint": { "use": "line", "title": "After a wrong Check", "help": "Shown and said with Try again." },
+    "listen": {
+      "use": "line",
+      "title": "Before the answer",
+      "help": "Shown and said before the sentence when Pibbo shows it after the third wrong Check."
+    },
+    "sentences": {
+      "type": "list",
+      "title": "The sentences a round draws from",
+      "help": "At least two: a round is never the one just played, and the check game offers another sentence's last word.",
+      "min": 2,
+      "max": 20,
+      "unique": "text",
+      "of": {
+        "type": "object",
+        "fields": {
+          "text": {
+            "type": "text",
+            "max": 44,
+            "title": "The sentence",
+            "help": "Its tiles joined by spaces."
+          },
+          "words": {
+            "type": "list",
+            "title": "Its tiles, in order",
+            "help": "The first starts with a capital letter and the last ends with a full stop.",
+            "min": 3,
+            "max": 5,
+            "unique": "text",
+            "of": { "use": "tile" }
+          },
+          "extra": { "use": "tile", "title": "The word that does not belong" },
+          "picture": { "type": "picture", "title": "The picture the sentence tells about" },
+          "alt": { "type": "text", "max": 48, "title": "The picture's text alternative" },
+          "recording": { "type": "recording", "title": "The whole sentence" }
+        }
+      }
+    },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 },
+        "askPicture": {
+          "type": "choice",
+          "of": ["tap", "ask"],
+          "title": "How the instruction is drawn"
+        },
+        "right": {
+          "type": "object",
+          "title": "When the strip holds the sentence in order",
+          "help": "{sentence} is the sentence.",
+          "fields": {
+            "text": { "type": "template", "slots": ["sentence"], "max": 48 },
+            "say": { "use": "say" }
+          }
+        },
+        "modelled": {
+          "type": "object",
+          "title": "When Pibbo shows the answer",
+          "help": "{sentence} is the sentence.",
+          "fields": {
+            "text": { "type": "template", "slots": ["sentence"], "max": 48 },
+            "say": { "use": "say" }
+          }
+        }
+      }
+    }
+  },
+  "rules": [{ "rule": "sentence-tiles", "sentences": "sentences" }]
+}

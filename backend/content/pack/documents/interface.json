@@ -1,0 +1,234 @@
+{
+  "id": "interface",
+  "kind": "interface",
+  "body": {
+    "app": {
+      "pageTitle": "Pibbo",
+      "skipLink": "Skip to the game"
+    },
+    "home": {
+      "heading": "Choose an activity",
+      "groups": "Groups"
+    },
+    "checkGame": {
+      "title": "What do I know?",
+      "picturesToCount": "{thing} pictures to count",
+      "sumPictures": "{first} and {second} {thing} pictures",
+      "rhymesWith": "{ask} “{word}”?",
+      "theSound": "the sound {sound}",
+      "bigLetter": "big {letter}",
+      "findWord": "{ask} “{word}”.",
+      "theSentence": "the sentence {start}",
+      "sentenceStart": "{start} …"
+    },
+    "lesson": {
+      "back": "Back home",
+      "upNext": {
+        "text": "{upNext} {name}",
+        "say": [
+          {
+            "slot": "upNext"
+          },
+          {
+            "slot": "name"
+          }
+        ]
+      },
+      "play": "Play game {number}",
+      "finished": "Back home"
+    },
+    "grownUp": {
+      "gateTask": "Touch {first}, {second}, {third} in order.",
+      "back": "Back to Pibbo",
+      "title": "For grown-ups",
+      "volume": "Volume",
+      "quiet": "Quiet",
+      "medium": "Medium",
+      "loud": "Loud",
+      "progress": "Progress",
+      "progressText": [
+        "Pibbo remembers, on this device only,",
+        "which activities were played and what the last check game found.",
+        "Nothing is sent anywhere."
+      ],
+      "clear": "Clear progress",
+      "confirmTitle": "Clear progress?",
+      "confirmText": [
+        "This erases what Pibbo remembers on this device:",
+        "which activities were played and what the check game found.",
+        "It cannot be undone.",
+        "The volume stays as it is."
+      ],
+      "keep": "Keep it",
+      "confirmClear": "Clear progress",
+      "cleared": "Progress cleared.",
+      "about": "About Pibbo",
+      "aboutWhat": [
+        "Pibbo helps young children learn to count and to sound out words.",
+        "A child cannot yet read, so everything is spoken as well as shown."
+      ],
+      "aboutPrivacy": [
+        "Pibbo has no accounts, adverts, purchases, chat, notifications or tracking,",
+        "and asks for no microphone, camera or location.",
+        "Everything it keeps stays on this device."
+      ]
+    },
+    "parts": {
+      "activityPicture": {
+        "needsInternet": "{name}, needs the internet"
+      },
+      "answerBar": {
+        "check": "Check",
+        "next": "Next",
+        "tryAgain": "Try again",
+        "done": "Done"
+      },
+      "checkQuestion": {
+        "choices": "Choices"
+      },
+      "compare": {
+        "oneDot": "{number}, {number} dot",
+        "dots": "{number}, {number} dots"
+      },
+      "countSet": {
+        "rug": "The rug, {count} toys",
+        "counted": "Toy counted as {number}",
+        "countThis": "Count this {thing}"
+      },
+      "countdown": {
+        "track": "Counting down from {start}",
+        "notYet": "not yet",
+        "choices": "What comes next?",
+        "blastOff": "The rocket blasts off",
+        "rising": "The rocket rises one notch for each number, {steps} so far"
+      },
+      "dance": {
+        "dancing": "Pibbo dancing",
+        "resting": "Pibbo",
+        "numbers": "Numbers 1 to {last}",
+        "start": "Start the music",
+        "pause": "Pause",
+        "keepDancing": "Keep dancing",
+        "speed": "Speed"
+      },
+      "digitPad": {
+        "write": "Write how many",
+        "clear": "Clear",
+        "wrote": "You wrote {number}",
+        "nothing": "Nothing written yet"
+      },
+      "earnedPictures": {
+        "home": "Home"
+      },
+      "gate": {
+        "close": "Back to Pibbo",
+        "title": "For grown-ups",
+        "touched": "{touched} of {length} touched",
+        "keys": "Numbers",
+        "note": "A wrong number goes back to Pibbo."
+      },
+      "grownUpEntry": {
+        "label": "For grown-ups"
+      },
+      "lessonPath": {
+        "oneGame": "One game in order",
+        "games": "{count} games in order",
+        "game": "Game {number}",
+        "stepDone": "{number}. {name}, done",
+        "stepNow": "{number}. {name}, play now",
+        "stepLater": "{number}. {name}, not yet"
+      },
+      "numberLine": {
+        "countBy": "Count by",
+        "by": "By {step}s",
+        "line": "Number line counting by {step}: {said}",
+        "choices": "Where do we land next?"
+      },
+      "pairs": {
+        "big": "Big",
+        "small": "Small",
+        "letters": "Letters",
+        "sounds": "Sounds",
+        "bigLetter": "Big {letter}",
+        "letter": "Letter {letter}",
+        "smallLetter": "Small {letter}",
+        "sound": "The sound {sound}, as in {word}",
+        "matched": "{label}, matched"
+      },
+      "pibbo": {
+        "label": "Pibbo"
+      },
+      "picturePick": {
+        "pictures": "Pictures"
+      },
+      "progressBar": {
+        "label": "Game progress"
+      },
+      "roundShell": {
+        "leave": "Leave game",
+        "hear": "Hear it again"
+      },
+      "sentenceBuilder": {
+        "sentence": "Your sentence",
+        "takeBack": "Take back {word}",
+        "empty": "Tap words to build your sentence",
+        "words": "Words",
+        "used": "{word}, used"
+      },
+      "spellBoxes": {
+        "boxes": "One box for each sound",
+        "remove": "Remove {letters}",
+        "empty": "Empty box for sound {number}",
+        "hear": "Hear sound {number}",
+        "letters": "Letters"
+      },
+      "spot": {
+        "found": "Found",
+        "count": "{count} of {total} found",
+        "wordFound": "{word}, found"
+      },
+      "tally": {
+        "counted": "Counted",
+        "howMany": "How many?"
+      },
+      "tenframes": {
+        "frames": "The ten-frames, {count} toys",
+        "counted": "Toy counted as {number}",
+        "countThis": "Count this {thing}"
+      },
+      "turnSets": {
+        "star": "Star",
+        "moon": "Moon",
+        "adds": "adds {count}",
+        "turn": "{player}’s turn",
+        "takeAway": "{player} takes one away",
+        "addOne": "{player} adds one",
+        "altogether": "How many altogether?"
+      },
+      "wordPictures": {
+        "words": "Words",
+        "pictures": "Pictures",
+        "pictureOfA": "Picture of a {word}",
+        "pictureOfAn": "Picture of an {word}",
+        "matched": "{label}, matched"
+      },
+      "wordTiles": {
+        "tiles": "The sounds in the word",
+        "says": "{letters}, says {sound}",
+        "tapToHear": "{letters}, tap to hear it",
+        "changed": "{letters}, changed by the quiet e",
+        "e": "e",
+        "quiet": "quiet",
+        "addE": "e, tap to add a quiet e",
+        "takeE": "e, quiet, tap to take it away",
+        "quietE": "e, quiet",
+        "firstTwo": "The first two sounds",
+        "choice": "{first} and {second}",
+        "readFast": "Read it fast"
+      },
+      "wordmark": {
+        "label": "Pibbo"
+      }
+    }
+  }
+}

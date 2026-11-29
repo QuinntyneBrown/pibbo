@@ -1,0 +1,45 @@
+{
+  "kind": "big-and-small-letters",
+  "title": "Big and small letters",
+  "description": "Big letters in one column and their small letters in another, in a different order; the child touches a big letter, then its small letter.",
+  "activity": true,
+  "fields": {
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "pairs": {
+      "type": "list",
+      "title": "The pairs a round shows",
+      "help": "Two to four: a matched pair takes one of four colours, and the screen draws four rows. Every round shows all of them; the big letters in this order, the small ones shuffled. A small letter says its sound, never its name.",
+      "min": 2,
+      "max": 4,
+      "unique": "sound",
+      "of": {
+        "type": "object",
+        "fields": {
+          "big": {
+            "type": "text",
+            "title": "The big letter",
+            "help": "The capital of the small letter's letter, written here: the app never makes a capital itself.",
+            "max": 1,
+            "pattern": "^[A-Z]$"
+          },
+          "sound": {
+            "type": "ref",
+            "title": "The small letter: a one-letter sound",
+            "to": "lexicon#sounds",
+            "embed": true
+          }
+        }
+      }
+    },
+    "instruction": { "use": "instruction", "title": "Asking the child to match the letters" },
+    "praise": { "use": "line", "title": "Praise, once every pair is matched" },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 }
+      }
+    }
+  }
+}

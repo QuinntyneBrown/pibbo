@@ -1,0 +1,1023 @@
+{
+  "kind": "interface",
+  "title": "Interface text",
+  "description": "The words on a screen that are no activity's own: titles, labels on controls, what assistive technology announces, and lines put together around a number or a word.",
+  "singleton": "interface",
+  "definitions": {
+    "label": {
+      "type": "text",
+      "max": 24,
+      "title": "A word or two on a button, a switch or above a part"
+    },
+    "shown": {
+      "type": "text",
+      "max": 40,
+      "title": "A short line shown on the screen"
+    },
+    "announced": {
+      "type": "text",
+      "max": 80,
+      "title": "Heard by assistive technology, not shown"
+    },
+    "paragraph": {
+      "type": "list",
+      "min": 1,
+      "max": 4,
+      "title": "A paragraph for a grown-up",
+      "help": "Shown as one paragraph: the parts in order, joined by a space.",
+      "of": {
+        "type": "text"
+      }
+    }
+  },
+  "fields": {
+    "app": {
+      "type": "object",
+      "title": "The app shell, on every screen",
+      "fields": {
+        "pageTitle": {
+          "use": "shown",
+          "title": "The browser tab's title"
+        },
+        "skipLink": {
+          "use": "shown",
+          "title": "The skip link a keyboard user meets first"
+        }
+      }
+    },
+    "home": {
+      "type": "object",
+      "title": "Home",
+      "fields": {
+        "heading": {
+          "use": "announced",
+          "title": "Home's heading, heard but not shown"
+        },
+        "groups": {
+          "use": "announced",
+          "title": "What the group switch is called to a screen reader"
+        }
+      }
+    },
+    "checkGame": {
+      "type": "object",
+      "title": "The check game",
+      "fields": {
+        "title": {
+          "use": "announced",
+          "title": "The check game's heading, heard but not shown"
+        },
+        "picturesToCount": {
+          "type": "template",
+          "slots": [
+            "thing"
+          ],
+          "max": 80,
+          "title": "Heard for the pictures of a how-many question"
+        },
+        "sumPictures": {
+          "type": "template",
+          "slots": [
+            "first",
+            "second",
+            "thing"
+          ],
+          "max": 80,
+          "title": "Heard for the two sets of an add-together question"
+        },
+        "rhymesWith": {
+          "type": "template",
+          "slots": [
+            "ask",
+            "word"
+          ],
+          "max": 80,
+          "title": "The rhyme question: the check game's line, then the word"
+        },
+        "theSound": {
+          "type": "template",
+          "slots": [
+            "sound"
+          ],
+          "max": 80,
+          "title": "Heard for the sound shown in a letter-sound question"
+        },
+        "bigLetter": {
+          "type": "template",
+          "slots": [
+            "letter"
+          ],
+          "max": 80,
+          "title": "Heard for the big letter shown in a letter-form question"
+        },
+        "findWord": {
+          "type": "template",
+          "slots": [
+            "ask",
+            "word"
+          ],
+          "max": 80,
+          "title": "The find-the-word question: the check game's line, then the word"
+        },
+        "theSentence": {
+          "type": "template",
+          "slots": [
+            "start"
+          ],
+          "max": 80,
+          "title": "Heard for the start of a sentence in a what-comes-next question"
+        },
+        "sentenceStart": {
+          "type": "template",
+          "slots": [
+            "start"
+          ],
+          "max": 80,
+          "title": "Shown for the start of a sentence in a what-comes-next question"
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "title": "A guided lesson",
+      "fields": {
+        "back": {
+          "use": "announced",
+          "title": "The back button at the top, heard"
+        },
+        "upNext": {
+          "type": "object",
+          "title": "Under the path: the lessons' up-next line, then the next game's name",
+          "fields": {
+            "text": {
+              "type": "template",
+              "slots": [
+                "upNext",
+                "name"
+              ],
+              "max": 80
+            },
+            "say": {
+              "use": "say"
+            }
+          }
+        },
+        "play": {
+          "type": "template",
+          "slots": [
+            "number"
+          ],
+          "max": 24,
+          "title": "The button that plays the next game"
+        },
+        "finished": {
+          "use": "label",
+          "title": "The button shown once the lesson is done"
+        }
+      }
+    },
+    "grownUp": {
+      "type": "object",
+      "title": "The grown-ups' area",
+      "fields": {
+        "gateTask": {
+          "type": "template",
+          "slots": [
+            "first",
+            "second",
+            "third"
+          ],
+          "max": 80,
+          "title": "The gate's task; each slot takes a number's word from the numbers document"
+        },
+        "back": {
+          "use": "label",
+          "title": "The button at the top of the area"
+        },
+        "title": {
+          "use": "shown",
+          "title": "The area's heading"
+        },
+        "volume": {
+          "use": "shown",
+          "title": "The volume heading"
+        },
+        "quiet": {
+          "use": "label",
+          "title": "The quiet volume"
+        },
+        "medium": {
+          "use": "label",
+          "title": "The medium volume"
+        },
+        "loud": {
+          "use": "label",
+          "title": "The loud volume"
+        },
+        "progress": {
+          "use": "shown",
+          "title": "The progress heading"
+        },
+        "progressText": {
+          "use": "paragraph",
+          "title": "What Pibbo keeps, under the progress heading"
+        },
+        "clear": {
+          "use": "label",
+          "title": "The button that asks to clear progress"
+        },
+        "confirmTitle": {
+          "use": "shown",
+          "title": "The question before progress is cleared"
+        },
+        "confirmText": {
+          "use": "paragraph",
+          "title": "What clearing does, under the question"
+        },
+        "keep": {
+          "use": "label",
+          "title": "The button that keeps progress"
+        },
+        "confirmClear": {
+          "use": "label",
+          "title": "The button that clears progress for good"
+        },
+        "cleared": {
+          "use": "label",
+          "title": "Shown and announced once progress is cleared"
+        },
+        "about": {
+          "use": "shown",
+          "title": "The about heading"
+        },
+        "aboutWhat": {
+          "use": "paragraph",
+          "title": "What Pibbo is for, under the about heading"
+        },
+        "aboutPrivacy": {
+          "use": "paragraph",
+          "title": "What Pibbo never does, under the about heading"
+        }
+      }
+    },
+    "parts": {
+      "type": "object",
+      "title": "The parts several screens share",
+      "fields": {
+        "activityPicture": {
+          "type": "object",
+          "title": "An activity's picture on Home",
+          "fields": {
+            "needsInternet": {
+              "type": "template",
+              "slots": [
+                "name"
+              ],
+              "max": 80,
+              "title": "Heard for an activity that cannot open offline"
+            }
+          }
+        },
+        "answerBar": {
+          "type": "object",
+          "title": "The bar under an activity",
+          "fields": {
+            "check": {
+              "use": "label",
+              "title": "The button while the child answers"
+            },
+            "next": {
+              "use": "label",
+              "title": "The button after a right or modelled answer"
+            },
+            "tryAgain": {
+              "use": "label",
+              "title": "The button after a wrong answer"
+            },
+            "done": {
+              "use": "label",
+              "title": "The button that ends a player's turn"
+            }
+          }
+        },
+        "checkQuestion": {
+          "type": "object",
+          "title": "A check game question",
+          "fields": {
+            "choices": {
+              "use": "announced",
+              "title": "What the answers are called to a screen reader"
+            }
+          }
+        },
+        "compare": {
+          "type": "object",
+          "title": "The two cards of Which is bigger",
+          "fields": {
+            "oneDot": {
+              "type": "template",
+              "slots": [
+                "number"
+              ],
+              "max": 80,
+              "title": "Heard for a card of one"
+            },
+            "dots": {
+              "type": "template",
+              "slots": [
+                "number"
+              ],
+              "max": 80,
+              "title": "Heard for a card of any other number"
+            }
+          }
+        },
+        "countSet": {
+          "type": "object",
+          "title": "The rug of things to count",
+          "fields": {
+            "rug": {
+              "type": "template",
+              "slots": [
+                "count"
+              ],
+              "max": 80,
+              "title": "What the rug is called to a screen reader"
+            },
+            "counted": {
+              "type": "template",
+              "slots": [
+                "number"
+              ],
+              "max": 80,
+              "title": "Heard for a thing already counted"
+            },
+            "countThis": {
+              "type": "template",
+              "slots": [
+                "thing"
+              ],
+              "max": 80,
+              "title": "Heard for a thing not yet counted"
+            }
+          }
+        },
+        "countdown": {
+          "type": "object",
+          "title": "The rocket countdown",
+          "fields": {
+            "track": {
+              "type": "template",
+              "slots": [
+                "start"
+              ],
+              "max": 80,
+              "title": "What the row of numbers is called"
+            },
+            "notYet": {
+              "use": "announced",
+              "title": "Heard for a number not yet said"
+            },
+            "choices": {
+              "use": "announced",
+              "title": "What the numerals to choose are called"
+            },
+            "blastOff": {
+              "use": "announced",
+              "title": "Heard for the rocket once it is off"
+            },
+            "rising": {
+              "type": "template",
+              "slots": [
+                "steps"
+              ],
+              "max": 80,
+              "title": "Heard for the rocket on its way"
+            }
+          }
+        },
+        "dance": {
+          "type": "object",
+          "title": "The counting dance",
+          "fields": {
+            "dancing": {
+              "use": "announced",
+              "title": "Heard for Pibbo while the music plays"
+            },
+            "resting": {
+              "use": "announced",
+              "title": "Heard for Pibbo while the music is still"
+            },
+            "numbers": {
+              "type": "template",
+              "slots": [
+                "last"
+              ],
+              "max": 80,
+              "title": "What the row of numbers is called"
+            },
+            "start": {
+              "use": "label",
+              "title": "The button before the dance begins"
+            },
+            "pause": {
+              "use": "label",
+              "title": "The button while the music plays"
+            },
+            "keepDancing": {
+              "use": "label",
+              "title": "The button once the music is paused"
+            },
+            "speed": {
+              "use": "announced",
+              "title": "What the speed switch is called"
+            }
+          }
+        },
+        "digitPad": {
+          "type": "object",
+          "title": "The digit pad",
+          "fields": {
+            "write": {
+              "use": "announced",
+              "title": "What the digit tiles are called"
+            },
+            "clear": {
+              "use": "announced",
+              "title": "The clear button, heard"
+            },
+            "wrote": {
+              "type": "template",
+              "slots": [
+                "number"
+              ],
+              "max": 80,
+              "title": "Heard for the boxes once a digit is written"
+            },
+            "nothing": {
+              "use": "announced",
+              "title": "Heard for the boxes while they are empty"
+            }
+          }
+        },
+        "earnedPictures": {
+          "type": "object",
+          "title": "The check game's results",
+          "fields": {
+            "home": {
+              "use": "label",
+              "title": "The button back to Home"
+            }
+          }
+        },
+        "gate": {
+          "type": "object",
+          "title": "The grown-ups' gate",
+          "fields": {
+            "close": {
+              "use": "announced",
+              "title": "The close button, heard"
+            },
+            "title": {
+              "use": "shown",
+              "title": "The gate's heading"
+            },
+            "touched": {
+              "type": "template",
+              "slots": [
+                "touched",
+                "length"
+              ],
+              "max": 80,
+              "title": "Heard for the dots as numbers are touched"
+            },
+            "keys": {
+              "use": "announced",
+              "title": "What the number keys are called"
+            },
+            "note": {
+              "use": "shown",
+              "title": "The note under the keys"
+            }
+          }
+        },
+        "grownUpEntry": {
+          "type": "object",
+          "title": "The way in for a grown-up, on Home",
+          "fields": {
+            "label": {
+              "use": "announced",
+              "title": "The padlock button, heard"
+            }
+          }
+        },
+        "lessonPath": {
+          "type": "object",
+          "title": "A lesson's path",
+          "fields": {
+            "oneGame": {
+              "use": "announced",
+              "title": "What a path of one game is called"
+            },
+            "games": {
+              "type": "template",
+              "slots": [
+                "count"
+              ],
+              "max": 80,
+              "title": "What a path of more games is called"
+            },
+            "game": {
+              "type": "template",
+              "slots": [
+                "number"
+              ],
+              "max": 24,
+              "title": "Shown above each game's name"
+            },
+            "stepDone": {
+              "type": "template",
+              "slots": [
+                "number",
+                "name"
+              ],
+              "max": 80,
+              "title": "Heard for a game already played"
+            },
+            "stepNow": {
+              "type": "template",
+              "slots": [
+                "number",
+                "name"
+              ],
+              "max": 80,
+              "title": "Heard for the game to play now"
+            },
+            "stepLater": {
+              "type": "template",
+              "slots": [
+                "number",
+                "name"
+              ],
+              "max": 80,
+              "title": "Heard for a game not yet open"
+            }
+          }
+        },
+        "numberLine": {
+          "type": "object",
+          "title": "The skip-count number line",
+          "fields": {
+            "countBy": {
+              "use": "announced",
+              "title": "What the step switch is called"
+            },
+            "by": {
+              "type": "template",
+              "slots": [
+                "step"
+              ],
+              "max": 24,
+              "title": "Each option of the step switch"
+            },
+            "line": {
+              "type": "template",
+              "slots": [
+                "step",
+                "said"
+              ],
+              "max": 80,
+              "title": "Heard for the line; {said} is the numbers said so far"
+            },
+            "choices": {
+              "use": "announced",
+              "title": "What the numerals to choose are called"
+            }
+          }
+        },
+        "pairs": {
+          "type": "object",
+          "title": "A pair match of letters and sounds, or big and small letters",
+          "fields": {
+            "big": {
+              "use": "label",
+              "title": "The big letters' column: its head and its name"
+            },
+            "small": {
+              "use": "label",
+              "title": "The small letters' column: its head and its name"
+            },
+            "letters": {
+              "use": "announced",
+              "title": "The letters' column, heard"
+            },
+            "sounds": {
+              "use": "announced",
+              "title": "The sounds' column, heard"
+            },
+            "bigLetter": {
+              "type": "template",
+              "slots": [
+                "letter"
+              ],
+              "max": 80,
+              "title": "Heard for a big letter"
+            },
+            "letter": {
+              "type": "template",
+              "slots": [
+                "letter"
+              ],
+              "max": 80,
+              "title": "Heard for a letter"
+            },
+            "smallLetter": {
+              "type": "template",
+              "slots": [
+                "letter"
+              ],
+              "max": 80,
+              "title": "Heard for a small letter"
+            },
+            "sound": {
+              "type": "template",
+              "slots": [
+                "sound",
+                "word"
+              ],
+              "max": 80,
+              "title": "Heard for a sound and its picture"
+            },
+            "matched": {
+              "type": "template",
+              "slots": [
+                "label"
+              ],
+              "max": 80,
+              "title": "Heard for either side of a matched pair"
+            }
+          }
+        },
+        "pibbo": {
+          "type": "object",
+          "title": "Pibbo, drawn",
+          "fields": {
+            "label": {
+              "use": "announced",
+              "title": "Heard for the drawing of Pibbo"
+            }
+          }
+        },
+        "picturePick": {
+          "type": "object",
+          "title": "The pictures to choose from",
+          "fields": {
+            "pictures": {
+              "use": "announced",
+              "title": "What the pictures are called"
+            }
+          }
+        },
+        "progressBar": {
+          "type": "object",
+          "title": "The progress bar at the top of an activity",
+          "fields": {
+            "label": {
+              "use": "announced",
+              "title": "What the bar is called"
+            }
+          }
+        },
+        "roundShell": {
+          "type": "object",
+          "title": "The shell every activity shares",
+          "fields": {
+            "leave": {
+              "use": "announced",
+              "title": "The close button at the top, heard"
+            },
+            "hear": {
+              "use": "announced",
+              "title": "The speaker button beside the instruction, heard"
+            }
+          }
+        },
+        "sentenceBuilder": {
+          "type": "object",
+          "title": "Build a sentence",
+          "fields": {
+            "sentence": {
+              "use": "announced",
+              "title": "What the sentence strip is called"
+            },
+            "takeBack": {
+              "type": "template",
+              "slots": [
+                "word"
+              ],
+              "max": 80,
+              "title": "Heard for a word in the strip"
+            },
+            "empty": {
+              "use": "shown",
+              "title": "Shown in the empty strip"
+            },
+            "words": {
+              "use": "announced",
+              "title": "What the word bank is called"
+            },
+            "used": {
+              "type": "template",
+              "slots": [
+                "word"
+              ],
+              "max": 80,
+              "title": "Heard for a word already in the strip"
+            }
+          }
+        },
+        "spellBoxes": {
+          "type": "object",
+          "title": "Spell by sound",
+          "fields": {
+            "boxes": {
+              "use": "announced",
+              "title": "What the boxes are called"
+            },
+            "remove": {
+              "type": "template",
+              "slots": [
+                "letters"
+              ],
+              "max": 80,
+              "title": "Heard for a filled box"
+            },
+            "empty": {
+              "type": "template",
+              "slots": [
+                "number"
+              ],
+              "max": 80,
+              "title": "Heard for an empty box"
+            },
+            "hear": {
+              "type": "template",
+              "slots": [
+                "number"
+              ],
+              "max": 80,
+              "title": "Heard for a box's speaker"
+            },
+            "letters": {
+              "use": "announced",
+              "title": "What the letter bank is called"
+            }
+          }
+        },
+        "spot": {
+          "type": "object",
+          "title": "Spot the word",
+          "fields": {
+            "found": {
+              "use": "label",
+              "title": "Shown above the dots"
+            },
+            "count": {
+              "type": "template",
+              "slots": [
+                "count",
+                "total"
+              ],
+              "max": 80,
+              "title": "Heard for the dots"
+            },
+            "wordFound": {
+              "type": "template",
+              "slots": [
+                "word"
+              ],
+              "max": 80,
+              "title": "Heard for a word already found"
+            }
+          }
+        },
+        "tally": {
+          "type": "object",
+          "title": "Beside the rug: the count, then the numerals",
+          "fields": {
+            "counted": {
+              "use": "label",
+              "title": "Shown above the count"
+            },
+            "howMany": {
+              "use": "label",
+              "title": "Shown above the numerals"
+            }
+          }
+        },
+        "tenframes": {
+          "type": "object",
+          "title": "The ten-frames of things to count",
+          "fields": {
+            "frames": {
+              "type": "template",
+              "slots": [
+                "count"
+              ],
+              "max": 80,
+              "title": "What the frames are called"
+            },
+            "counted": {
+              "type": "template",
+              "slots": [
+                "number"
+              ],
+              "max": 80,
+              "title": "Heard for a thing already counted"
+            },
+            "countThis": {
+              "type": "template",
+              "slots": [
+                "thing"
+              ],
+              "max": 80,
+              "title": "Heard for a thing not yet counted"
+            }
+          }
+        },
+        "turnSets": {
+          "type": "object",
+          "title": "Add together's two players",
+          "fields": {
+            "star": {
+              "use": "label",
+              "title": "The first player"
+            },
+            "moon": {
+              "use": "label",
+              "title": "The second player"
+            },
+            "adds": {
+              "type": "template",
+              "slots": [
+                "count"
+              ],
+              "max": 24,
+              "title": "Shown beside each player"
+            },
+            "turn": {
+              "type": "template",
+              "slots": [
+                "player"
+              ],
+              "max": 80,
+              "title": "What the player's buttons are called"
+            },
+            "takeAway": {
+              "type": "template",
+              "slots": [
+                "player"
+              ],
+              "max": 80,
+              "title": "The minus button, heard"
+            },
+            "addOne": {
+              "type": "template",
+              "slots": [
+                "player"
+              ],
+              "max": 80,
+              "title": "The plus button, heard"
+            },
+            "altogether": {
+              "use": "announced",
+              "title": "What the numerals to choose are called"
+            }
+          }
+        },
+        "wordPictures": {
+          "type": "object",
+          "title": "Words and pictures",
+          "fields": {
+            "words": {
+              "use": "announced",
+              "title": "The words' column, heard"
+            },
+            "pictures": {
+              "use": "announced",
+              "title": "The pictures' column, heard"
+            },
+            "pictureOfA": {
+              "type": "template",
+              "slots": [
+                "word"
+              ],
+              "max": 80,
+              "title": "Heard for a picture whose word begins with a consonant"
+            },
+            "pictureOfAn": {
+              "type": "template",
+              "slots": [
+                "word"
+              ],
+              "max": 80,
+              "title": "Heard for a picture whose word begins with a, e, i, o or u"
+            },
+            "matched": {
+              "type": "template",
+              "slots": [
+                "label"
+              ],
+              "max": 80,
+              "title": "Heard for either side of a matched pair"
+            }
+          }
+        },
+        "wordTiles": {
+          "type": "object",
+          "title": "A word's letter tiles",
+          "fields": {
+            "tiles": {
+              "use": "announced",
+              "title": "What the tiles are called"
+            },
+            "says": {
+              "type": "template",
+              "slots": [
+                "letters",
+                "sound"
+              ],
+              "max": 80,
+              "title": "Heard for a tile already heard"
+            },
+            "tapToHear": {
+              "type": "template",
+              "slots": [
+                "letters"
+              ],
+              "max": 80,
+              "title": "Heard for the next tile"
+            },
+            "changed": {
+              "type": "template",
+              "slots": [
+                "letters"
+              ],
+              "max": 80,
+              "title": "Heard for the vowel the quiet e changes"
+            },
+            "e": {
+              "type": "text",
+              "max": 1,
+              "pattern": "^[a-z]$",
+              "title": "The letter on the quiet e tile"
+            },
+            "quiet": {
+              "use": "label",
+              "title": "Shown under the quiet e once it is added"
+            },
+            "addE": {
+              "use": "announced",
+              "title": "Heard for the quiet e before it is added"
+            },
+            "takeE": {
+              "use": "announced",
+              "title": "Heard for the quiet e once added, while it can be taken away"
+            },
+            "quietE": {
+              "use": "announced",
+              "title": "Heard for the quiet e once it can no longer change"
+            },
+            "firstTwo": {
+              "use": "announced",
+              "title": "What the choices of the first two sounds are called"
+            },
+            "choice": {
+              "type": "template",
+              "slots": [
+                "first",
+                "second"
+              ],
+              "max": 80,
+              "title": "Heard for a choice of two letters"
+            },
+            "readFast": {
+              "use": "label",
+              "title": "The blend button"
+            }
+          }
+        },
+        "wordmark": {
+          "type": "object",
+          "title": "Pibbo's name, drawn",
+          "fields": {
+            "label": {
+              "use": "announced",
+              "title": "Heard for the wordmark on Home"
+            }
+          }
+        }
+      }
+    }
+  }
+}

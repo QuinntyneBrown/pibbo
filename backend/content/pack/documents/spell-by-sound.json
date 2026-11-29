@@ -1,0 +1,35 @@
+{
+  "id": "spell-by-sound",
+  "kind": "spell-by-sound",
+  "body": {
+    "roundsPerPlay": 5,
+    "listen": { "text": "Listen:", "recording": "/recordings/read/listen.wav" },
+    "pick": { "text": "Pick a letter for each sound.", "recording": "/recordings/read/pick-a-letter-for-each-sound.wav" },
+    "full": { "text": "Does it say the word? Check it!", "recording": "/recordings/read/check-it.wav" },
+    "hint": { "text": "Say it slowly. Which sound doesn’t match?", "recording": "/recordings/read/say-it-slowly.wav" },
+    "praise": { "text": "You spelled", "recording": "/recordings/read/you-spelled.wav" },
+    "words": ["map", "sun", "cat"],
+    "letters": ["m", "a", "e", "a_e", "p", "s", "u", "n", "b", "d", "g", "c", "t", "o", "i"],
+    "texts": {
+      "title": "Spell by sound",
+      "asking": {
+        "text": "Listen: “{word}.” Pick a letter for each sound.",
+        "say": [
+          { "recording": "/recordings/read/listen.wav" },
+          { "slot": "word" },
+          { "recording": "/recordings/read/pick-a-letter-for-each-sound.wav" }
+        ],
+        "picture": "tap"
+      },
+      "fullPicture": "ask",
+      "right": {
+        "text": "{sounds}. You spelled “{word}”!",
+        "say": [
+          { "slot": "sounds" },
+          { "recording": "/recordings/read/you-spelled.wav" },
+          { "slot": "word" }
+        ]
+      }
+    }
+  }
+}

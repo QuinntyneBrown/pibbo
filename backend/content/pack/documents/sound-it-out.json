@@ -1,0 +1,93 @@
+{
+  "id": "sound-it-out",
+  "kind": "sound-it-out",
+  "body": {
+    "roundsPerPlay": 5,
+    "words": ["map", "sun", "cat", "ship", "night", "boat", "stop", "cape", "sunset"],
+    "instructions": {
+      "sounding": {
+        "text": "Tap each letter to hear its sound.",
+        "recording": "/recordings/read/tap-each-letter.wav",
+        "picture": "tap"
+      },
+      "ready": {
+        "text": "Now say the sounds fast to read the word.",
+        "recording": "/recordings/read/say-them-fast.wav",
+        "picture": "tap"
+      },
+      "picking": {
+        "text": "Which picture is",
+        "recording": "/recordings/read/which-picture.wav",
+        "picture": "ask"
+      }
+    },
+    "praise": { "recording": "/recordings/read/you-read.wav" },
+    "hint": { "text": "Read it again, then look closely.", "recording": "/recordings/read/read-again.wav" },
+    "model": { "recording": "/recordings/read/this-is.wav" },
+    "firstTwo": {
+      "instruction": {
+        "text": "What are the first two sounds?",
+        "recording": "/recordings/read/first-two-sounds.wav",
+        "picture": "ask"
+      },
+      "praise": { "text": "You heard both sounds!", "recording": "/recordings/read/you-heard-both.wav" },
+      "listen": { "text": "Listen:", "recording": "/recordings/read/listen.wav" },
+      "again": { "text": "Choose again.", "recording": "/recordings/read/choose-again.wav" }
+    },
+    "silentE": {
+      "instruction": {
+        "text": "Add a quiet e to the end.",
+        "recording": "/recordings/read/add-a-quiet-e.wav",
+        "picture": "tap"
+      },
+      "rule": { "before": "The e is quiet and makes", "after": "say its name" },
+      "waiting": "add a quiet e",
+      "added": "the e is quiet"
+    },
+    "syllables": {
+      "ask": {
+        "before": { "text": "Tap", "recording": "/recordings/read/tap.wav" },
+        "after": { "text": "and clap it.", "recording": "/recordings/read/and-clap-it.wav" },
+        "picture": "tap"
+      },
+      "rule": "Read one beat at a time"
+    },
+    "texts": {
+      "title": "Sound it out",
+      "picking": {
+        "text": "Which picture is “{word}”?",
+        "say": [{ "recording": "/recordings/read/which-picture.wav" }, { "slot": "word" }]
+      },
+      "right": {
+        "text": "You read “{word}”!",
+        "say": [{ "recording": "/recordings/read/you-read.wav" }, { "slot": "word" }]
+      },
+      "modelled": {
+        "text": "This is “{word}”.",
+        "say": [{ "recording": "/recordings/read/this-is.wav" }, { "slot": "word" }]
+      },
+      "firstTwoRight": {
+        "text": "You heard both sounds!",
+        "say": [{ "slot": "first" }, { "slot": "second" }, { "recording": "/recordings/read/you-heard-both.wav" }]
+      },
+      "firstTwoRetry": {
+        "text": "Listen: {first} {second}. Choose again.",
+        "say": [
+          { "recording": "/recordings/read/listen.wav" },
+          { "slot": "first" },
+          { "slot": "second" },
+          { "recording": "/recordings/read/choose-again.wav" }
+        ]
+      },
+      "syllableAsk": {
+        "text": "Tap “{syllable}” and clap it.",
+        "say": [
+          { "recording": "/recordings/read/tap.wav" },
+          { "slot": "syllable" },
+          { "recording": "/recordings/read/and-clap-it.wav" }
+        ]
+      },
+      "syllableSeparator": "·"
+    }
+  }
+}

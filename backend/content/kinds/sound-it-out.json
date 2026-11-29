@@ -1,0 +1,156 @@
+{
+  "kind": "sound-it-out",
+  "title": "Sound it out",
+  "description": "The child touches each letter of a word to hear its sound, blends the sounds into the word, then chooses the word’s picture from three.",
+  "activity": true,
+  "fields": {
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "words": {
+      "type": "list",
+      "title": "The words a round draws from",
+      "help": "At least three: a round offers the word’s picture and two other words’ pictures. A word is read by its sounds, or a longer word by its syllables; a silent-e word also shows the word without its e.",
+      "min": 3,
+      "max": 40,
+      "unique": true,
+      "of": { "type": "ref", "to": "lexicon#words", "embed": true, "keyAs": "word" }
+    },
+    "instructions": {
+      "type": "object",
+      "title": "What Pibbo asks as the round goes on",
+      "fields": {
+        "sounding": { "use": "instruction", "title": "Asking the child to touch each letter" },
+        "ready": { "use": "instruction", "title": "Asking the child to blend, once every sound is heard" },
+        "picking": {
+          "use": "instruction",
+          "title": "Asking for the word’s picture",
+          "help": "Shown followed by the word in quotes, and said followed by the word’s recording."
+        }
+      }
+    },
+    "praise": {
+      "use": "spoken",
+      "title": "Praise",
+      "help": "Said before the word when the child chooses the right picture."
+    },
+    "hint": {
+      "use": "line",
+      "title": "After a wrong picture",
+      "help": "Shown and said; then Pibbo blends the word again."
+    },
+    "model": {
+      "use": "spoken",
+      "title": "The words before the answer",
+      "help": "Said before the word when Pibbo shows the answer after the third wrong picture."
+    },
+    "firstTwo": {
+      "type": "object",
+      "title": "The first two sounds",
+      "help": "Asked after blending a word that starts with two single-letter consonants, such as s and t in stop.",
+      "fields": {
+        "instruction": { "use": "instruction", "title": "The question" },
+        "praise": { "use": "line", "title": "When both sounds are chosen", "help": "Said after the two sounds." },
+        "listen": { "use": "line", "title": "Before the two sounds, when one alone is chosen" },
+        "again": { "use": "line", "title": "After the two sounds, when one alone is chosen" }
+      }
+    },
+    "silentE": {
+      "type": "object",
+      "title": "A silent-e word",
+      "help": "Shown while the child adds the quiet e to the word without it.",
+      "fields": {
+        "instruction": { "use": "instruction", "title": "Asking the child to add the e" },
+        "rule": {
+          "type": "object",
+          "title": "The rule, shown either side of the vowel the e changes",
+          "fields": {
+            "before": { "type": "text", "max": 32, "title": "Before the vowel" },
+            "after": { "type": "text", "max": 32, "title": "After the vowel" }
+          }
+        },
+        "waiting": { "type": "text", "max": 24, "title": "The note beside the picture while the e waits" },
+        "added": { "type": "text", "max": 24, "title": "The note beside the picture once the e is added" }
+      }
+    },
+    "syllables": {
+      "type": "object",
+      "title": "A longer word, read one syllable at a time",
+      "fields": {
+        "ask": {
+          "type": "object",
+          "title": "The instruction, either side of the syllable to touch",
+          "fields": {
+            "before": { "use": "line", "title": "Before the syllable" },
+            "after": { "use": "line", "title": "After the syllable" },
+            "picture": { "type": "choice", "of": ["tap", "ask"], "title": "Drawn as a tap or a question" }
+          }
+        },
+        "rule": { "type": "text", "max": 32, "title": "The rule, shown after the syllables" }
+      }
+    },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen’s title", "max": 32 },
+        "picking": {
+          "type": "object",
+          "title": "Asking for the word’s picture",
+          "fields": {
+            "text": { "type": "template", "slots": ["word"], "max": 48 },
+            "say": { "use": "say" }
+          }
+        },
+        "right": {
+          "type": "object",
+          "title": "When the child chooses the right picture",
+          "fields": {
+            "text": { "type": "template", "slots": ["word"], "max": 48 },
+            "say": { "use": "say" }
+          }
+        },
+        "modelled": {
+          "type": "object",
+          "title": "When Pibbo shows the answer",
+          "fields": {
+            "text": { "type": "template", "slots": ["word"], "max": 48 },
+            "say": { "use": "say" }
+          }
+        },
+        "firstTwoRight": {
+          "type": "object",
+          "title": "When both first sounds are chosen",
+          "help": "The two sounds fill first and second.",
+          "fields": {
+            "text": { "type": "template", "slots": ["first", "second"], "max": 48 },
+            "say": { "use": "say" }
+          }
+        },
+        "firstTwoRetry": {
+          "type": "object",
+          "title": "When one first sound alone is chosen",
+          "help": "The two sounds fill first and second, shown as written for a screen reader.",
+          "fields": {
+            "text": { "type": "template", "slots": ["first", "second"], "max": 48 },
+            "say": { "use": "say" }
+          }
+        },
+        "syllableAsk": {
+          "type": "object",
+          "title": "Asking for the next syllable of a longer word",
+          "fields": {
+            "text": { "type": "template", "slots": ["syllable"], "max": 48 },
+            "say": { "use": "say" }
+          }
+        },
+        "syllableSeparator": {
+          "type": "text",
+          "max": 3,
+          "title": "Drawn between a longer word’s syllables in the rule",
+          "help": "With a space either side: sun · set."
+        }
+      }
+    }
+  },
+  "rules": [{ "rule": "words-have-sounds", "words": "words" }]
+}

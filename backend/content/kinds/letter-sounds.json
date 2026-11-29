@@ -1,0 +1,41 @@
+{
+  "kind": "letter-sounds",
+  "title": "Letter sounds",
+  "description": "The child touches a letter, then the sound it makes, until each of four letters is joined to its sound.",
+  "activity": true,
+  "fields": {
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "pairs": {
+      "type": "list",
+      "title": "The four letters and their sounds",
+      "help": "Every round shows all four: the letters in this order, the sounds in another. Each sound is shown with a picture of a word it begins.",
+      "min": 4,
+      "max": 4,
+      "unique": "sound",
+      "of": {
+        "type": "object",
+        "fields": {
+          "sound": { "type": "ref", "to": "lexicon#sounds", "embed": true, "title": "The sound" },
+          "asIn": {
+            "type": "text",
+            "max": 24,
+            "pattern": "^[a-z]+$",
+            "title": "A word it begins",
+            "help": "Announced with the sound: the sound /m/, as in map."
+          },
+          "picture": { "type": "picture", "title": "The picture of that word" }
+        }
+      }
+    },
+    "instruction": { "use": "instruction", "title": "Asking the child to match the letters" },
+    "praise": { "use": "line", "title": "Praise", "help": "Shown and said once all four are matched." },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen’s title", "max": 32 }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "big-and-small-letters",
+  "kind": "big-and-small-letters",
+  "body": {
+    "roundsPerPlay": 5,
+    "pairs": [
+      { "big": "A", "sound": "a" },
+      { "big": "B", "sound": "b" },
+      { "big": "D", "sound": "d" },
+      { "big": "G", "sound": "g" }
+    ],
+    "instruction": {
+      "text": "Find each big letter’s small letter.",
+      "recording": "/recordings/read/find-each-big-letters-small-letter.wav",
+      "picture": "tap"
+    },
+    "praise": {
+      "text": "Every letter found its partner!",
+      "recording": "/recordings/read/every-letter-found-its-partner.wav"
+    },
+    "texts": {
+      "title": "Big and small letters"
+    }
+  }
+}

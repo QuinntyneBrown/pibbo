@@ -1,0 +1,66 @@
+{
+  "kind": "counting-dance",
+  "title": "Counting dance",
+  "description": "Pibbo dances while a number is said and shown on each beat, from 1 to the last; the child can pause and choose Slow or Fast.",
+  "activity": true,
+  "fields": {
+    "last": {
+      "type": "integer",
+      "title": "The number the dance counts to",
+      "help": "From 4, so the check game can ask what comes after three numbers; up to 10, the row of numbers the screen draws. Every number from 1 to this one needs a beat recording in Numbers.",
+      "min": 4,
+      "max": 10
+    },
+    "beatMs": {
+      "type": "object",
+      "title": "How long a beat lasts, in milliseconds",
+      "help": "Fast must be shorter than Slow. A change of speed takes effect from the next beat.",
+      "fields": {
+        "slow": { "type": "integer", "title": "At Slow", "min": 400, "max": 1500 },
+        "fast": { "type": "integer", "title": "At Fast", "min": 400, "max": 1500 }
+      }
+    },
+    "roundsPerPlay": {
+      "type": "integer",
+      "title": "Rounds in one play",
+      "help": "Always 1: one dance makes one play, and Next goes back to Home.",
+      "min": 1,
+      "max": 1
+    },
+    "ask": { "use": "instruction", "title": "The instruction, said when the screen opens and by Hear it again" },
+    "allTheWay": {
+      "use": "line",
+      "title": "At the end of the dance: the words before the last number"
+    },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 },
+        "done": {
+          "type": "object",
+          "title": "When the last number is said",
+          "help": "{last} is the number the dance counts to. Said after the last beat, and by Hear it again.",
+          "fields": {
+            "text": { "type": "template", "slots": ["last"], "max": 40 },
+            "say": { "use": "say" }
+          }
+        },
+        "speeds": {
+          "type": "object",
+          "title": "The names on the speed switch",
+          "help": "Shown, not said.",
+          "fields": {
+            "slow": { "type": "text", "title": "Slow", "max": 12 },
+            "fast": { "type": "text", "title": "Fast", "max": 12 }
+          }
+        }
+      }
+    }
+  },
+  "rules": [
+    { "rule": "ordered", "fields": ["beatMs.fast", "beatMs.slow"] },
+    { "rule": "numbers-recorded", "from": 1, "to": { "field": "last" }, "beat": true }
+  ]
+}

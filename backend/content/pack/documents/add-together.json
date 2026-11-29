@@ -1,0 +1,47 @@
+{
+  "id": "add-together",
+  "kind": "add-together",
+  "body": {
+    "most": 5,
+    "roundsPerPlay": 5,
+    "thing": "duck",
+    "turns": {
+      "star": {
+        "text": "Star’s turn. Add ducks to the pond.",
+        "recording": "/recordings/count/star-turn.wav",
+        "picture": "tap"
+      },
+      "moon": {
+        "text": "Moon’s turn. Add ducks to the pond.",
+        "recording": "/recordings/count/moon-turn.wav",
+        "picture": "tap"
+      }
+    },
+    "ask": {
+      "text": "How many altogether?",
+      "recording": "/recordings/count/how-many-altogether.wav",
+      "picture": "ask"
+    },
+    "retry": {
+      "text": "Count all the ducks together, one by one.",
+      "recording": "/recordings/count/count-all-the-ducks.wav"
+    },
+    "and": { "text": "and", "recording": "/recordings/count/and.wav" },
+    "make": { "text": "make", "recording": "/recordings/count/make.wav" },
+    "teamwork": { "text": "Great teamwork.", "recording": "/recordings/count/great-teamwork.wav" },
+    "texts": {
+      "title": "Add together",
+      "right": {
+        "text": "{star} and {moon} make {total}! Great teamwork.",
+        "say": [
+          { "slot": "star" },
+          { "recording": "/recordings/count/and.wav" },
+          { "slot": "moon" },
+          { "recording": "/recordings/count/make.wav" },
+          { "slot": "total" },
+          { "recording": "/recordings/count/great-teamwork.wav" }
+        ]
+      }
+    }
+  }
+}

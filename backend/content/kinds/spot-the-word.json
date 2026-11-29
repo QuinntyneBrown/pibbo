@@ -1,0 +1,82 @@
+{
+  "kind": "spot-the-word",
+  "title": "Spot the word",
+  "description": "The child hears a common word and touches every one of it in a short story.",
+  "activity": true,
+  "fields": {
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "story": {
+      "type": "list",
+      "title": "The story, one word at a time",
+      "help": "Each word as it is shown, with its capital and the stop or comma after it: The, mat. Every word is a touch target, and the screen holds 22 with nothing scrolling.",
+      "min": 1,
+      "max": 22,
+      "of": { "type": "text", "max": 12, "pattern": "^[A-Za-z]+[.,!?;:]?$" }
+    },
+    "words": {
+      "type": "list",
+      "title": "The common words a round asks for",
+      "help": "Each is in the story at least once, ignoring capitals and stops, and the number of times it is there is said in the praise. At least three: the check game offers three of them as choices.",
+      "min": 3,
+      "max": 10,
+      "unique": "word",
+      "of": {
+        "type": "object",
+        "fields": {
+          "word": { "type": "text", "max": 12, "pattern": "^[a-z]+$", "title": "The word, in lowercase" },
+          "recording": { "type": "recording", "title": "The word said alone" }
+        }
+      }
+    },
+    "find": { "use": "line", "title": "Said before the word in the question", "help": "Find every, the word, in the story." },
+    "inStory": { "use": "line", "title": "Said after the word in the question" },
+    "praise": { "use": "line", "title": "Said before the word in the praise", "help": "You found, the word, the number, times." },
+    "times": { "use": "line", "title": "Said after the number in the praise" },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen’s title", "max": 32 },
+        "asking": {
+          "type": "object",
+          "title": "The question: Find every, the word, in the story",
+          "help": "{word} is the round’s common word.",
+          "fields": {
+            "text": { "type": "template", "slots": ["word"], "max": 48 },
+            "say": { "use": "say" },
+            "picture": { "type": "choice", "of": ["tap", "ask"], "title": "Drawn as a tap or a question" }
+          }
+        },
+        "right": {
+          "type": "object",
+          "title": "When every one is found",
+          "help": "{word} is the common word; {count} is how many times it is in the story, said by the number’s recording.",
+          "fields": {
+            "text": { "type": "template", "slots": ["word", "count"], "max": 48 },
+            "say": { "use": "say" }
+          }
+        },
+        "retry": {
+          "type": "object",
+          "title": "Announced when another word of the story is touched",
+          "help": "For a screen reader only. {word} is the common word; {chosen} is the story word touched, as it is shown.",
+          "fields": {
+            "text": { "type": "template", "slots": ["word", "chosen"], "max": 64 },
+            "say": { "use": "say", "required": false }
+          }
+        },
+        "found": {
+          "type": "object",
+          "title": "Announced when one of the words is found",
+          "help": "For a screen reader only. {word} is the common word; {found} is how many are found and {total} how many there are.",
+          "fields": {
+            "text": { "type": "template", "slots": ["word", "found", "total"], "max": 64 },
+            "say": { "use": "say", "required": false }
+          }
+        }
+      }
+    }
+  },
+  "rules": [{ "rule": "story-holds-words", "story": "story", "words": "words" }]
+}

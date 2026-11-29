@@ -1,0 +1,118 @@
+{
+  "kind": "rhyme-time",
+  "title": "Rhyme time",
+  "description": "The child hears a word and chooses every card whose word rhymes with it, then checks the choice.",
+  "activity": true,
+  "definitions": {
+    "rhymeWord": {
+      "type": "ref",
+      "to": "lexicon#words",
+      "embed": true,
+      "keyAs": "word",
+      "pick": ["picture", "recording"]
+    }
+  },
+  "fields": {
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "ask": {
+      "type": "object",
+      "title": "The instruction, either side of the word asked",
+      "fields": {
+        "before": { "use": "line", "title": "Before the word" },
+        "after": { "use": "line", "title": "After the word" }
+      }
+    },
+    "listen": {
+      "use": "line",
+      "title": "Before the answer",
+      "help": "Shown and said before the word and its rhymes when Pibbo shows the answer after the third wrong Check."
+    },
+    "sets": {
+      "type": "list",
+      "title": "The rounds: a word and the cards offered with it",
+      "help": "A round is never the one just played. A set shows four cards: its rhymes and its other words together.",
+      "min": 1,
+      "max": 20,
+      "unique": "target",
+      "of": {
+        "type": "object",
+        "fields": {
+          "target": { "use": "rhymeWord", "title": "The word asked" },
+          "end": {
+            "type": "text",
+            "max": 4,
+            "pattern": "^[a-z]{1,4}$",
+            "title": "The ending the rhymes share",
+            "help": "Marked on the word asked; the word and each rhyme end in it."
+          },
+          "rhymes": {
+            "type": "list",
+            "title": "The cards that rhyme, in the order they are named",
+            "min": 1,
+            "max": 2,
+            "unique": true,
+            "of": { "use": "rhymeWord" }
+          },
+          "others": {
+            "type": "list",
+            "title": "The cards that do not rhyme",
+            "help": "At least two: the check game offers a rhyme beside two of them.",
+            "min": 2,
+            "max": 3,
+            "unique": true,
+            "of": { "use": "rhymeWord" }
+          },
+          "hint": { "use": "line", "title": "After a wrong Check", "help": "Shown and said with Try again." },
+          "allEnd": {
+            "use": "line",
+            "title": "The ending they share",
+            "help": "Said after the word and its rhymes, in the praise and in the answer."
+          }
+        }
+      }
+    },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 },
+        "ask": {
+          "type": "object",
+          "title": "The instruction",
+          "help": "{word} is the word asked.",
+          "fields": {
+            "text": { "type": "template", "slots": ["word"], "max": 60 },
+            "say": { "use": "say" },
+            "picture": { "type": "choice", "of": ["tap", "ask"], "title": "Drawn as a tap or a question" }
+          }
+        },
+        "namesSeparator": {
+          "type": "text",
+          "max": 3,
+          "title": "Drawn between the names of the word and its rhymes",
+          "help": "Followed by a space: cat, hat, bat."
+        },
+        "right": {
+          "type": "object",
+          "title": "When exactly the rhymes are chosen",
+          "help": "{names} is the word asked and its rhymes, the first with a capital letter; {allEnd} is the set's ending line.",
+          "fields": {
+            "text": { "type": "template", "slots": ["names", "allEnd"], "max": 60 },
+            "say": { "use": "say" }
+          }
+        },
+        "modelled": {
+          "type": "object",
+          "title": "When Pibbo shows the answer",
+          "help": "{names} is the word asked and its rhymes; {allEnd} is the set's ending line.",
+          "fields": {
+            "text": { "type": "template", "slots": ["names", "allEnd"], "max": 60 },
+            "say": { "use": "say" }
+          }
+        }
+      }
+    }
+  },
+  "rules": [{ "rule": "rhyme-endings", "sets": "sets" }]
+}

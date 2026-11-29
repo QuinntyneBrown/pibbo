@@ -1,0 +1,81 @@
+{
+  "kind": "words-and-pictures",
+  "title": "Words and pictures",
+  "description": "The child touches a word on a theme to hear its sounds, then touches its picture, until every word is joined to its picture.",
+  "activity": true,
+  "fields": {
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "themes": {
+      "type": "list",
+      "title": "The themes a round draws from",
+      "help": "Each round shows one theme, chosen at random: its words in this order in one column, their pictures in another order in the other.",
+      "min": 1,
+      "max": 12,
+      "unique": "name",
+      "of": {
+        "type": "object",
+        "fields": {
+          "name": {
+            "type": "text",
+            "max": 24,
+            "pattern": "^[a-z][a-z ]*[a-z]$",
+            "title": "The theme",
+            "help": "In lowercase, as the lines say it: by the sea."
+          },
+          "words": {
+            "type": "list",
+            "title": "Its words, in order",
+            "help": "Two to four: the board holds four pairs at most. Touching a word speaks its sounds, so each word needs its sounds, a picture and a recording.",
+            "min": 2,
+            "max": 4,
+            "unique": true,
+            "of": {
+              "type": "ref",
+              "to": "lexicon#words",
+              "embed": true,
+              "keyAs": "word",
+              "pick": ["sounds", "picture", "recording"]
+            }
+          },
+          "instruction": {
+            "use": "instruction",
+            "title": "Asking the child to join the words to their pictures",
+            "help": "Names the theme: By the sea! Read a word, then tap its picture."
+          },
+          "praise": {
+            "use": "line",
+            "title": "Praise",
+            "help": "Shown and said once every pair is joined. Names the theme."
+          }
+        }
+      }
+    },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen’s title", "max": 32 },
+        "retry": {
+          "type": "object",
+          "title": "Announced when a word is held and another word’s picture is touched",
+          "help": "For a screen reader only. {word} is the held word; {picture} is the picture’s name, such as Picture of a sun.",
+          "fields": {
+            "text": { "type": "template", "slots": ["word", "picture"], "max": 64 },
+            "say": { "use": "say", "required": false }
+          }
+        },
+        "matched": {
+          "type": "object",
+          "title": "Announced when a word is joined to its picture",
+          "help": "For a screen reader only. {word} is the word; {picture} is the picture’s name; {found} is how many pairs are joined and {total} how many there are.",
+          "fields": {
+            "text": { "type": "template", "slots": ["word", "picture", "found", "total"], "max": 64 },
+            "say": { "use": "say", "required": false }
+          }
+        }
+      }
+    }
+  },
+  "rules": [{ "rule": "words-have-sounds", "words": "themes.words" }]
+}

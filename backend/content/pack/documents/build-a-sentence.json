@@ -1,0 +1,67 @@
+{
+  "id": "build-a-sentence",
+  "kind": "build-a-sentence",
+  "body": {
+    "roundsPerPlay": 5,
+    "ask": {
+      "text": "Look at the picture. Put the words in order to tell about it.",
+      "recording": "/recordings/read/put-the-words-in-order.wav"
+    },
+    "praise": { "text": "What a great sentence!", "recording": "/recordings/read/what-a-great-sentence.wav" },
+    "hint": { "text": "Read it out loud. Does it sound right?", "recording": "/recordings/read/does-it-sound-right.wav" },
+    "listen": { "text": "Listen:", "recording": "/recordings/read/listen.wav" },
+    "sentences": [
+      {
+        "text": "The cat can sit.",
+        "words": [
+          { "text": "The", "recording": "/recordings/common-words/the.wav" },
+          { "text": "cat", "recording": "/recordings/words/cat.wav" },
+          { "text": "can", "recording": "/recordings/words/can.wav" },
+          { "text": "sit.", "recording": "/recordings/words/sit.wav" }
+        ],
+        "extra": { "text": "hat", "recording": "/recordings/words/hat.wav" },
+        "picture": "/pictures/words/cat.jpg",
+        "alt": "A cat sitting",
+        "recording": "/recordings/sentences/the-cat-can-sit.wav"
+      },
+      {
+        "text": "I see the sun.",
+        "words": [
+          { "text": "I", "recording": "/recordings/words/i.wav" },
+          { "text": "see", "recording": "/recordings/words/see.wav" },
+          { "text": "the", "recording": "/recordings/common-words/the.wav" },
+          { "text": "sun.", "recording": "/recordings/words/sun.wav" }
+        ],
+        "extra": { "text": "map", "recording": "/recordings/words/map.wav" },
+        "picture": "/pictures/words/sun.jpg",
+        "alt": "The sun in the sky",
+        "recording": "/recordings/sentences/i-see-the-sun.wav"
+      },
+      {
+        "text": "The boat is big.",
+        "words": [
+          { "text": "The", "recording": "/recordings/common-words/the.wav" },
+          { "text": "boat", "recording": "/recordings/words/boat.wav" },
+          { "text": "is", "recording": "/recordings/common-words/is.wav" },
+          { "text": "big.", "recording": "/recordings/words/big.wav" }
+        ],
+        "extra": { "text": "sat", "recording": "/recordings/words/sat.wav" },
+        "picture": "/pictures/words/boat.jpg",
+        "alt": "A big boat",
+        "recording": "/recordings/sentences/the-boat-is-big.wav"
+      }
+    ],
+    "texts": {
+      "title": "Build a sentence",
+      "askPicture": "ask",
+      "right": {
+        "text": "“{sentence}” What a great sentence!",
+        "say": [{ "slot": "sentence" }, { "recording": "/recordings/read/what-a-great-sentence.wav" }]
+      },
+      "modelled": {
+        "text": "Listen: “{sentence}”",
+        "say": [{ "recording": "/recordings/read/listen.wav" }, { "slot": "sentence" }]
+      }
+    }
+  }
+}

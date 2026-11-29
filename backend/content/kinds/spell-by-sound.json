@@ -1,0 +1,75 @@
+{
+  "kind": "spell-by-sound",
+  "title": "Spell by sound",
+  "description": "The child hears a word, fills one box for each of its sounds from a bank of letters, then checks it.",
+  "activity": true,
+  "fields": {
+    "roundsPerPlay": { "use": "roundsPerPlay" },
+    "listen": { "use": "line", "title": "Said before the word", "help": "The first part of the question; the word comes after it." },
+    "pick": { "use": "line", "title": "Said after the word", "help": "The last part of the question, and what Hear it again says while the boxes are filled." },
+    "full": { "use": "line", "title": "When every box is filled" },
+    "hint": { "use": "line", "title": "After a check that does not match", "help": "Shown with Try again, which takes out only the letters that do not match." },
+    "praise": { "use": "line", "title": "Said after the sounds and before the word, when it is right" },
+    "words": {
+      "type": "list",
+      "title": "The words a round may ask",
+      "help": "Each word has at most three sounds, one letter each: the screen draws three boxes. A round never asks the word just played, so give at least two.",
+      "min": 2,
+      "max": 20,
+      "unique": true,
+      "of": {
+        "type": "ref",
+        "to": "lexicon#words",
+        "embed": true,
+        "keyAs": "word",
+        "pick": ["sounds", "picture", "recording"]
+      }
+    },
+    "letters": {
+      "type": "list",
+      "title": "The letters the bank draws its other letters from",
+      "help": "One-letter sounds only. The bank shows six letters: the word's own and others from here, so give at least six.",
+      "min": 6,
+      "max": 26,
+      "unique": true,
+      "of": { "type": "ref", "to": "lexicon#sounds", "embed": true }
+    },
+    "texts": {
+      "type": "object",
+      "required": false,
+      "title": "The lines the screen puts together",
+      "fields": {
+        "title": { "type": "text", "title": "The screen's title", "max": 32 },
+        "asking": {
+          "type": "object",
+          "title": "While the child fills the boxes: Listen, the word, then Pick",
+          "help": "{word} is the round's word.",
+          "fields": {
+            "text": { "type": "template", "slots": ["word"], "max": 60 },
+            "say": { "use": "say" },
+            "picture": { "type": "choice", "of": ["tap", "ask"], "title": "Drawn as a tap or a question" }
+          }
+        },
+        "fullPicture": {
+          "type": "choice",
+          "of": ["tap", "ask"],
+          "title": "How the line When every box is filled is drawn",
+          "help": "It is also the instruction after a check that does not match."
+        },
+        "right": {
+          "type": "object",
+          "title": "When the word is right",
+          "help": "{sounds} is the word's letters, one for each sound, joined by a dash; {word} is the word.",
+          "fields": {
+            "text": { "type": "template", "slots": ["sounds", "word"], "max": 60 },
+            "say": { "use": "say" }
+          }
+        }
+      }
+    }
+  },
+  "rules": [
+    { "rule": "words-have-sounds", "words": "words" },
+    { "rule": "spellable-words", "words": "words", "boxes": 3 }
+  ]
+}

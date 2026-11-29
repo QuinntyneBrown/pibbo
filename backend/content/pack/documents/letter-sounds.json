@@ -1,0 +1,25 @@
+{
+  "id": "letter-sounds",
+  "kind": "letter-sounds",
+  "body": {
+    "roundsPerPlay": 5,
+    "pairs": [
+      { "sound": "m", "asIn": "map", "picture": "/pictures/words/map.jpg" },
+      { "sound": "s", "asIn": "sun", "picture": "/pictures/words/sun.jpg" },
+      { "sound": "t", "asIn": "teddy", "picture": "/pictures/count/teddy.jpg" },
+      { "sound": "c", "asIn": "cat", "picture": "/pictures/words/cat.jpg" }
+    ],
+    "instruction": {
+      "text": "Tap a letter, then the sound it makes.",
+      "recording": "/recordings/read/tap-a-letter-then-its-sound.wav",
+      "picture": "tap"
+    },
+    "praise": {
+      "text": "You know your letter sounds!",
+      "recording": "/recordings/read/you-know-your-letter-sounds.wav"
+    },
+    "texts": {
+      "title": "Letter sounds"
+    }
+  }
+}

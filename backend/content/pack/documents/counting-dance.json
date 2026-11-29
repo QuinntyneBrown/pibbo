@@ -1,0 +1,26 @@
+{
+  "id": "counting-dance",
+  "kind": "counting-dance",
+  "body": {
+    "last": 10,
+    "beatMs": { "slow": 900, "fast": 600 },
+    "roundsPerPlay": 1,
+    "ask": {
+      "text": "Dance and say each number with me!",
+      "recording": "/recordings/count/dance-and-say-each-number.wav",
+      "picture": "tap"
+    },
+    "allTheWay": {
+      "text": "You danced all the way to",
+      "recording": "/recordings/count/you-danced-all-the-way-to.wav"
+    },
+    "texts": {
+      "title": "Counting dance",
+      "done": {
+        "text": "You danced all the way to {last}!",
+        "say": [{ "recording": "/recordings/count/you-danced-all-the-way-to.wav" }, { "slot": "last" }]
+      },
+      "speeds": { "slow": "Slow", "fast": "Fast" }
+    }
+  }
+}
