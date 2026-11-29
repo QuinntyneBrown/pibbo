@@ -10,7 +10,7 @@
 | [0006](0006-home-catalogue-and-activity-placeholders.md) | Home catalogue, placeholder activities and the tap rule | Accepted |
 | [0007](0007-count-the-toys-round.md) | Count the toys: the round, retry, praise and the timer contract | Accepted |
 | [0008](0008-sound-it-out-round-and-word-content.md) | Sound it out: the round, the word content and its build-time check | Accepted |
-| [0009](0009-count-and-write-round.md) | Count and write: ten-frames, the digit pad and the round | Accepted |
+| [0009](0009-count-and-write-round.md) | Count and write: ten-frames, the digit pad and the round | Accepted; partly superseded by 0045 |
 | [0010](0010-which-is-bigger-round.md) | Which is bigger: two cards, Check and the lined-up retry | Accepted |
 | [0011](0011-rocket-countdown-round.md) | Rocket countdown: three choices, the track and the rocket | Accepted |
 | [0012](0012-skip-count-round.md) | Skip-count: the number line, three choices and the step switch | Accepted |
@@ -46,3 +46,4 @@
 | [0042](0042-add-together-both-players-add-at-once.md) | Add together: both players add at once, each with their own + and − | Accepted; supersedes 0013 #1 and #2 and the spoken turn in 0041 #3 |
 | [0043](0043-stars-for-effort-kept-on-the-device.md) | Stars come back, for effort only, kept on the device and never taken away | Accepted; supersedes 0026 #2; amends 0027 #1 and 0028 #1 |
 | [0044](0044-home-lesson-card-subject-tabs-and-headings.md) | Home leads with the lesson card, and pages its games by heading | Accepted; supersedes the Lesson picture of 0026 and More of 0014; amends 0041 and 0043 |
+| [0045](0045-count-and-write-number-track-and-write-pad.md) | Count and write to 20: the number track and a forgiving write pad | Accepted; supersedes 0009 #1, #5, #6; amends 0009 |

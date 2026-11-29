@@ -1,6 +1,6 @@
 # 0009: Count and write: ten-frames, the digit pad and the round
 
-**Status:** Accepted (journey 5)
+**Status:** Accepted (journey 5); #1, #5 and #6 superseded and #2 to #4 and #7 amended by ADR 0045 (issue #280): the number track and a forgiving write pad are back, the digit pad stays as a fallback
 
 ## Context
 
