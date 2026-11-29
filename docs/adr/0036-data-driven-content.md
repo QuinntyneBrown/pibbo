@@ -68,9 +68,10 @@ are sound and are kept as they are.
    draft and publishes it as a new one; nothing is ever rewritten (`L2-042`).
 6. **Files are kept by their hash.** An upload is stored under the hash of its bytes; the
    library maps a path to the newest. A release keeps the hash it was published with, so its
-   recordings never change under it, an unpublished upload is not public, and a file can be
-   kept by a browser for a year once named with its hash (`L2-043`). WAV and JPEG are accepted,
-   sniffed and capped like the rest (`L2-031` #3): they are what Pibbo ships.
+   recordings never change under it and an unpublished upload is not public (`L2-043`). A
+   file's hash is its ETag; its path carries no query string, which the frontend's privacy
+   check forbids. WAV and JPEG are accepted, sniffed and capped like the rest (`L2-031` #3):
+   they are what Pibbo ships.
 7. **The store is where content lives.** The reviewed pack in `backend/content/pack/` seeds an
    empty store as release 1 and does nothing after that (`L2-042` #8, #9). One thing publishes:
    staff, through the API. The pack is also what `export` returns and `changes` accepts, so
