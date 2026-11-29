@@ -16,6 +16,7 @@ import {
   COUNTING_DANCE,
   danceAt,
   danceBeat,
+  danceRecordings,
   numberRecording,
   pauseDance,
   playDance,
@@ -78,7 +79,7 @@ export class CountingDance {
     // (L2-032 #3).
     inject(ASSET_PRELOADER).preload([
       ...contentAssets(COUNTING_DANCE),
-      ...Array.from({ length: 10 }, (_, i) => beatRecording(i + 1)),
+      ...danceRecordings(COUNTING_DANCE),
     ]);
     // It rests: a hidden tab pauses the dance, and nothing plays again until a touch.
     const document = inject(DOCUMENT);
@@ -135,7 +136,7 @@ export class CountingDance {
     this.nextBeat = null;
   }
 
-  /** After the last beat: "You danced all the way to 10!", brief, never blocks Next. */
+  /** After the last beat: "You danced all the way to 20!", brief, never blocks Next. */
   private async praise(round: DanceRound, lastBeat: Promise<unknown>): Promise<void> {
     this.praising.set(true);
     this.endPraise?.();

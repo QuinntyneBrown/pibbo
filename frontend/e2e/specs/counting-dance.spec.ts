@@ -14,7 +14,7 @@ const SLOW = 900;
 const FAST = 600;
 
 test.describe('Counting dance', () => {
-  test('Given the dance has started, when each beat plays, then the next number is spoken, shown and marked, the figure moves, and at 10 "You danced all the way to 10!" is spoken and shown @critical', async ({
+  test('Given the dance has started, when each beat plays, then the next number is spoken, shown and marked, the figure moves, and at 20 "You danced all the way to 20!" is spoken and shown @critical', async ({
     page,
     spoken,
   }) => {
@@ -22,7 +22,8 @@ test.describe('Counting dance', () => {
     await dance.openFromHome();
 
     await expect(dance.instruction).toHaveText('Dance and say each number with me!');
-    await expect(dance.beats).toHaveText(Array.from({ length: 10 }, (_, i) => `${i + 1}`));
+    await expect(dance.beats).toHaveText(Array.from({ length: 20 }, (_, i) => `${i + 1}`));
+    await expect(dance.row).toHaveAccessibleName('Numbers 1 to 20');
     await expect(dance.play).toHaveText(/Start the music/);
     await expect(dance.chosenSpeed).toHaveText(/Slow/);
     for (const target of [dance.play, ...(await dance.speeds.all())]) {
@@ -46,21 +47,21 @@ test.describe('Counting dance', () => {
     await expect(dance.said).toHaveText(['1']);
     expect(await dance.sways()).toBe(false);
     expect(await dance.scrolls()).toBe(false);
-    for (let n = 3; n <= 10; n++) {
+    for (let n = 3; n <= 20; n++) {
       await dance.wait(SLOW);
       await expect(dance.now).toHaveText(`${n}`);
     }
 
-    await expect(dance.message).toHaveText('You danced all the way to 10!');
+    await expect(dance.message).toHaveText('You danced all the way to 20!');
     await expect(dance.play).toHaveCount(0);
     await expect
       .poll(() => spoken.recordings())
       .toEqual([
         ...HOME,
         ASK,
-        ...Array.from({ length: 10 }, (_, i) => beat(i + 1)),
+        ...Array.from({ length: 20 }, (_, i) => beat(i + 1)),
         ALL_THE_WAY,
-        '/recordings/numbers/10.wav',
+        '/recordings/numbers/20.wav',
       ]);
 
     await dance.touch(dance.action);

@@ -8,6 +8,7 @@ export class CountingDancePage {
   readonly figure: Locator;
   readonly askFigure: Locator;
   readonly number: Locator;
+  readonly row: Locator;
   readonly beats: Locator;
   readonly said: Locator;
   readonly now: Locator;
@@ -23,6 +24,7 @@ export class CountingDancePage {
     this.figure = page.locator('.dance .pibbo');
     this.askFigure = page.locator('.shell__ask .pibbo');
     this.number = page.locator('.dance__number');
+    this.row = page.locator('.chant');
     this.beats = page.locator('.chant__beat');
     this.said = page.locator('.chant__beat--said');
     this.now = page.locator('.chant__beat--now');
