@@ -39,7 +39,6 @@ import {
   PRACTISED_KEY,
   readActivities,
   startCheckRound,
-  tryCheckAgain,
   type CheckResults,
 } from '@pibbo/domain';
 import { BrowserAssetPreloader } from '../../browser/browser-asset-preloader';
@@ -79,12 +78,6 @@ export class CheckGame {
   protected readonly question = computed(() => this.questions[this.at()]!);
   protected readonly round = signal(startCheckRound());
   protected readonly over = computed(() => isCheckOver(this.round()));
-  /** The choice Pibbo shows as the answer, after the third miss. */
-  protected readonly shownAnswer = computed(() =>
-    this.round().phase === 'modelled' ? this.question().answer : null,
-  );
-  /** The child's choice, until Pibbo shows the answer in its place. */
-  protected readonly chosen = computed(() => (this.shownAnswer() ? null : this.round().chosen));
 
   /** The activities answered right: all that is carried from one question to the next. */
   private readonly earned: string[] = [];
@@ -94,17 +87,16 @@ export class CheckGame {
   protected readonly praising = signal(false);
   private endPraise: (() => void) | null = null;
   protected readonly mood = computed(() =>
-    this.praising() ? 'cheer' : this.round().phase === 'retry' ? 'oh' : 'rest',
+    this.praising() ? 'cheer' : this.round().phase === 'wrong' ? 'oh' : 'rest',
   );
   protected readonly bar = computed<{ kind: AnswerBarKind; message: string; ready: boolean }>(
     () => {
       switch (this.round().phase) {
         case 'right':
           return { kind: 'right', message: CHECK_GAME.praise.text, ready: true };
-        case 'modelled':
-          return { kind: 'model', message: CHECK_GAME.answerIs.text, ready: true };
-        case 'retry':
-          return { kind: 'retry', message: this.question().hint.text, ready: true };
+        case 'wrong':
+          // The lilac bar with Next: the effort is praised and the check moves on (ADR 0039).
+          return { kind: 'model', message: CHECK_GAME.goodTry.text, ready: true };
         default:
           return { kind: 'check', message: '', ready: canCheckChoice(this.round()) };
       }
@@ -112,6 +104,7 @@ export class CheckGame {
   );
 
   constructor() {
+    this.preloader.preload([CHECK_GAME.praise.recording, CHECK_GAME.goodTry.recording]);
     this.fetch(0);
     this.fetch(1);
     // It rests: sound stops while the tab is hidden, and nothing resumes until a touch.
@@ -141,23 +134,20 @@ export class CheckGame {
     else this.audio.stop();
   }
 
-  /** Check while choosing; Try again after a hint; Next once the question is over. */
+  /** Check while choosing; Next once the question is over. */
   protected action(): void {
     if (this.over()) this.next();
-    else if (this.round().phase === 'retry') this.round.set(tryCheckAgain(this.round()));
     else this.check();
   }
 
-  /** The right choice is praised; a wrong one gives a hint, or after the third, the answer. */
+  /** The right choice is praised; a wrong one is praised for the effort, and the check goes on. */
   private check(): void {
     if (!canCheckChoice(this.round())) return;
     const question = this.question();
     const round = checkQuestionRound(this.round(), question);
     this.round.set(round);
-    if (round.phase === 'retry') void this.say(question.hint.spoken);
-    else if (round.phase === 'modelled') {
-      void this.say([CHECK_GAME.answerIs.recording, ...question.answerSpoken]);
-    } else {
+    if (round.phase === 'wrong') void this.audio.play(CHECK_GAME.goodTry.recording);
+    else {
       this.earned.push(question.activity);
       // Brief praise that never blocks Next: it ends itself after at most 1.5 s.
       this.praising.set(true);

@@ -4,7 +4,6 @@ import {
   chooseAnswer,
   isCheckOver,
   startCheckRound,
-  tryCheckAgain,
   type CheckRound,
 } from './check-round';
 
@@ -28,26 +27,15 @@ describe('CheckRound', () => {
     expect(isCheckOver(right)).toBe(true);
     expect(chooseAnswer(right, '6')).toBe(right);
     expect(checkQuestionRound(right, question)).toBe(right);
-    expect(tryCheckAgain(right)).toBe(right);
   });
 
-  it('gives another try with nothing chosen after a wrong answer', () => {
-    const retry = answer(startCheckRound(), '6');
-    const again = tryCheckAgain(retry);
+  it('is over, wrong, on a wrong answer, keeping the choice, and no further touch changes it (ADR 0039)', () => {
+    const wrong = answer(startCheckRound(), '6');
 
-    expect(retry.phase).toBe('retry');
-    expect(isCheckOver(retry)).toBe(false);
-    expect(chooseAnswer(retry, '7')).toBe(retry);
-    expect(again).toEqual({ phase: 'choosing', chosen: null, wrong: 1 });
-    expect(answer(again, '7').phase).toBe('right');
-  });
-
-  it('shows the answer on the third wrong answer (L2-026 #2)', () => {
-    let round = startCheckRound();
-    for (let miss = 0; miss < 2; miss++) round = tryCheckAgain(answer(round, '6'));
-    const third = answer(round, '8');
-
-    expect(third.phase).toBe('modelled');
-    expect(isCheckOver(third)).toBe(true);
+    expect(wrong).toEqual({ phase: 'wrong', chosen: '6' });
+    expect(isCheckOver(wrong)).toBe(true);
+    expect(canCheckChoice(wrong)).toBe(false);
+    expect(chooseAnswer(wrong, '7')).toBe(wrong);
+    expect(checkQuestionRound(wrong, question)).toBe(wrong);
   });
 });

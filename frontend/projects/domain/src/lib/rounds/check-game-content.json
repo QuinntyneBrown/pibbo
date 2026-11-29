@@ -68,6 +68,10 @@
   },
   "subjects": { "read": "Reading", "count": "Counting" },
   "praise": { "text": "Yes!", "recording": "/recordings/count/yes.wav" },
+  "goodTry": {
+    "text": "Good try! On to the next one.",
+    "recording": "/recordings/check/good-try.wav"
+  },
   "answerIs": {
     "text": "Here is the answer.",
     "recording": "/recordings/check/here-is-the-answer.wav"

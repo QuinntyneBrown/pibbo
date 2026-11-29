@@ -41,6 +41,8 @@ export interface CheckGameContent {
   readonly subjects: Readonly<Record<'read' | 'count', string>>;
   /** Brief praise for a right answer (L2-026 #3). */
   readonly praise: CheckLine;
+  /** Praise for the effort after a wrong answer, before the next question (ADR 0039). */
+  readonly goodTry: CheckLine;
   /** Shown and spoken when Pibbo shows the answer (L2-026 #2). */
   readonly answerIs: CheckLine;
 }
