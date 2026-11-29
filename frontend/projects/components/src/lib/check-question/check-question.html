@@ -40,8 +40,7 @@
         type="button"
         class="pick__option"
         [class.pick__option--text]="!choice.picture"
-        [class.pick__option--right]="right() === choice.id"
-        [attr.aria-pressed]="chosen() === choice.id || right() === choice.id"
+        [attr.aria-pressed]="chosen() === choice.id"
         [attr.aria-label]="choice.label"
         [disabled]="locked()"
         (pbTap)="chose.emit(choice.id)"
@@ -50,11 +49,6 @@
           <img class="picture" [src]="choice.picture" alt="" draggable="false" />
         } @else {
           {{ choice.label }}
-        }
-        @if (right() === choice.id) {
-          <svg class="pick__tick" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
         }
       </button>
     }

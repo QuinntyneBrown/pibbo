@@ -31,9 +31,6 @@ export interface CheckGameContent {
   readonly wordSaid: CheckLine;
   /** Spoken and shown before the common word. */
   readonly findWord: CheckLine;
-  readonly hints: Readonly<
-    Record<'words' | 'sequence' | 'sounds' | 'sound' | 'shape' | 'word', CheckLine>
-  >;
   /** The results' title when something was earned, and when nothing was (L2-023 #1). */
   readonly look: CheckLine;
   readonly played: CheckLine;
@@ -43,8 +40,6 @@ export interface CheckGameContent {
   readonly praise: CheckLine;
   /** Praise for the effort after a wrong answer, before the next question (ADR 0039). */
   readonly goodTry: CheckLine;
-  /** Shown and spoken when Pibbo shows the answer (L2-026 #2). */
-  readonly answerIs: CheckLine;
 }
 
 export const CHECK_GAME: CheckGameContent = data;

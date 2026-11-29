@@ -7,8 +7,8 @@ const FEW_PICTURES = 6;
 
 /**
  * One check question (docs/mocks/pages/progress-check, `.stage--question`): what it asks
- * about, then three choices. The chosen one is pressed; when the right one is shown it
- * carries a tick and an outline, not colour alone. The shell's `--subject` colours it.
+ * about, then three choices. The chosen one is pressed and stays pressed once checked; no
+ * answer is shown (ADR 0039). The shell's `--subject` colours it.
  */
 @Component({
   selector: 'pb-check-question',
@@ -22,8 +22,6 @@ export class CheckQuestionView {
   readonly choices = input.required<readonly CheckChoice[]>();
   /** The id of the choice the child has made. */
   readonly chosen = input<string | null>(null);
-  /** The id of the choice shown as right, once the question is over. */
-  readonly right = input<string | null>(null);
   /** Whether the choices take a touch. */
   readonly locked = input(false);
 
