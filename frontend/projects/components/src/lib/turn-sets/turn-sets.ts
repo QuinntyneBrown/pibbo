@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Tap } from '../tap/tap';
 
-/** A player: shown by a symbol and colour, never by a name. */
+/** A player: shown by a symbol and colour; the star may also carry the child's name. */
 export type TurnPlayer = 'star' | 'moon';
 
 /** A thing in a set: its name and picture. */
@@ -37,6 +37,8 @@ export class TurnSets {
   readonly locked = input(false);
   /** The total is right. */
   readonly right = input(false);
+  /** The child's name a grown-up set, shown after the star and never said (L2-041); or none. */
+  readonly starName = input<string | null>(null);
 
   readonly added = output<TurnPlayer>();
   readonly took = output<TurnPlayer>();
@@ -45,7 +47,10 @@ export class TurnSets {
   protected readonly players = computed(() =>
     (['star', 'moon'] as const).map((id) => ({
       id,
-      label: id === 'star' ? 'Star' : 'Moon',
+      symbol: id === 'star' ? 'Star' : 'Moon',
+      /** Who the player is called by: the star's name if it has one, else its symbol. */
+      label: (id === 'star' ? this.starName() : null) ?? (id === 'star' ? 'Star' : 'Moon'),
+      name: id === 'star' ? this.starName() : null,
       tone: id === 'star' ? 'count' : 'reward',
       count: this.sets()[id],
       things: Array.from({ length: this.sets()[id] }, (_, i) => i),

@@ -2,6 +2,7 @@
 import { test, expect } from '../fixtures/test';
 import { HomePage } from '../pages/home.page';
 import { GrownUpPage } from '../pages/grown-up.page';
+import { AddTogetherPage } from '../pages/add-together.page';
 
 /** Keeps `name` as the child's name before Pibbo opens, as the grown-up area does. */
 async function keepName(page: import('@playwright/test').Page, name: string): Promise<void> {
@@ -89,6 +90,69 @@ test.describe('The child’s name on Home', () => {
         );
         expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(48);
       }
+    });
+  }
+});
+
+test.describe('The child’s name in Add together', () => {
+  test('Given the name Maya, when Add together is played, then the star’s panel reads “Maya adds 3”, its + and − are named for Maya, and what is said is as with no name', async ({
+    page,
+    spoken,
+  }) => {
+    await keepName(page, 'Maya');
+    const add = new AddTogetherPage(page);
+    await add.openFromHome();
+
+    await expect(add.line('Star')).toHaveText(/^\s*Maya\s+adds 0\s*$/);
+    await expect(add.symbol('Star')).toHaveAccessibleName('Star');
+    await expect(add.instruction).toHaveText('Star’s turn. Add ducks to the pond.');
+    await expect(add.takeAway('Maya')).toBeDisabled();
+    for (let i = 1; i <= 3; i++) await add.touch(add.add('Maya'));
+    await expect(add.line('Star')).toHaveText(/^\s*Maya\s+adds 3\s*$/);
+    await add.touch(add.action);
+    await add.takeTurn('Moon', 4);
+
+    await expect(add.line('Moon')).toHaveText(/^\s*adds 4\s*$/);
+    await expect(add.name('Moon')).toHaveCount(0);
+    expect((await spoken.recordings()).join(' ')).not.toMatch(/maya/i);
+  });
+
+  test('Given no name, when Add together is shown, then the star’s panel has no name and its + is “Star adds one”', async ({
+    page,
+  }) => {
+    const add = new AddTogetherPage(page);
+    await add.openFromHome();
+
+    await expect(add.name('Star')).toHaveCount(0);
+    await expect(add.line('Star')).toHaveText(/^\s*adds 0\s*$/);
+    await expect(add.add('Star')).toBeVisible();
+  });
+
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [640, 360],
+    [568, 320],
+  ] as const) {
+    test(`Given the longest name at ${width} x ${height}, when both sets are shown, then the round fits with nothing to scroll and the whole name is still read out`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await keepName(page, 'Wolfgang-Maximilian');
+      const add = new AddTogetherPage(page);
+      await add.openFromHome();
+
+      for (let i = 1; i <= 5; i++) await add.touch(add.add('Wolfgang-Maximilian'));
+      await add.touch(add.action);
+      await add.takeTurn('Moon', 5);
+
+      await expect(add.choices).toHaveCount(3);
+      expect(await add.scrolls()).toBe(false);
+      await expect(add.name('Star')).toHaveText('Wolfgang-Maximilian');
+      const name = (await add.name('Star').boundingBox())!;
+      expect(name.width).toBeGreaterThan(20);
+      const panel = (await add.player('Star').boundingBox())!;
+      expect(name.x + name.width).toBeLessThanOrEqual(panel.x + panel.width);
     });
   }
 });

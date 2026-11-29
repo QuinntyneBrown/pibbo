@@ -8,9 +8,11 @@ import {
   signal,
 } from '@angular/core';
 import { BrowserAssetPreloader } from '../../browser/browser-asset-preloader';
+import { BrowserChildNameStore } from '../../browser/browser-child-name-store';
 import {
   ASSET_PRELOADER,
   AUDIO_PLAYER,
+  CHILD_NAME_STORE,
   CLOCK,
   RANDOM_SOURCE,
   type Instruction,
@@ -49,7 +51,10 @@ const PRAISE_MS = 1500;
   styleUrl: './add-together.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Scoped to the activity: its fetches end when the child leaves.
-  providers: [{ provide: ASSET_PRELOADER, useClass: BrowserAssetPreloader }],
+  providers: [
+    { provide: ASSET_PRELOADER, useClass: BrowserAssetPreloader },
+    { provide: CHILD_NAME_STORE, useClass: BrowserChildNameStore },
+  ],
 })
 export class AddTogether {
   private readonly audio = inject(AUDIO_PLAYER);
@@ -58,6 +63,8 @@ export class AddTogether {
   private readonly exit = inject(ACTIVITY_EXIT);
 
   protected readonly content = ADD_TOGETHER;
+  /** The child's name a grown-up set, shown after the star and never said (L2-041 #4). */
+  protected readonly starName = inject(CHILD_NAME_STORE).read();
   protected readonly round = signal(startAddRound(ADD_TOGETHER.most));
   /** Rounds finished in this play. */
   protected readonly done = signal(0);

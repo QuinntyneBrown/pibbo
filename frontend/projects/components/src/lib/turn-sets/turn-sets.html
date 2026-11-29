@@ -1,5 +1,5 @@
 <div class="stage">
-  <div class="players">
+  <div class="players" [class.players--named]="starName() !== null">
     @for (player of players(); track player.id; let first = $first) {
       @if (!first) {
         <div class="plus" aria-hidden="true">+</div>
@@ -8,12 +8,12 @@
         [class]="'player player--' + player.tone + ' player--' + player.id"
         [attr.aria-current]="turn() === player.id ? 'step' : null"
       >
-        <p class="player__name">
+        <p class="player__name" [class.player__name--named]="player.name !== null">
           <svg
             [class]="'turn turn--' + player.id"
             viewBox="0 0 24 24"
             role="img"
-            [attr.aria-label]="player.label"
+            [attr.aria-label]="player.symbol"
           >
             @if (player.id === 'star') {
               <path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" />
@@ -21,6 +21,9 @@
               <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" />
             }
           </svg>
+          @if (player.name !== null) {
+            <span class="player__who">{{ player.name }}</span>&ngsp;
+          }
           <span class="player__adds">adds {{ player.count }}</span>
         </p>
         <div class="player__ducks">

@@ -41,12 +41,23 @@ export class AddTogetherPage {
     return this.player(who).locator('.player__ducks .picture');
   }
 
-  add(who: Player): Locator {
+  /** + for a player, named by their symbol or, for the star, by the child's name (L2-041). */
+  add(who: Player | string): Locator {
     return this.page.getByRole('button', { name: `${who} adds one` });
   }
 
-  takeAway(who: Player): Locator {
+  takeAway(who: Player | string): Locator {
     return this.page.getByRole('button', { name: `${who} takes one away` });
+  }
+
+  /** The line on a player's panel: its symbol, the child's name if any, and "adds n". */
+  line(who: Player): Locator {
+    return this.player(who).locator('.player__name');
+  }
+
+  /** The child's name on the star's panel (L2-041 #4). */
+  name(who: Player): Locator {
+    return this.player(who).locator('.player__who');
   }
 
   choice(n: number): Locator {
