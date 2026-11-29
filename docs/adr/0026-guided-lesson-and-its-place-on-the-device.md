@@ -1,6 +1,6 @@
 # 0026: Guided lesson: the path, and the one thing a lesson keeps on the device
 
-**Status:** Accepted (journey 22)
+**Status:** Accepted (journey 22); #2 superseded by ADR 0043 (a lesson done earns a star)
 
 ## Context
 
