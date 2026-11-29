@@ -37,3 +37,4 @@
 | [0033](0033-publish-to-azure-static-web-apps-from-main.md) | Every commit to main is published to Azure Static Web Apps | Accepted |
 | [0034](0034-build-a-sentence-round.md) | Build a sentence: put the words on a strip, then Check | Accepted |
 | [0035](0035-letter-sets-and-the-dress-up-box-theme.md) | Letter sets M N H R and E F Q T, and the Dress-up box theme | Accepted; amends 0017 and 0023 |
+| [0036](0036-counting-dance-counts-to-20.md) | Counting dance counts 1 to 20, in rows of ten | Accepted; amends 0014 |
