@@ -227,12 +227,16 @@ prototype component (`ActivityShell` is `.shell`, `Chunky` is `.chunky`, `PairMa
   `L2-005` was brought in line (ADR 0010).
 - **Rocket countdown reconciled with `L2-006` (journey 7).** The rocket rises in tenths of the
   way from the start to 0 (`launch__rocket--0` to `--10`, 15 px each here, 5.5% of the launch's
-  height in the product), so any start from 5 to 20 draws (the prototype's starts of 3 and 4 are
-  outside `L2-006`); the states draw a start of 10, and the mock's `--4` at 6 of 10 is one of
-  them. So that a start of 20 and the answer bar fit a 360 x 640 phone and a 640 x 360 one with
-  no scrolling, the product keeps the launch beside the numbers at every width (the prototype
-  stacked it below 768 px), draws the track (shown, never touched) with smaller cells on a phone,
-  and on a phone on its side puts the track and the choices side by side. The track, the choices
+  height in the product), so any start from 3 to 20 draws (ADR 0037 restores the prototype's
+  starts of 3 and 4); the states draw a start of 10, and the mock's `--4` at 6 of 10 is one of
+  them. Open [a start of 3](pages/rocket-countdown/start.html#from=3) or
+  [a start of 20](pages/rocket-countdown/start.html#from=20). Below 768 px, upright, the
+  launch stacks below the track and the choices, as the prototype draws it (ADR 0037), and
+  takes the height left over (at most 20rem, at least 7rem), so a start of 20 and the answer bar
+  fit a 320 x 568 and a 360 x 640 phone with no scrolling; the track (shown, never touched) has
+  smaller cells on a phone. On a phone on its side (no taller than 480 px) the launch stays
+  beside the numbers and the track and the choices sit side by side, because stacked they would
+  not fit 360 px of height; from 768 px the launch stands beside the numbers. The track, the choices
   and the rocket have text alternatives the prototype lacked: the track is "Counting down from
   10", a cell not yet said reads "not yet", the current cell is `aria-current="step"` (not colour
   alone), the choices are the group "What comes next?" and the launch is an image that says how

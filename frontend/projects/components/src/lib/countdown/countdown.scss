@@ -1,16 +1,30 @@
+// Below 768 px, unless on its side (no taller than 480 px): the launch stacks below the track
+// and the choices, as the prototype draws it, and takes the height left over (ADR 0037).
+$stacked: '(max-width: 47.99rem) and (orientation: portrait), (max-width: 47.99rem) and (min-height: 30.01rem)';
+
 :host {
   display: flex;
   width: 100%;
   justify-content: center;
+
+  @media #{$stacked} {
+    flex: 1;
+    min-height: 0;
+  }
 }
 
-// The rocket stands beside the numbers at every width, so a start of 20 and the answer bar
-// fit a phone held either way with no scrolling (ADR 0011).
+// From 768 px and on a phone on its side the rocket stands beside the numbers, so a start of 20
+// and the answer bar fit with no scrolling (ADR 0011, ADR 0037).
 .countdown {
   display: flex;
   width: 100%;
   max-width: var(--content-max);
   gap: var(--space-4);
+
+  @media #{$stacked} {
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
 .countdown__left {
@@ -20,6 +34,11 @@
   flex-direction: column;
   justify-content: center;
   gap: var(--space-4);
+
+  @media #{$stacked} {
+    width: 100%;
+    flex: none;
+  }
 
   // A phone on its side: the track and the choices sit side by side.
   @media (max-height: 30rem) {
@@ -119,6 +138,13 @@
   @media (min-width: 40rem) and (min-height: 40rem) {
     width: 10rem;
     min-height: 16rem;
+  }
+
+  @media #{$stacked} {
+    width: 10rem;
+    flex: 1 1 0;
+    min-height: 7rem;
+    max-height: 20rem;
   }
 }
 

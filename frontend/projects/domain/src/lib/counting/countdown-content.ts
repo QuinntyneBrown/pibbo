@@ -2,11 +2,11 @@ import type { Instruction } from '@pibbo/api';
 import { COUNT_THE_TOYS } from './count-the-toys-content';
 
 /**
- * The content of Rocket countdown: data, not rules. The start is `L2-006`'s, 5 to 20
- * (ADR 0011); five rounds make one play.
+ * The content of Rocket countdown: data, not rules. The start is `L2-006`'s, 3 to 20
+ * (ADR 0011, ADR 0037); five rounds make one play.
  */
 export const ROCKET_COUNTDOWN = {
-  smallest: 5,
+  smallest: 3,
   largest: 20,
   roundsPerPlay: 5,
   ask: {

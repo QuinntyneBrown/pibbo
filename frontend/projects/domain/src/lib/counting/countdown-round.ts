@@ -1,6 +1,6 @@
 import type { RandomSource } from '@pibbo/api';
 
-/** The start a Rocket countdown round draws from: content, decided by L2-006 (ADR 0011). */
+/** The start a Rocket countdown round draws from: content, decided by L2-006 (ADR 0011, ADR 0037). */
 export interface CountdownContent {
   readonly smallest: number;
   readonly largest: number;

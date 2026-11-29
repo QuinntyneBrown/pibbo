@@ -7,6 +7,7 @@ export class RocketCountdownPage {
   readonly instruction: Locator;
   readonly progress: Locator;
   readonly track: Locator;
+  readonly cells: Locator;
   readonly said: Locator;
   readonly now: Locator;
   readonly choices: Locator;
@@ -19,6 +20,7 @@ export class RocketCountdownPage {
     this.instruction = page.locator('.bubble__text');
     this.progress = page.locator('.progress');
     this.track = page.locator('.track-row');
+    this.cells = page.locator('.track-row__cell');
     this.said = page.locator('.track-row__cell--said');
     this.now = page.locator('.track-row__cell--now');
     this.choices = page.locator('.countdown .choices .numeral');
@@ -57,6 +59,26 @@ export class RocketCountdownPage {
   /** The rocket's computed `translate`: `none` while it is on the pad. */
   async rocketTranslate(): Promise<string> {
     return this.rocket.evaluate((el) => getComputedStyle(el).translate);
+  }
+
+  /**
+   * Where the launch stands: below the track and the choices (`stacked`) or beside them
+   * (`beside`), and whether all of it stays clear of the answer bar.
+   */
+  async launchLayout(): Promise<{ launch: 'stacked' | 'beside' | 'overlapping'; clear: boolean }> {
+    return this.page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const [left, launch, bar] = [box('.countdown__left'), box('.launch'), box('.answer-bar')];
+      return {
+        launch:
+          launch.top >= left.bottom
+            ? 'stacked'
+            : launch.left >= left.right
+              ? 'beside'
+              : 'overlapping',
+        clear: Math.max(left.bottom, launch.bottom) <= bar.top,
+      };
+    });
   }
 
   async scrolls(): Promise<boolean> {

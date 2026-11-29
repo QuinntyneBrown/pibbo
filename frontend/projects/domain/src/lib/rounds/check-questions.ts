@@ -150,7 +150,9 @@ function countdown(random: RandomSource): Asked {
   const { smallest, largest, ask } = ROCKET_COUNTDOWN;
   const from = between(random, smallest, largest);
   const answer = from - 3;
-  return sequence(ask, [from, from - 1, from - 2], answer, numeralChoices(answer, largest));
+  // From 3 the answer is 0, below the three in a row offered for any other (ADR 0037 #2).
+  const choices = answer === 0 ? [0, 1, 2] : numeralChoices(answer, largest);
+  return sequence(ask, [from, from - 1, from - 2], answer, choices);
 }
 
 function skip(random: RandomSource): Asked {

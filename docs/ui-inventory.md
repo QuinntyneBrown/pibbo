@@ -229,7 +229,7 @@ Frame `kn8uZkTTPu5QAes1YGB1A8`. Counting.
 ### Layout
 - [ ] ActivityShell, counting, no Check button (ActivityShell, hideCheck)
 - [ ] Prompt "We’re at 6. What comes next going down?" then "Blast off!"
-- [ ] Track and choices beside the rocket bay on wider screens
+- [x] Track and choices beside the rocket bay on wider screens
 
 ### Components
 - [ ] Countdown track from 10 to 0: said numbers sky, current ringed, unsaid shown as "·"
@@ -238,7 +238,7 @@ Frame `kn8uZkTTPu5QAes1YGB1A8`. Counting.
 - [ ] Rocket that rises a notch per number counted, flame once counting has begun
 
 ### States drawn
-- [ ] From 3 to 20, at 0 to from
+- [x] From 3 to 20, at 0 to from
 - [ ] Launched: choices hidden, rocket at the top
 - [ ] Correct: "3, 2, 1… blast off!"
 - [ ] Try again: "Going down from 6… try again."

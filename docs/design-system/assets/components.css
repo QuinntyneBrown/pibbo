@@ -340,6 +340,16 @@ img { display: block; max-width: 100%; }
 .launch__rocket--10 { translate: 0 -150px; }
 .launch__rocket--off { translate: 0 -260px; }
 @media (prefers-reduced-motion: reduce) { .launch__rocket { translate: none !important; } }
+/* Below 768 px, upright: the launch stacks below the track and the choices and takes the height
+   left over (ADR 0037); on a phone on its side it stays beside them. */
+@media (max-width: 47.99rem) and (orientation: portrait), (max-width: 47.99rem) and (min-height: 30.01rem) {
+  .countdown { flex: 1; min-height: 0; gap: var(--space-4); }
+  .countdown__left { flex: none; }
+  .countdown .launch { flex: 1 1 0; height: auto; min-height: 7rem; max-height: 20rem; }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .countdown { flex-direction: row; align-items: flex-end; gap: var(--space-3); }
+}
 
 /* ---------- Skip-count ---------- */
 .number-line { display: block; width: 100%; }

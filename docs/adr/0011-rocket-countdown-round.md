@@ -1,6 +1,6 @@
 # 0011: Rocket countdown: three choices, the track and the rocket
 
-**Status:** Accepted (journey 7)
+**Status:** Accepted (journey 7); the range amended by ADR 0037 (3 to 20)
 
 ## Context
 
@@ -22,7 +22,7 @@ touch, the expected number highlighted and spoken. The design named `CountBackwa
    below the next one (two above the current when that would be below 0), in an order from the
    injected `RandomSource`. The mock's 8, 11, 9 at 10 and 5, 4, 7 at 6 follow this rule.
 3. **The range is the requirement's.** The start is drawn from 5 to 20 (`L2-006`), content
-   (`ROCKET_COUNTDOWN.smallest`/`largest`), not a rule.
+   (`ROCKET_COUNTDOWN.smallest`/`largest`), not a rule. ADR 0037 widens it to 3 to 20.
 4. **The round is a pure state machine in `@pibbo/domain/counting`** (`CountdownRound`:
    `counting`, `retry`, `done`) with `startCountdownRound`, `chooseNext` and `countAgain`.
    There is no modelled answer after three wrong choices: Try again returns to the same three
