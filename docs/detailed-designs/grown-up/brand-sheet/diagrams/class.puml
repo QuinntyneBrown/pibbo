@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Brand sheet
+
+class GrownUpShell {
+  +passed: boolean
+  +gate: Gate
+  -from: string
+  +touchKey(n: number): void
+  +leave(): void
+}
+class GrownUpArea {
+  +openBrand(): void
+}
+class BrandSheet {
+  +mood: PibboMood
+  +tagline: string
+  +editing: boolean
+  +status: "saved" | "invalid" | null
+  +chooseMood(m: PibboMood): void
+  +saveTagline(text: string): void
+  +cancel(): void
+}
+class MoodCards <<pb-mood-cards>> {
+  +moods: BrandMood[]
+  +chosen: PibboMood
+  +chose: output<PibboMood>
+}
+class TaglineField <<pb-tagline-field>> {
+  +tagline: string
+  +invalid: boolean
+  +saved: output<string>
+  +cancelled: output<void>
+}
+class taglineRules <<pure>> {
+  +tagline(value: unknown): string | null
+  +USUAL_TAGLINE: string
+}
+interface TaglineStore {
+  +read(): string | null
+  +save(t: string): void
+  +clear(): void
+}
+class BrowserTaglineStore
+
+GrownUpShell *-- GrownUpArea : outlet ''
+GrownUpShell *-- BrandSheet : outlet 'brand'
+BrandSheet --> MoodCards
+BrandSheet --> TaglineField
+BrandSheet --> taglineRules
+BrandSheet --> TaglineStore : TAGLINE_STORE
+BrowserTaglineStore ..|> TaglineStore
+BrowserTaglineStore --> taglineRules
+@enduml

@@ -41,5 +41,6 @@ Open point: `docs/specs/L1.md` and `L2-027`–`L2-031`, `L2-038` and `L2-039` de
 | `layout` | [Touch robustness](layout/touch-robustness/README.md) | `L2-035` |
 | `accessibility` | [WCAG 2.2 AA and keyboard](accessibility/wcag-and-keyboard/README.md) | `L2-036` |
 | `grown-up` | [Grown-up gate and area](grown-up/grown-up-gate/README.md) | `L2-037` |
+| `grown-up` | [Brand sheet](grown-up/brand-sheet/README.md) | `L2-044` |
 | `operations` | [Health, logs and metrics](operations/health-logs-metrics/README.md) | `L2-038` |
 | `operations` | [Build and deployment](operations/build-and-deploy/README.md) | `L2-039` |

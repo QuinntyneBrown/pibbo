@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Edit the tagline — Brand sheet
+actor "Grown-up" as G
+participant BrandSheet as S
+participant TaglineField as F
+participant "tagline()" as R
+participant TaglineStore as T
+G -> S : Edit tagline
+S -> F : show (focus in field)
+G -> F : type, Save tagline
+F -> S : saved(text)
+alt text is empty
+  S -> T : clear()
+  S -> S : tagline = USUAL_TAGLINE, "Tagline saved."
+else tagline(text) accepts it
+  S -> R : tagline(text)
+  R --> S : checked
+  S -> T : save(checked)
+  S -> S : show as text, "Tagline saved."
+else refused
+  R --> S : null
+  S -> F : invalid (nothing kept)
+end
+G -> F : Cancel / Escape
+F -> S : cancelled
+S -> S : close field, focus Edit tagline
+@enduml

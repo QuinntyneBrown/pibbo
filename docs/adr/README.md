@@ -47,3 +47,4 @@
 | [0043](0043-stars-for-effort-kept-on-the-device.md) | Stars come back, for effort only, kept on the device and never taken away | Accepted; supersedes 0026 #2; amends 0027 #1 and 0028 #1 |
 | [0044](0044-home-lesson-card-subject-tabs-and-headings.md) | Home leads with the lesson card, and pages its games by heading | Accepted; supersedes the Lesson picture of 0026 and More of 0014; amends 0041 and 0043 |
 | [0045](0045-count-and-write-number-track-and-write-pad.md) | Count and write to 20: the number track and a forgiving write pad | Accepted; supersedes 0009 #1, #5, #6; amends 0009 |
+| [0046](0046-brand-sheet-behind-the-gate.md) | The brand sheet is a grown-up screen behind the gate, with its tagline edited in place | Accepted; amends 0029 and 0041 #1 |
