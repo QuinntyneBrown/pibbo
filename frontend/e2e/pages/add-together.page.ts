@@ -9,7 +9,6 @@ export class AddTogetherPage {
   readonly instruction: Locator;
   readonly progress: Locator;
   readonly players: Locator;
-  readonly turn: Locator;
   readonly sum: Locator;
   readonly answer: Locator;
   readonly choices: Locator;
@@ -21,7 +20,6 @@ export class AddTogetherPage {
     this.instruction = page.locator('.bubble__text');
     this.progress = page.locator('.progress');
     this.players = page.locator('.players .player');
-    this.turn = page.locator('.players .player[aria-current="step"]');
     this.sum = page.locator('.sum');
     this.answer = page.locator('.sum__answer');
     this.choices = page.locator('.sum-row .choices .numeral');
@@ -39,6 +37,16 @@ export class AddTogetherPage {
 
   ducks(who: Player): Locator {
     return this.player(who).locator('.player__ducks .picture');
+  }
+
+  /** A player's own + and −, on their side of the sum (ADR 0042). */
+  controls(who: Player): Locator {
+    return this.page.locator(`.sum-row .turn-controls--${who.toLowerCase()}`);
+  }
+
+  /** Every + and − of both players. */
+  get allControls(): Locator {
+    return this.page.locator('.sum-row .turn-controls .round-btn');
   }
 
   /** + for a player, named by their symbol or, for the star, by the child's name (L2-041). */
@@ -81,13 +89,19 @@ export class AddTogetherPage {
     else await target.click();
   }
 
-  /** The player adds `n` ducks, one touch each, then touches Done. */
-  async takeTurn(who: Player, n: number): Promise<void> {
-    await expect(this.turn).toHaveClass(new RegExp(`player--${who.toLowerCase()}`));
+  /** The player adds `n` more ducks with their own +, one touch each (ADR 0042). */
+  async addDucks(who: Player, n: number, named: string = who): Promise<void> {
+    const before = await this.ducks(who).count();
     for (let i = 1; i <= n; i++) {
-      await this.touch(this.add(who));
-      await expect(this.ducks(who)).toHaveCount(i);
+      await this.touch(this.add(named));
+      await expect(this.ducks(who)).toHaveCount(before + i);
     }
+  }
+
+  /** Both players add their ducks, then Done asks for the total. */
+  async addBoth(star: number, moon: number, starName = 'Star'): Promise<void> {
+    await this.addDucks('Star', star, starName);
+    await this.addDucks('Moon', moon);
     await this.touch(this.action);
   }
 
