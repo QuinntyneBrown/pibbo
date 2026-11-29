@@ -38,11 +38,14 @@ digit pad stays as a fallback. All data is sample data; there is no real child d
    points in the pad's own 200 x 120 space, kept in the round, so Clear, a retry and the next
    round all start from a clean pad.
 5. **A forgiving rule, pure and in `domain`.** `recogniseNumeral(strokes, target)` takes only the
-   stroke points and the target. It resamples the target's outline and the ink, and accepts
-   when every digit is mostly covered (three quarters of its outline lies within 12 units,
-   about a seventh of the numeral's height, of some ink) and most of the ink lies near the
-   outline. The order, direction and number of strokes do not matter, nor does a wobble. A
-   scribble, a dot, part of the numeral or nothing is refused. The thresholds are named
+   stroke points and the target. It first moves and sizes the ink, keeping its proportions, so
+   its box is centred on the outline's box and as tall (ink under 10 units tall is left as it
+   is), so a numeral written beside the dots, or smaller or larger, still counts. It then
+   resamples the outline and the ink every 3 units and accepts when every digit is mostly
+   covered (85 % of its outline within 8 units, a tenth of a digit's height, of some ink) and
+   most of the ink (60 %) lies within 12 units of the outline. The order, direction and number
+   of strokes do not matter, nor does a wobble. A scribble, a dot, part of the numeral, nothing,
+   or a look-alike (3 for 8, 5 for 6, 2 for 3, 11 for 14) is refused. The thresholds are named
    constants with unit tests.
 6. **Feedback.** Right: the target cell fills with the numeral, "fourteen" then "Lovely
    writing." is spoken, and "14! Lovely writing." is shown for at most 1.5 s, never blocking
@@ -71,8 +74,9 @@ digit pad stays as a fallback. All data is sample data; there is no real child d
 ## Consequences
 
 The prototype's tracing practice is built, without a precise drag and without blocking anyone
-who cannot draw. The rule is a tracing check, not handwriting recognition: a numeral written well
-but far from the dots is refused, and the retry says to follow them. The thresholds may want
-tuning once children use the pad; they are in one place with their tests. The initial bundle
+who cannot draw. The rule compares the shape with the one numeral asked for; it is not
+handwriting recognition, and a few close shapes (16 for 18) still pass, which a tracing practice
+can bear. The thresholds may want tuning once children use the pad; they are in one place with
+their tests. The initial bundle
 does not grow: everything is in the lazy Count and write route. Which numbers Count covers
 beyond this 2 to 20, and in what order, is still undecided.

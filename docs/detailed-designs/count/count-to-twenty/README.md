@@ -21,7 +21,7 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 - **`CountAndWriteRound`**: immutable round state in `@pibbo/domain/counting`: `phase` (`counting`, `writing`, `hinting`, `right`, `modelled`), `target`, `reached`, `mode` (`pad` or `keys`), `strokes`, `written` and `wrong`; every transition returns a new value.
 - **Round rules**: pure functions beside it (`startCountAndWriteRound`, `countNumber`, `addStroke`, `clearStrokes`, `useKeys`, `usePad`, `writeDigit`, `clearDigits`, `checkNumeral`, `hintDone`, `targetShown`), with unit tests. The injected `RandomSource` picks the target. Wrong answers follow `answerOutcome` (`L2-026`): on the pad a wrong numeral clears the strokes and the child writes again; on the keys Pibbo first lights the right keys (`hinting`).
 - **`numeralOutline` and `DIGIT_GLYPHS`**: data in `@pibbo/domain/counting`: each digit as polylines in a 50 x 80 box, laid out centred on the pad's baseline. The pad draws this outline and the rule reads it, so what is shown is what is checked.
-- **`recogniseNumeral`**: the pure rule (`recognise-numeral.ts`), with unit tests. It resamples the outline and the ink every 3 units; a digit is covered when at least 75 % of its outline points lie within 12 units of ink, and the strokes are near when at least 60 % of the ink lies within 18 units of the outline. Every digit covered and the ink near: the numeral is written.
+- **`recogniseNumeral`**: the pure rule (`recognise-numeral.ts`), with unit tests. It moves and sizes the ink, keeping its proportions, onto the outline's box (so a numeral beside the dots or of another size counts), then resamples the outline and the ink every 3 units; a digit is covered when at least 85 % of its outline points lie within 8 units of ink, and the strokes are near when at least 60 % of the ink lies within 12 units of the outline. Every digit covered and the ink near: the numeral is written.
 - **`COUNT_AND_WRITE`**: content in `@pibbo/domain`: the targets (2 to 20), the instructions and their recordings. The check game's Count and write question draws from the same targets.
 - **`AudioPlayer`**: contract in `@pibbo/api` bound to `AUDIO_PLAYER`. Playing a recording stops the one before it; a recording that cannot play resolves as `unavailable` and the screen already shows the text.
 
@@ -46,12 +46,12 @@ Acceptance criteria of `L2-003` (Count along the number track):
 Acceptance criteria of `L2-004` (Write the numeral):
 
 1. Given the child is writing 14, when they draw on the pad, then each stroke is shown, the target cell shows 14, a Clear pill appears and Check takes a touch; Clear removes every stroke.
-2. Given strokes that follow the dotted 14 roughly (in any order, in either direction, in any number of strokes, a little off the dots), when the child touches Check, then "fourteen" and "Lovely writing." are spoken, "14! Lovely writing." is shown with Next, and the target cell is filled.
+2. Given strokes that make 14 roughly (in any order, in either direction, in any number of strokes, a little off the dots, beside them, or smaller or larger), when the child touches Check, then "fourteen" and "Lovely writing." are spoken, "14! Lovely writing." is shown with Next, and the target cell is filled.
 3. Given strokes that do not make 14 (a scribble, only the 1, or nothing near the dots), when the child touches Check, then the strokes clear, "Try again. Follow the dots." is shown and spoken, nothing counted is taken away and the child writes again; the third wrong answer is modelled: Pibbo's 14 is drawn over the dots and "This is 14." is shown and spoken, with Next.
 4. Given a finger already drawing, when a second finger or a resting palm touches the pad, then it draws nothing.
 5. Given the child is writing, when they touch the number keys button, then the number keys replace the pad: each key says its digit and fills the next of two boxes, a third digit is ignored, Clear empties the boxes, and the pencil goes back to the pad; 1 then 4 and Check is accepted, and 4 then 1 clears the boxes while Pibbo lights 1 then 4, saying each, before the child writes again.
 6. Given only a keyboard, when the child plays a round, then they can count along the track and write the numeral with the number keys.
-7. Given the recognition rule, when it is unit tested, then it accepts the target's own outline, an offset or wobbly trace of it and a trace drawn in another order or direction, and refuses no strokes, a scribble over the pad, a stray dot and part of the numeral.
+7. Given the recognition rule, when it is unit tested, then it accepts the target's own outline, an offset or wobbly trace of it and a trace drawn in another order or direction, and one beside the dots or of another size, and refuses no strokes, a scribble over the pad, a stray dot, part of the numeral and a look-alike numeral.
 
 ## Diagrams
 
@@ -94,5 +94,5 @@ The fallback. The boxes take at most two digits and Check checks them; a wrong n
 ## Open questions
 
 - The PNG renders of the diagrams predate issue #280; the `.puml` sources are current. Re-render them when PlantUML is to hand.
-- The recognition thresholds (12 units, 75 % and 60 %) are a first guess at "forgiving"; they may want tuning once children use the pad (ADR 0045).
+- The recognition thresholds (8 and 12 units, 85 % and 60 %) are a first guess at "forgiving"; they may want tuning once children use the pad (ADR 0045).
 - Which numbers Count covers beyond this 2 to 20, and in what order, is not decided.

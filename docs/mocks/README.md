@@ -224,8 +224,8 @@ prototype component (`ActivityShell` is `.shell`, `Chunky` is `.chunky`, `PairMa
   dimmed beside the track while the child counts from 64rem, and below that appears only for
   the writing, so one thing is asked at a time. Clear is a 60 px pill with an eraser and the word,
   shown once there are strokes. The prototype's Check said right without reading the pad; here
-  Check reads the strokes, forgivingly (any order, direction or number of strokes, close to the
-  dots), so tracing is not a precise drag: a wrong numeral clears the strokes with "Try again.
+  Check reads the strokes, forgivingly (any order, direction or number of strokes, on the dots
+  or beside them, a little small or large), so tracing is not a precise drag: a wrong numeral clears the strokes with "Try again.
   Follow the dots." (`retry`), the third is modelled, Pibbo's 14 drawn over the dots ("This is
   14.", `write-pad__ink--model`), and the right one is praised "14! Lovely writing." The target
   is any number from 2 to 20 and the title is "Count and write to 20". The digit pad stays as a
