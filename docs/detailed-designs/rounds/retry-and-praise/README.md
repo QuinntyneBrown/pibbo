@@ -2,7 +2,7 @@
 
 ## Overview
 
-These are the round rules every activity shares. A wrong answer removes nothing, plays no harsh sound and gives a *hint* before the child tries again. After three wrong answers in one round, Pibbo *models* the correct answer and the round completes. Praise lasts no more than 1.5 s and never blocks a touch on the next control.
+These are the round rules every activity shares except the check game, which moves on after a wrong answer (`L2-023` #2, ADR 0039). A wrong answer removes nothing, plays no harsh sound and gives a *hint* before the child tries again. After three wrong answers in one round, Pibbo *models* the correct answer and the round completes. Praise lasts no more than 1.5 s and never blocks a touch on the next control.
 
 - **hint** — shown and spoken help that points toward the right answer
 - **model** — Pibbo performing the right answer itself
@@ -25,8 +25,8 @@ The feature realises the following level-2 (L2) requirements. Each L2 requiremen
 
 Acceptance criteria of `L2-026` (Retry and praise):
 
-1. Given any wrong answer, when it is made, then nothing earned is removed, no harsh sound plays, and a hint is given before the child tries again.
-2. Given three wrong answers in one round, when the third occurs, then Pibbo models the correct answer and the round completes.
+1. Given any wrong answer, when it is made, then nothing earned is removed, no harsh sound plays, and a hint is given before the child tries again; in the check game the question is not tried again and the check moves on instead (`L2-023` #2, ADR 0039).
+2. Given three wrong answers in one round, when the third occurs, then Pibbo models the correct answer and the round completes (not in the check game, which moves on after one).
 3. Given a correct answer, when praise plays, then it lasts no more than 1.5 s and a touch on the next control is accepted during it.
 
 ## Diagrams
@@ -70,4 +70,9 @@ The first two wrong answers give hints; the third models the answer and complete
 ## Decisions (issue #282)
 
 - In Count the toys the hint is a fresh count (ADR 0038): Pibbo says "Hmm, let’s count them again.", shown in the answer bar, and the stamps clear so the child counts each toy again before choosing again. The stamps are a count in progress, not something earned, so `L2-026` #1 holds: the round, its progress step and every star stay, and no harsh sound plays. The third wrong answer is still modelled with the toys counted (`L2-026` #2).
-- The check game's how-many hint stays "Let’s count them together." (ADR 0027).
+- The check game's how-many hint stays "Let’s count them together." (ADR 0027). Superseded by issue #281: the check game has no hints now.
+
+## Decisions (issue #281)
+
+- The check game does not use `answerOutcome` (ADR 0039): its `checkQuestionRound` gives `right` or `wrong` on the first answer, and either is over. A wrong answer removes nothing and plays no harsh sound (as `L2-026` #1 asks), but instead of a hint before another try it is praised for effort, "Good try! On to the next one.", shown in the lilac answer bar and spoken, and Next goes on to the next question. Nothing is modelled, so `L2-026` #2 does not apply there.
+- Praise for a right answer in the check game is unchanged (`L2-026` #3).

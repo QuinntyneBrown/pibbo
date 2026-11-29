@@ -23,7 +23,14 @@ page -> rules : readActivities(value, askable)
 page -> rules : planCheck(rnd, content, practised, askable) [L2-023 #5]
 page -> rules : makeQuestion(rnd, activity)
 loop 5-8 questions
-  actor -> page : Choose and Check (retry rule on wrong) [L2-023 #2]
+  actor -> page : Choose and Check [L2-023 #6]
+  page -> rules : checkQuestionRound(round, question)
+  alt right
+    page --> actor : "Yes!" and Next
+  else wrong
+    page --> actor : "Good try! On to the next one." and Next [L2-023 #2]
+  end
+  actor -> page : Next
 end
 page -> rules : checkResults(right, activities, content)
 page --> res : earned pictures only [L2-023 #1]

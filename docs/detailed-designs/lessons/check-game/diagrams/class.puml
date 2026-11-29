@@ -19,9 +19,8 @@ class CheckQuestion {
   +answer: string
 }
 class CheckRound {
-  +phase: choosing | retry | right | modelled
+  +phase: choosing | right | wrong
   +chosen: string | null
-  +wrong: number
 }
 class CheckResults {
   +title: string
