@@ -298,7 +298,7 @@ Frame `goqC7yjhpfWZMjk14jJLbw`. Counting.
 ### Components
 - [x] Dancing Pibbo, 150 px, sways on each beat (Pibbo)
 - [ ] Big numeral of the current beat ("♪" before the start), announced politely
-- [ ] Chant row of numbers 1 to 10 (or 20): said, current, to come
+- [x] Chant row of numbers 1 to 10 (or 20): said, current, to come
 - [ ] Play/pause button "Start the music" / "Pause" / "Keep dancing" (Chunky, sky)
 - [ ] Speed switch "slow" / "fast" (radio group)
 
