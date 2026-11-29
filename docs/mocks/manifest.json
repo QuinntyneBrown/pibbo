@@ -302,7 +302,9 @@
         "default",
         "held",
         "miss",
-        "correct"
+        "correct",
+        "set-mnhr",
+        "set-efqt"
       ],
       "prototype_frame": "ssCmdyySHgJieyyT6RSNsG",
       "subject": "read",
@@ -327,7 +329,8 @@
         "default",
         "held",
         "miss",
-        "correct"
+        "correct",
+        "dress-up"
       ],
       "prototype_frame": "i8mQ2u4bAv95bb92nf7tc5",
       "subject": "read",
