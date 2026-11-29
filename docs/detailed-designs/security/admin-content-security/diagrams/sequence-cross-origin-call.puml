@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — A cross-origin call to /api/v1/admin
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — Browser on another origin" #E0F2FE
+  participant "Administration site\nor any other page" as page
+  participant "Browser\n(CORS enforcement)" as browser
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "ReadOnlyMiddleware" as ro
+  participant "CORS middleware\n(policy chosen by path)" as cors
+  participant "JwtBearer + ContentEditor\npolicy, AdministrationEndpoints" as admin
+end box
+actor -> page : Save a document
+page -> browser : fetch PUT /api/v1/admin/documents/{id}\nAuthorization, Content-Type, If-Match
+browser -> ro : OPTIONS preflight\nOrigin, Access-Control-Request-Method: PUT,\nAccess-Control-Request-Headers: authorization, content-type, if-match
+ro -> cors : OPTIONS passes (no token needed)
+cors -> cors : Path under /api/v1/admin:\nchoose the administration policy
+alt Origin equals Cors:AdminOrigin
+  cors --> browser : Preflight answered:\nAccess-Control-Allow-Origin: the administration origin\nAccess-Control-Allow-Methods: GET, PUT, POST, DELETE\nAccess-Control-Allow-Headers: Authorization, Content-Type, If-Match [L2-030 #3]
+  browser -> ro : PUT /api/v1/admin/documents/{id} with Origin and the bearer token
+  ro -> cors : Admin path: writes pass on
+  cors -> admin : Actual request
+  admin --> cors : 200 or 201 with ETag (401 / 403 as L2-031 #1, #2)
+  cors --> browser : Same answer plus Access-Control-Allow-Origin\nand Access-Control-Expose-Headers: ETag, Location
+  browser --> page : The answer, with ETag and Location readable
+else any other origin, the frontend origin included, or no Cors:AdminOrigin configured
+  cors --> browser : Preflight answered with no Access-Control-Allow-* header
+  browser --> page : Network error; the PUT is never sent [L2-030 #3]
+end
+page --> actor : Saved, or the call is refused by the browser
+note over browser, cors
+  A GET from Cors:FrontendOrigin to a public path is answered with
+  Access-Control-Allow-Origin by the frontend policy (GET, HEAD only).
+  The same origin on /api/v1/admin, and the administration origin
+  on a public path, get no CORS header.
+end note
+@enduml

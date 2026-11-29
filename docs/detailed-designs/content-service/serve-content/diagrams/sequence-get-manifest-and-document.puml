@@ -1,0 +1,65 @@
+@startuml
+title UML sequence behaviour — Get the manifest, and a document that did not change across a release
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Client" as actor
+box "Frontend — pibbo application" #E0F2FE
+  participant "Content client\n(content-api.ts types)" as client
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Content endpoints\n(minimal API, Respond)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "GetManifestQuery and\nGetDocumentQuery handlers" as handler
+  participant "IPublishedContent" as published
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfReleaseStore\n(IReleaseStore)" as releases
+  database "Content store" as db
+end box
+note over client : Holds release 3: the manifest's ETag,\nand the lessons document with its ETag
+note over db : Staff have published release 4;\nthe lessons document did not change
+== The manifest ==
+actor -> client : Ask what changed
+client -> api : GET /api/v1/content/manifest\nIf-None-Match: ETag of release 3
+api -> handler : Send GetManifestQuery
+handler -> published : Ask for the current release's content
+published -> releases : CurrentAsync
+releases -> db : Read the newest row of releases
+db --> releases : Row of release 4
+releases --> published : ReleaseSummary (Number 4, its ETag)
+opt release 4 is not yet held
+  published -> releases : ReadAsync(4)
+  releases -> db : Read release_documents and release_assets of 4
+  db --> releases : Rows
+  releases --> published : Release
+  published -> published : Build the ContentSet; resolve every document\nthe manifest lists; keep both under 4
+end
+published --> handler : Release 4's content
+handler --> api : Found: contentVersion "4", publishedAt, activities, lessons,\nevery document with kind and eTag, every asset with\npath, hash, size and type; the ETag of release 4 [L2-027 #8]
+api -> api : Respond: set ETag and Cache-Control: no-cache
+alt If-None-Match matches the ETag of the release now served
+  api --> client : 304, no body [L2-027 #4]
+else release 4 is new to the client
+  api --> client : 200 manifest with ETag [L2-027 #4, #8]
+end
+client -> client : Compare each eTag and hash with what it holds;\nthe lessons entry carries the eTag it had before
+== A document that did not change ==
+client -> api : GET /api/v1/documents/lessons\nIf-None-Match: the ETag it had in release 3
+api -> handler : Send GetDocumentQuery(Id)
+handler -> published : Ask for the current release's content
+published -> releases : CurrentAsync
+releases --> published : ReleaseSummary (Number 4): already held
+published --> handler : ResolvedDocument of lessons
+handler --> api : Found: the document and the ETag of its representation,\nthe same as in release 3
+api -> api : Respond: set ETag and Cache-Control: no-cache
+alt If-None-Match matches
+  api --> client : 304, no body [L2-027 #9]
+else the document changed in release 4
+  api --> client : 200 with id, kind, content, pictures, recordings [L2-027 #7]
+end
+client --> actor : Keeps what it holds; fetches only what changed
+@enduml

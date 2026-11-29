@@ -1,34 +1,47 @@
 @startuml
-title UML sequence behaviour — Upload an asset as a content editor
+title UML sequence behaviour — Upload a picture or a recording as a content editor
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam roundcorner 12
 skinparam defaultFontName Arial
 skinparam ArrowColor #344054
 actor "Content editor" as actor
+box "Frontend — Administration site" #E0F2FE
+  participant "Admin client" as client
+end box
 box "Backend — Pibbo.Api application" #D1FADF
-  participant "AdminContentController" as ctrl
+  participant "AdministrationEndpoints\n(ContentEditor policy)" as ep
 end box
 box "Backend — Pibbo Application and Domain" #ECFDF3
-  participant "UploadAssetValidator" as v
-  participant "UploadAssetHandler" as h
+  participant "UploadAssetCommandValidator" as v
+  participant "MediaType, SvgSanitiser" as mt
+  participant "UploadAssetCommand handler" as h
 end box
 box "Backend — Pibbo Infrastructure" #FFF4E5
-  database "Content store" as db
+  participant "FileBlobStore\n(IBlobStore)" as blobs
+  participant "EfDraftStore\n(IDraftStore)" as draft
 end box
-actor -> ctrl : POST /api/v1/admin/assets
-alt no token
-  ctrl --> actor : 401 [L2-031 #1]
-else no content-editor role
-  ctrl --> actor : 403 [L2-031 #2]
-else authorised
-  ctrl -> v : validate
-  alt type or size not allowed
-    v --> actor : 415 or 413 [L2-031 #3]
-  else valid
-    ctrl -> h : Send UploadAssetCommand
-    h -> db : store
-    ctrl --> actor : 201
+actor -> client : Choose a file
+client -> ep : PUT /api/v1/admin/assets/{folder}/{**path}\nbody = the file, bearer token
+ep -> ep : 401 / 403 before the body is read [L2-031 #1, #2]
+ep -> ep : Read at most MediaType.MaxUploadBytes (2 MB)
+ep -> v : Send UploadAssetCommand(Path, Content, By)
+v -> mt : Sniff(first bytes); the declared Content-Type is never asked
+mt --> v : Mpeg, Ogg, Wav (RIFF....WAVE), Webp, Jpeg (FF D8 FF), Svg, or none
+alt none, or the type does not fit the path's folder and extension
+  v --> client : 415 problem details [L2-031 #3]
+else larger than the type's cap (audio 1 MB, picture 2 MB)
+  v --> client : 413 problem details [L2-031 #3]
+else path malformed
+  v --> client : 400 validation problem details (asset-path)
+else allowed
+  opt SVG
+    v -> mt : SvgSanitiser keeps only SVG drawing elements
   end
+  v -> h : Valid command
+  h -> blobs : SaveAsync(hash, bytes), idempotent
+  h -> draft : TryWriteAsync: library entry for the path\n(hash, type, size, by, at)
+  h --> client : 201 new path / 200 replaced { path, hash, type, size }
 end
+client --> actor : Uploaded, or refused with the reason
 @enduml

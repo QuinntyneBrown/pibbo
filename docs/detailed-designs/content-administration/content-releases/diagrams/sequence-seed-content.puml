@@ -1,0 +1,70 @@
+@startuml
+title UML sequence behaviour — Seed an empty store from the reviewed content pack at start
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "First read\n(public request or /health/ready)" as first
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "SeedContentCommand\nhandler" as handler
+  participant "ContentChecker" as checker
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "ContentSeeder\n(SemaphoreSlim)" as seeder
+  participant "ContentPack" as pack
+  participant "FileBlobStore\n(IBlobStore)" as blobs
+  participant "EfDraftStore\n(IDraftStore)" as drafts
+  participant "EfReleaseStore\n(IReleaseStore)" as releases
+  database "Content store" as db
+  database "backend/content\nand AssetsRoot" as files
+end box
+first -> seeder : Ensure the store is ready
+seeder -> seeder : Wait on the SemaphoreSlim; one seeding per process
+seeder -> db : Apply migrations
+seeder -> handler : Send SeedContentCommand(Pack)
+handler -> releases : CurrentAsync
+releases -> db : Read the newest row of releases
+db --> releases : Row, or none
+releases --> handler : ReleaseSummary or null
+alt a release exists
+  handler --> seeder : Nothing to do; a changed pack is not published [L2-042 #9]
+else the store is empty
+  handler -> pack : Read pack/documents/*.json
+  pack -> files : Read each document file
+  files --> pack : JSON
+  pack --> handler : Documents
+  loop each picture and recording the documents name
+    handler -> files : Read AssetsRoot/pictures or recordings/{path}
+    alt the file is there
+      files --> handler : Bytes
+      handler -> handler : Hash the bytes
+      handler -> blobs : SaveAsync(hash, bytes)
+      blobs --> handler : Saved (idempotent)
+    else missing
+      files --> handler : None: an asset-missing problem
+    end
+  end
+  handler -> checker : Check(the pack as one ContentSet)
+  checker --> handler : Problems
+  alt any problem
+    handler -> handler : Log each problem
+    handler --> seeder : Failed; nothing is written, the store stays empty
+    note over first : /health/ready answers 503, and each public JSON\nendpoint answers 503 [L2-042 #8]
+  else the pack passes
+    handler -> drafts : TryWriteAsync: the pack's documents and library,\nreplacing all documents and assets
+    drafts -> db : One SaveChangesAsync
+    handler -> releases : TryAddAsync(1, release by content-pack)
+    releases -> db : Insert release 1 and its rows in one SaveChangesAsync
+    alt another instance added release 1 first
+      releases --> handler : null; nothing more to do
+    else added
+      releases --> handler : ReleaseSummary of 1
+    end
+    handler --> seeder : Release 1 is served [L2-042 #8]
+  end
+end
+seeder --> first : Continue with the read
+@enduml

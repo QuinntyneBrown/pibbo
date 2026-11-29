@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — An admin call without a token or without the role
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Caller" as actor
+box "Frontend — Administration site (Cors:AdminOrigin)" #E0F2FE
+  participant "Admin client" as client
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "JwtBearer\nauthentication" as authn
+  participant "ContentEditor\npolicy" as authz
+  participant "AdministrationEndpoints\n(/api/v1/admin group)" as endpoints
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "Admin request\nvalidator and handler" as handler
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  database "Content store\nand blob store" as db
+end box
+actor -> client : Any admin action
+client -> authn : Any method on any /api/v1/admin route,\ne.g. PUT /documents/{id}, POST /changes,\nPOST /releases, DELETE /assets/{folder}/{**path}
+authn -> authn : Read Authorization: Bearer;\nvalidate issuer, audience, lifetime, signature
+alt no token, or a token not trusted (or no key configured)
+  authn -> authz : Anonymous user
+  authz --> client : 401 problem details [L2-031 #1]\nthe body is not read; no handler runs
+else trusted token without the content-editor role
+  authn -> authz : Authenticated user, roles without content-editor
+  authz --> client : 403 problem details [L2-031 #2]\nthe body is not read; no handler runs
+else trusted token with the content-editor role
+  authn -> authz : Content editor (sub)
+  authz -> endpoints : Allowed
+  endpoints -> handler : Send the request; By = the token's sub
+  handler -> db : Read, check, then write or refuse
+  db --> handler : Result
+  handler --> endpoints : Outcome
+  endpoints --> client : 200, 201, 204, 400, 404, 409, 412, 413, 415 or 428
+end
+client --> actor : Result, or the refusal (401, 403)
+@enduml

@@ -1,0 +1,50 @@
+@startuml
+title UML sequence behaviour — Get the kinds for an editor's form
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — Administration site (planned)" #E0F2FE
+  participant "Editor's form" as form
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Administration endpoints" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "ListKindsQuery / GetKindQuery handler" as handler
+  participant "IKindSource" as source
+  participant "KindCatalog" as catalog
+end box
+actor -> form : Open the editor
+form -> api : GET /api/v1/admin/kinds
+alt no token
+  api --> form : 401 [L2-031 #1]
+else no content-editor role
+  api --> form : 403 [L2-031 #2]
+else staff token
+  api -> handler : Send ListKindsQuery
+  handler -> source : Kinds
+  source --> handler : KindCatalogResult read at start
+  handler -> catalog : Definitions, Kinds
+  catalog --> handler : shared definitions; each ContentKind.Source
+  handler --> api : definitions and kinds
+  api --> form : 200 { definitions, kinds: [ kind file JSON ] } [L2-040 #7]
+end
+actor -> form : Choose a document of one kind
+form -> api : GET /api/v1/admin/kinds/{kind}
+api -> handler : Send GetKindQuery(Kind)
+handler -> catalog : Find(kind)
+alt the kind is in the catalog
+  catalog --> handler : ContentKind
+  handler --> api : ContentKind.Source
+  api --> form : 200 the kind's JSON, the shared definitions it uses merged into "definitions" [L2-040 #7]
+  form -> form : Draw one control for each field, by type, with its title, help and limits
+  form --> actor : A form for the document
+else no such kind
+  catalog --> handler : none
+  handler --> api : NotFound
+  api --> form : 404 problem details
+end
+@enduml

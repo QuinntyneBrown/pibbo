@@ -1,0 +1,42 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Content kinds and checks
+Container_Boundary(proc, "Pibbo.Api (ASP.NET Core, .NET 10)") {
+  Boundary(api, "Pibbo.Api", "Project") {
+    Component(admin, "Administration endpoints", "Minimal API, policy ContentEditor", "GET /api/v1/admin/kinds\nGET .../kinds/{kind}\nPOST /api/v1/admin/checks")
+    Component(ready, "Readiness check", "ASP.NET Core health check", "GET /health/ready\nAnswers 503 while a kind\nis not well formed")
+  }
+  Boundary(app, "Pibbo.Application", "Project") {
+    Component(kindQueries, "ListKindsQuery and GetKindQuery", "MediatR requests", "The kind definitions for an editor's form")
+    Component(checkQuery, "CheckChangesQuery", "MediatR request", "Builds the set a change\nwould leave and has it\nchecked. Each draft write\ndoes the same")
+    Component(source, "IKindSource", "Port", "KindCatalogResult Kinds\nRead once at start")
+  }
+  Boundary(infra, "Pibbo.Infrastructure", "Project") {
+    Component(fileSource, "FileKindSource", "Implements IKindSource", "Reads the kind files once and keeps the result")
+  }
+  Boundary(domain, "Pibbo.Domain", "Project") {
+    Component(catalog, "KindCatalog", "Kinds", "Reads kind files into\nContentKind and Field\nrecords. Refuses a kind\nthat is not well formed")
+    Component(checker, "ContentChecker", "Checking", "Checks a ContentSet: fields,\nfiles, references and rules")
+    Component(rules, "RuleLibrary", "Checking", "The nine IContentRule,\nfound by name")
+    Component(set, "ContentSet", "Documents", "Each ContentDocument by id\nand the asset paths that exist")
+    Component(resolver, "ContentResolver", "Serving", "Fills each embedded\nreference. Lists pictures,\nrecordings and numbers")
+  }
+}
+ContainerDb(files, "Kind definitions", "JSON files, {Content:Root}/kinds", "One file per kind\nand definitions.json")
+Rel(admin, kindQueries, "Sends")
+Rel(admin, checkQuery, "Sends")
+Rel(ready, source, "Reads Kinds")
+Rel(kindQueries, source, "Reads Kinds")
+Rel(checkQuery, set, "Builds with With(save, remove)")
+Rel(checkQuery, checker, "Check(set)")
+Rel(fileSource, source, "Implements")
+Rel(fileSource, files, "Reads *.json")
+Rel(fileSource, catalog, "KindCatalog.Read")
+Rel(catalog, rules, "Validates rule options with")
+Rel(checker, catalog, "Finds each kind in")
+Rel(checker, rules, "Applies the kind's rules from")
+Rel(checker, set, "Reads documents and asset paths")
+Rel(resolver, catalog, "Walks a body with its kind")
+Rel(resolver, rules, "Asks which numbers a document says")
+@enduml

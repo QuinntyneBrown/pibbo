@@ -1,0 +1,37 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Content releases
+Container_Boundary(b, "Pibbo.Api (ASP.NET Core, .NET 10)") {
+  Component(endpoints, "Release endpoints", "ASP.NET Core minimal API, policy ContentEditor", "GET /releases, GET /releases/{number}, POST /releases, POST /releases/{number}/restore")
+  Component(requests, "Release requests", "MediatR requests, Pibbo.Application", "PublishReleaseCommand, RestoreReleaseCommand, ListReleasesQuery, GetReleaseQuery: one use case each; a malformed request is refused by its validator")
+  Component(seeder, "ContentSeeder and ContentPack", "Pibbo.Infrastructure", "Before the first read, under a SemaphoreSlim: applies migrations; reads pack/documents")
+  Component(seed, "SeedContentCommand", "MediatR request, Pibbo.Application", "Publishes the pack as release 1 when no release exists")
+  Component(checker, "ContentChecker and ContentResolver", "Pibbo.Domain", "Checks a ContentSet; lists the pictures and recordings a document names")
+  Component(kindsource, "IKindSource / FileKindSource", "Port and file adapter", "The kinds, read once at start")
+  Component(drafts, "IDraftStore / EfDraftStore", "Port and EF Core adapter", "Reads the draft at one Version; TryWriteAsync")
+  Component(releases, "IReleaseStore / EfReleaseStore", "Port and EF Core adapter", "CurrentAsync, ReadAsync, ListAsync, TryAddAsync; inserts only")
+  Component(blobstore, "IBlobStore / FileBlobStore", "Port and file-system adapter", "ExistsAsync, SaveAsync, OpenAsync; no delete")
+  Component(clock, "TimeProvider", "Base library", "PublishedAt, SavedAt, UploadedAt")
+}
+ContainerDb(db, "Content store", "SQLite", "draft_state, draft_documents, assets, releases, release_documents, release_assets")
+ContainerDb(blobs, "Blob store", "File system", "{Content:BlobsRoot}/{hash[..2]}/{hash}")
+ContainerDb(files, "backend/content", "JSON files", "kinds/ and pack/documents/")
+Rel(endpoints, requests, "Sends one request")
+Rel(seeder, seed, "Sends SeedContentCommand(Pack)")
+Rel(requests, drafts, "Read and replace the draft")
+Rel(requests, releases, "Add, list and read releases")
+Rel(requests, checker, "Check the draft once more")
+Rel(requests, blobstore, "Is each blob still there")
+Rel(requests, clock, "Now")
+Rel(seed, drafts, "Writes the pack into the draft")
+Rel(seed, releases, "CurrentAsync; TryAddAsync(1, ...)")
+Rel(seed, checker, "Checks the pack")
+Rel(seed, blobstore, "Saves each named file by hash")
+Rel(checker, kindsource, "Walks bodies with the kinds")
+Rel(seeder, files, "Reads pack/documents and the seed files")
+Rel(kindsource, files, "Reads kinds/")
+Rel(drafts, db, "Reads and writes", "EF Core")
+Rel(releases, db, "Inserts and reads", "EF Core")
+Rel(blobstore, blobs, "Writes beside, moves into place; reads")
+@enduml

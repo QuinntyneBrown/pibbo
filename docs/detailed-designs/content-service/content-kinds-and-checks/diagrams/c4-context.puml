@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Content kinds and checks
+Person(child, "Child", "Pre-reader practising counting and sounding out words")
+Person(grownup, "Grown-up", "Adult beside or near the child")
+Person(staff, "Staff", "Edit content with the content-editor role")
+System(pibbo, "Pibbo", "Responsive web application and its content service; every document is checked against its kind")
+System_Ext(site, "Administration site", "Planned (ADR 0036). Draws an editor's form from the kinds")
+Rel(child, pibbo, "Plays rounds built from checked content")
+Rel(grownup, pibbo, "Supports the child")
+Rel(staff, site, "Edit documents in")
+Rel(site, pibbo, "Reads the kinds; sends documents to be checked", "JSON/HTTPS, /api/v1/admin")
+@enduml

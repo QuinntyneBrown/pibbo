@@ -2,7 +2,7 @@
 
 Each folder below is one subsystem of Pibbo; each subfolder inside it is one vertically sliced feature with its own `README.md` and rendered diagrams. The table lists the L2 requirements each feature realises, from `docs/specs/L2.md`.
 
-The .NET content backend of `L2-027`–`L2-031`, `L2-038` and `L2-039` is built in `backend/` ([ADR 0035](../adr/0035-content-backend.md)). Each backend design below ends with what was built and where it differs.
+The .NET content backend of `L2-027`–`L2-031`, `L2-038` and `L2-039` is built in `backend/` ([ADR 0035](../adr/0035-content-backend.md)). Journey 28 makes all content data: documents of reviewed kinds, a draft and releases (`L2-040`–`L2-046`, [ADR 0036](../adr/0036-data-driven-content.md)).
 
 | Subsystem | Feature | L2 requirements |
 |-----------|---------|-----------------|
@@ -30,8 +30,13 @@ The .NET content backend of `L2-027`–`L2-031`, `L2-038` and `L2-039` is built 
 | `lessons` | [Play the check game](lessons/check-game/README.md) | `L2-023` |
 | `rounds` | [Spoken and shown instructions](rounds/spoken-and-shown-instructions/README.md) | `L2-025` |
 | `rounds` | [Retry and praise](rounds/retry-and-praise/README.md) | `L2-026` |
-| `content-service` | [Serve versioned content](content-service/serve-content/README.md) | `L2-027` |
+| `content-service` | [Serve versioned content](content-service/serve-content/README.md) | `L2-027`, `L2-045` |
 | `content-service` | [Hold nothing about a child](content-service/hold-nothing-about-a-child/README.md) | `L2-028` |
+| `content-service` | [Content kinds and checks](content-service/content-kinds-and-checks/README.md) | `L2-040`, `L2-044` |
+| `content-service` | [Frontend content contract](content-service/frontend-content-contract/README.md) | `L2-046` |
+| `content-administration` | [Draft content](content-administration/draft-content/README.md) | `L2-041` |
+| `content-administration` | [Content releases](content-administration/content-releases/README.md) | `L2-042` |
+| `content-administration` | [Asset library](content-administration/asset-library/README.md) | `L2-043` |
 | `privacy` | [Nothing about a child leaves the device](privacy/device-only-data/README.md) | `L2-029` |
 | `security` | [Transport and header hardening](security/transport-and-headers/README.md) | `L2-030` |
 | `security` | [Content administration security](security/admin-content-security/README.md) | `L2-031` |

@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Asset library
+Person(staff, "Staff", "content-editor role")
+Person(child, "Child", "Plays rounds")
+System_Ext(site, "Administration site", "Not yet built; on the origin Cors:AdminOrigin")
+System_Boundary(pibbo, "Pibbo") {
+  Container(spa, "pibbo", "Angular, zoneless, standalone", "Asks for pictures and recordings by path, with no query string")
+  Container(api, "Pibbo.Api", "ASP.NET Core, .NET 10", "/api/v1/admin/assets: upload, list, read, remove; /pictures and /recordings serve the current release")
+  ContainerDb(db, "Content store", "SQLite, EF Core", "assets (the library: path to hash); release_assets (each release: path to hash)")
+  ContainerDb(blobs, "Blob store", "File system, Content:BlobsRoot", "One file per hash at {hash[..2]}/{hash}; never overwritten or deleted")
+}
+Rel(staff, site, "Uses", "HTTPS")
+Rel(site, api, "PUT, GET, DELETE /api/v1/admin/assets with a staff token", "HTTPS, CORS")
+Rel(child, spa, "Touches", "HTTPS")
+Rel(spa, api, "GET /pictures/{path}, /recordings/{path}, If-None-Match", "HTTPS, same origin")
+Rel(api, db, "Writes the library; reads the library and the current release", "EF Core")
+Rel(api, blobs, "Saves bytes under their hash; opens a hash")
+@enduml

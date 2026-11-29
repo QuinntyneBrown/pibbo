@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Draft content
+Person(staff, "Staff", "content-editor role")
+Person(child, "Child", "Plays rounds")
+System_Ext(site, "Administration site", "Not yet built; on the origin Cors:AdminOrigin")
+System_Boundary(pibbo, "Pibbo") {
+  Container(spa, "pibbo", "Angular, zoneless, standalone", "Every activity screen; reads only the public routes")
+  Container(api, "Pibbo.Api", "ASP.NET Core, .NET 10", "/api/v1/admin: documents, changes, checks, preview, export; public routes serve the newest release")
+  ContainerDb(db, "Content store", "SQLite, EF Core", "draft_state, draft_documents, assets; releases, release_documents, release_assets")
+  ContainerDb(files, "backend/content/kinds", "JSON files", "One reviewed definition per kind, and definitions.json")
+}
+Rel(staff, site, "Uses", "HTTPS")
+Rel(site, api, "Calls /api/v1/admin with a staff token; reads ETag", "JSON/HTTPS, CORS")
+Rel(child, spa, "Touches", "HTTPS")
+Rel(spa, api, "GET published content only", "JSON/HTTPS, same origin")
+Rel(api, db, "Reads and writes the draft; reads releases", "EF Core")
+Rel(api, files, "Reads the kinds once at start")
+@enduml

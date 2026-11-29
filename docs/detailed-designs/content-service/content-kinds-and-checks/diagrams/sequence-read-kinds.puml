@@ -1,0 +1,50 @@
+@startuml
+title UML sequence behaviour — Read the kinds at start
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Orchestrator" as actor
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Readiness check" as ready
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "IKindSource" as source
+  participant "KindCatalog" as catalog
+  participant "RuleLibrary" as rules
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "FileKindSource" as files
+  database "{Content:Root}/kinds" as disk
+  participant "Log" as log
+end box
+== Start: the kinds are read once ==
+files -> disk : Read each <kind>.json and definitions.json
+disk --> files : file name and JSON text
+files -> catalog : Read(kindFiles, definitionsJson, RuleLibrary.Standard)
+loop each kind file
+  catalog -> catalog : The name is the file's; merge each "use" (the kind's own definition wins; no cycle)
+  catalog -> catalog : Each field: known type and options; text max at most 80; ref "to", "by", "keyAs", "pick" fit
+  catalog -> rules : Find(rule)
+  rules --> catalog : IContentRule, or none: unknown rule
+  catalog -> rules : ValidateOptions(kind, options)
+  rules --> catalog : what does not fit
+end
+catalog -> catalog : Each ref to a singleton's document ends at a map or a list of objects
+alt every kind is well formed
+  catalog --> files : KindCatalogResult holding the KindCatalog
+else one kind is not well formed
+  catalog --> files : KindCatalogResult holding each KindProblem (Kind, Path, Message)
+  files -> log : The reason, one entry for each KindProblem [L2-040 #1]
+end
+== Each readiness probe ==
+actor -> ready : GET /health/ready
+ready -> source : Kinds
+source --> ready : The KindCatalogResult kept since start
+alt it holds problems
+  ready --> actor : 503 [L2-040 #1]
+else it holds a catalog and a release is served
+  ready --> actor : 200
+end
+@enduml

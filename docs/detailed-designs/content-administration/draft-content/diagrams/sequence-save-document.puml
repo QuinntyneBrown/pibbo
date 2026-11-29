@@ -1,0 +1,73 @@
+@startuml
+title UML sequence behaviour — Save one document
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — administration site (not yet built)" #E0F2FE
+  participant "Document editor" as site
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Administration endpoints\n(policy ContentEditor)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "SaveDocumentCommand\nvalidator and handler" as handler
+  participant "ContentChecker" as checker
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfDraftStore\n(IDraftStore)" as store
+  database "Content store" as db
+end box
+actor -> site : Save the edited document
+site -> api : PUT /api/v1/admin/documents/{id}\n{ kind, body }, If-Match: ETag read
+api -> api : No token 401; no content-editor role 403 [L2-031]
+api -> handler : Send SaveDocumentCommand(Id, Kind, Body, IfMatch, By = sub)
+alt id is malformed
+  handler --> api : ValidationException; the handler never runs
+  api --> site : 400 problem details naming id
+else id is well formed
+  loop until written; at most 3 retries
+    handler -> store : ReadAsync
+    store -> db : Read draft_state, draft_documents, assets
+    db --> store : Rows
+    store --> handler : Draft (Version v, Documents, Assets)
+    alt the draft holds the id and If-Match is absent
+      handler --> api : PreconditionRequired
+      api --> site : 428; the draft is unchanged [L2-041 #3]
+    else the draft holds the id and If-Match is not its ETag nor *
+      handler --> api : PreconditionFailed
+      api --> site : 412; the draft is unchanged [L2-041 #3]
+    else If-Match passes, or the id is new
+      handler -> handler : Build the ContentSet the save would leave:\ndraft documents With the sent document,\nWithAssets the library's paths
+      handler -> checker : Check(set): the whole set
+      checker --> handler : ContentProblem list (document, path, code, message)
+      alt a problem is in the sent document
+        handler --> api : Problems
+        api --> site : 400 validation problem details: errors by\n"document:path", problems with codes;\nthe draft is unchanged [L2-041 #2]
+      else every problem is in another document
+        handler --> api : Problems
+        api --> site : 409 problem details naming the documents\nthat use what the save takes away [L2-041 #4]
+      else no problem
+        handler -> store : TryWriteAsync(read, DraftChange: save the document,\nSavedBy, SavedAt from TimeProvider)
+        store -> db : One SaveChangesAsync: upsert the draft_documents row;\nset draft_state.Version = v + 1 where it is still v
+        alt the version was still v
+          db --> store : Committed
+          store --> handler : true
+          handler --> api : Saved: new or changed, ETag, savedBy, savedAt
+          api --> site : 201 new or 200 changed { id, kind, eTag, savedBy, savedAt }\nwith ETag header [L2-041 #1]
+        else another write moved the version
+          db --> store : Concurrency conflict; nothing written
+          store --> handler : false: read again and repeat
+        end
+      end
+    end
+  end
+  opt every retry found the draft moved
+    handler --> api : Conflict
+    api --> site : 409 problem details; nothing written
+  end
+end
+site --> actor : Saved with its new ETag, or each problem shown at its field
+@enduml

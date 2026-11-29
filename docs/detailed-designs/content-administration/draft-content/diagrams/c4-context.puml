@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Draft content
+Person(staff, "Staff", "Hold the content-editor role; change content in the draft and publish it")
+Person(child, "Child", "Pre-reader practising counting and sounding out words")
+System_Ext(site, "Administration site", "Not yet built; its origin is the setting Cors:AdminOrigin")
+System(pibbo, "Pibbo", "Responsive web application for counting and sounding out words, and the content service that holds the draft and serves the published release")
+System_Ext(idp, "Identity provider (OIDC)", "Issues staff tokens")
+Rel(staff, site, "Edits, checks, previews and exports content with")
+Rel(site, pibbo, "Calls /api/v1/admin with a staff token and If-Match", "JSON/HTTPS")
+Rel(staff, idp, "Signs in with")
+Rel(pibbo, idp, "Validates staff tokens")
+Rel(child, pibbo, "Plays rounds; is served the published release only")
+@enduml

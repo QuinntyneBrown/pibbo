@@ -1,0 +1,37 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Asset library
+Container_Boundary(b, "Pibbo.Api (ASP.NET Core, .NET 10)") {
+  Component(admin, "Administration endpoints", "ASP.NET Core, policy ContentEditor", "/api/v1/admin/assets; reads at most 2 MB + 1 byte of a body; maps codes to 413, 415, 409")
+  Component(public, "Content endpoints", "ASP.NET Core minimal API", "GET /pictures/{path} and /recordings/{path}; ETag is the hash; 304 on a match")
+  Component(writes, "UploadAssetCommand\nRemoveAssetCommand", "MediatR requests, Pibbo.Application", "Sniff, cap, sanitise, hash and save; or refuse a removal the draft still needs")
+  Component(reads, "ListAssetsQuery\nGetDraftAssetQuery", "MediatR requests, Pibbo.Application", "List the library by folder with usedBy; open the draft's file for staff")
+  Component(getasset, "GetAssetQuery", "MediatR request, Pibbo.Application", "Finds the hash the current release holds at a path")
+  Component(published, "IPublishedContent", "Application service, Pibbo.Application", "The current release, held per release number")
+  Component(media, "MediaType, AssetPath, SvgSanitiser", "Pibbo.Domain", "Allowed types by their first bytes, caps, path rules, safe SVG")
+  Component(checker, "ContentChecker", "Pibbo.Domain", "Reports asset-missing for each document that names a path the library would lose")
+  Component(draftstore, "IDraftStore / EfDraftStore", "Port and EF Core adapter", "ReadAsync; TryWriteAsync saves or removes AssetEntry rows")
+  Component(releases, "IReleaseStore / EfReleaseStore", "Port and EF Core adapter", "The current release's ReleaseAsset rows")
+  Component(blobstore, "IBlobStore / FileBlobStore", "Port and file-system adapter", "ExistsAsync, SaveAsync (idempotent, atomic), OpenAsync")
+  Component(clock, "TimeProvider", "BCL", "Stamps uploadedAt")
+}
+ContainerDb(db, "Content store", "SQLite", "draft_state, assets, release_assets")
+ContainerDb(blobs, "Blob store", "File system", "{Content:BlobsRoot}/{hash[..2]}/{hash}")
+Rel(admin, writes, "Sends one request")
+Rel(admin, reads, "Sends one request")
+Rel(public, getasset, "Sends GetAssetQuery(Path)")
+Rel(writes, media, "Sniff, FitsPath, MaxBytes, Sanitise")
+Rel(writes, checker, "Check(set) without the path")
+Rel(writes, blobstore, "SaveAsync(hash, bytes)")
+Rel(writes, draftstore, "ReadAsync, TryWriteAsync")
+Rel(writes, clock, "GetUtcNow")
+Rel(reads, draftstore, "ReadAsync")
+Rel(reads, blobstore, "OpenAsync(hash)")
+Rel(getasset, published, "Find the ReleaseAsset at Path")
+Rel(getasset, blobstore, "OpenAsync(hash)")
+Rel(published, releases, "CurrentAsync, ReadAsync")
+Rel(draftstore, db, "Reads and writes", "EF Core")
+Rel(releases, db, "Reads", "EF Core")
+Rel(blobstore, blobs, "Writes beside and moves into place; reads")
+@enduml

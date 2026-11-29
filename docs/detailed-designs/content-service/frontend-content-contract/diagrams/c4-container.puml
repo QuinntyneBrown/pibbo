@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Frontend content contract
+Person(child, "Child", "Plays rounds")
+System_Boundary(pibbo, "Pibbo") {
+  Container(spa, "pibbo", "Angular, zoneless, standalone", "Every screen; @pibbo/api holds the content contract, @pibbo/domain the bundled content until its screen is moved")
+  Container(build, "npm run build", "Node.js and the Angular CLI", "Checks both generated files with --check, then builds pibbo; fails on drift")
+  Container(api, "Pibbo.Api", "ASP.NET Core, .NET 10", "Serves the newest release; publishes its contract as backend/openapi/v1.json")
+  ContainerDb(contract, "backend/openapi/v1.json", "OpenAPI document", "The published contract of the public content API")
+  ContainerDb(kinds, "backend/content/kinds", "JSON files", "One reviewed definition per kind, and definitions.json")
+}
+Rel(child, spa, "Touches", "HTTPS")
+Rel(build, contract, "Reads")
+Rel(build, kinds, "Reads")
+Rel(build, spa, "Generates and checks content-api.ts and content-kinds.ts in @pibbo/api; builds")
+Rel(api, contract, "Is described by")
+Rel(api, kinds, "Reads the kinds once at start")
+Rel(spa, api, "Reads content through ContentSource, once a screen is moved and if the owner chooses run time", "GET, JSON/HTTPS, same origin")
+@enduml

@@ -4,7 +4,9 @@ LAYOUT_WITH_LEGEND()
 title System Context — Serve versioned content
 Person(child, "Child", "Pre-reader practising counting and sounding out words")
 Person(grownup, "Grown-up", "Adult beside or near the child")
-System(pibbo, "Pibbo", "Responsive web application for counting and sounding out words")
+Person(staff, "Staff", "Edit content and publish releases")
+System(pibbo, "Pibbo", "Responsive web application for counting and sounding out words, and the content service that serves its published release")
 Rel(child, pibbo, "Plays rounds by touch, mouse or keyboard")
 Rel(grownup, pibbo, "Supports the child; uses the grown-up area")
+Rel(staff, pibbo, "Publish the release that is served", "HTTPS, /api/v1/admin")
 @enduml

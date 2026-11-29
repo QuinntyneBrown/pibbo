@@ -1,0 +1,127 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Frontend content contract
+
+package "@pibbo/api — content-source.ts" {
+  interface ContentSource {
+    +manifest(): Promise<ContentRead<ContentIndex>>
+    +activity(id: string, kind: K extends ActivityKind): Promise<ContentRead<ServedDocument<K>>>
+    +document(id: string, kind: K extends ContentKind): Promise<ContentRead<ServedDocument<K>>>
+  }
+  class CONTENT_SOURCE <<InjectionToken<ContentSource>>>
+  class "ContentRead<T>" as ContentRead <<union>> {
+    +content: T
+    --
+    +refused: ContentRefusal
+  }
+  enum ContentRefusal {
+    not-found
+    unavailable
+    damaged
+  }
+  interface ContentAssets {
+    +pictures: readonly string[]
+    +recordings: readonly string[]
+  }
+  interface "ServedDocument<K extends ContentKind>" as ServedDocument {
+    +id: string
+    +kind: K
+    +content: ContentByKind[K]
+    +numbers?: Record<string, SpokenNumber>
+  }
+  interface SpokenNumber {
+    +word: string
+    +recording: string
+    +beat?: string
+  }
+  interface ContentIndex {
+    +contentVersion: string
+    +documents: readonly { id, kind, eTag }[]
+    +assets: readonly { path, hash, size, type }[]
+  }
+}
+
+package "@pibbo/api — content-kinds.ts (generated)" {
+  interface ContentByKind {
+    +catalogue: CatalogueContent
+    +'count-the-toys': CountTheToysContent
+    +lexicon: LexiconContent
+    +numbers: NumbersContent
+    +things: ThingsContent
+    +... one member per kind
+  }
+  class ContentKind <<type keyof ContentByKind>>
+  class ActivityKind <<type union of activity kinds>>
+  interface CountTheToysContent {
+    +numbers: readonly number[]
+    +roundsPerPlay: number
+    +toys: readonly ({ kind } & Pick<ThingsThingsEntry, 'name' | 'picture'>)[]
+    +count: ContentInstruction
+    +howMany: ContentInstruction
+    +praise: ContentSpoken
+    +hint: ContentLine
+    +model: ContentSpoken
+    +texts?: { title, right, modelled }
+  }
+  interface ThingsThingsEntry {
+    +name: string
+    +plural?: string
+    +picture: string
+  }
+  interface ContentInstruction {
+    +text: string
+    +recording: string
+    +picture: 'tap' | 'ask'
+  }
+  interface ContentLine {
+    +text: string
+    +recording: string
+  }
+  interface ContentSpoken {
+    +recording: string
+    +text?: string
+  }
+}
+
+package "@pibbo/api — content-api.ts (generated)" {
+  class contentApiPaths <<const>> {
+    +getManifest(): string
+    +getActivity(id: string): string
+    +getLesson(id: string): string
+    +getDocument(id: string): string
+  }
+  interface ContentApiResponses {
+    +getManifest
+    +getActivity
+    +getLesson
+    +getDocument
+  }
+}
+
+CONTENT_SOURCE ..> ContentSource : provides
+ContentSource ..> ContentRead : answers with
+ContentSource ..> ContentIndex : manifest()
+ContentSource ..> ServedDocument : activity(), document()
+ContentSource ..> ActivityKind : activity() kind
+ContentRead --> ContentRefusal : refused
+ContentAssets <|-- ServedDocument
+ServedDocument --> ContentByKind : content
+ServedDocument --> "*" SpokenNumber : numbers
+ContentKind ..> ContentByKind : keyof
+ActivityKind ..> ContentKind : subset of
+ContentByKind --> CountTheToysContent
+CountTheToysContent --> "*" ThingsThingsEntry : toys (embedded, picked)
+CountTheToysContent --> ContentInstruction
+CountTheToysContent --> ContentLine
+CountTheToysContent --> ContentSpoken
+ContentApiResponses ..> contentApiPaths : same operation ids
+@enduml

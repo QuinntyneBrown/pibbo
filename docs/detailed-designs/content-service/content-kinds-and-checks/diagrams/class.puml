@@ -1,0 +1,181 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #FFFFFF
+}
+hide empty members
+title Class structure — Content kinds and checks
+
+package "Pibbo.Domain.Checking" {
+  class ContentChecker {
+    +Check(set): IReadOnlyList<ContentProblem>
+    +Check(set, documentId): IReadOnlyList<ContentProblem>
+  }
+  class RuleLibrary {
+    +{static} Standard: RuleLibrary
+    +Find(name)
+  }
+  interface IContentRule {
+    +Name: string
+    +ValidateOptions(kind, options): IEnumerable<string>
+    +Check(context): IEnumerable<ContentProblem>
+    +Numbers(context): IEnumerable<int>
+  }
+  class RuleContext <<record>> {
+    +Set: ContentSet
+    +Document: ContentDocument
+    +Kind: ContentKind
+    +Options: JsonElement
+  }
+}
+
+package "Pibbo.Domain.Documents" {
+  class ContentSet {
+    +Assets: IReadOnlySet<string>
+    +With(save, remove)
+    +WithAssets(...)
+  }
+  class ContentDocument <<record>> {
+    +Id: string
+    +Kind: string
+    +Body: JsonElement
+    +ETag: string
+  }
+  class ContentProblem <<record>> {
+    +Document: string
+    +Path: string
+    +Code: string
+    +Message: string
+  }
+}
+
+package "Pibbo.Domain.Kinds" {
+  class KindCatalog {
+    +Kinds: IReadOnlyDictionary<string, ContentKind>
+    +Definitions: JsonElement
+    +Find(name: string): ContentKind?
+    +{static} Read(kindFiles, definitionsJson, rules): KindCatalogResult
+  }
+  class KindCatalogResult
+  class KindProblem <<record>> {
+    +Kind: string
+    +Path: string
+    +Message: string
+  }
+  class ContentKind {
+    +Name
+    +Title
+    +Description
+    +IsActivity
+    +Singleton
+    +Body: ObjectField
+    +Rules: IReadOnlyList<RuleUse>
+    +Source: JsonElement
+  }
+  class RuleUse <<record>> {
+    +Rule: string
+    +Options: JsonElement
+  }
+  abstract class Field <<record>> {
+    +Required: bool
+    +Title: string?
+    +Help: string?
+  }
+  class TextField <<record>> {
+    +Min
+    +Max
+    +Pattern
+  }
+  class TemplateField <<record>> {
+    +Slots
+    +Max
+  }
+  class KeyField <<record>>
+  class IdField <<record>>
+  class IntegerField <<record>> {
+    +Min
+    +Max
+  }
+  class BooleanField <<record>>
+  class ChoiceField <<record>> {
+    +Of
+  }
+  class RecordingField <<record>>
+  class PictureField <<record>>
+  class ListField <<record>> {
+    +Of
+    +Min
+    +Max
+    +Unique
+    +UniqueBy
+  }
+  class ObjectField <<record>> {
+    +Fields
+    +ExactlyOne
+  }
+  class MapField <<record>> {
+    +Keys
+    +Of
+    +Min
+    +Max
+    +Complete
+  }
+  class RefField <<record>> {
+    +Document
+    +Path
+    +By
+    +Embed
+    +KeyAs
+    +Pick
+  }
+  class DocumentField <<record>> {
+    +Activity
+    +Kinds
+  }
+  note "A field holds fields: ListField.Of,\nMapField.Keys, MapField.Of and each of\nObjectField.Fields is a Field." as nested
+}
+
+Field <|-- TextField
+Field <|-- TemplateField
+Field <|-- KeyField
+Field <|-- IdField
+Field <|-- IntegerField
+Field <|-- BooleanField
+Field <|-- ChoiceField
+Field <|--- RecordingField
+Field <|--- PictureField
+Field <|--- ListField
+Field <|--- ObjectField
+Field <|--- MapField
+Field <|--- RefField
+Field <|--- DocumentField
+
+KindCatalog *-- "*" ContentKind : Kinds, by name
+KindCatalog .right.> KindCatalogResult : Read returns
+KindCatalogResult o-right- "*" KindProblem : a catalog, or its problems
+ContentKind *-- "1" Field : Body, an ObjectField
+ContentKind -left[hidden]- nested
+ContentKind *-right- "*" RuleUse : Rules
+
+ContentSet o-right- "*" ContentDocument : by id
+ContentSet <.. ContentChecker : checks
+ContentProblem <.. ContentChecker : reports
+ContentChecker --> RuleLibrary : rules
+RuleLibrary o-right- "9" IContentRule : by name
+IContentRule .right.> RuleContext : reads
+ContentProblem <... IContentRule : reports
+ContentChecker ---> KindCatalog : kinds
+RuleLibrary <.. KindCatalog : validates rule options with
+IContentRule <.. RuleUse : names
+@enduml

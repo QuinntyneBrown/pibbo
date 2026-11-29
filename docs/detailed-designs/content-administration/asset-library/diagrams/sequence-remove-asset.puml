@@ -1,0 +1,67 @@
+@startuml
+title UML sequence behaviour — Remove a file from the library, refused while the draft names it
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — administration site (not yet built)" #E0F2FE
+  participant "Asset library page" as site
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Administration endpoints\n(policy ContentEditor)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "RemoveAssetCommand\nvalidator and handler" as handler
+  participant "ContentChecker" as checker
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfDraftStore\n(IDraftStore)" as store
+  database "Content store" as db
+end box
+actor -> site : Remove /pictures/count/teddy.jpg
+site -> api : DELETE /api/v1/admin/assets/pictures/count/teddy.jpg
+api -> api : No token 401; no content-editor role 403 [L2-031 #1, #2]
+api -> handler : Send RemoveAssetCommand(Path, By = sub)
+alt Path is not well formed (AssetPath)
+  handler --> api : ValidationException, code asset-path
+  api --> site : 400 problem details naming path
+else Path is well formed
+  loop until written; at most 3 retries
+    handler -> store : ReadAsync
+    store -> db : Read draft_state, draft_documents, assets
+    db --> store : Rows
+    store --> handler : Draft (Version v, Documents, Assets)
+    alt the library holds nothing at Path
+      handler --> api : NotFound
+      api --> site : 404 problem details
+    else the library holds Path
+      handler -> handler : Build the ContentSet the removal would leave:\nthe draft's documents, WithAssets every path but Path
+      handler -> checker : Check(set)
+      checker --> handler : asset-missing at things.teddy.picture\nin the document things
+      alt a document names Path
+        handler --> api : UsedBy: the distinct documents of those problems
+        api --> site : 409 problem details with usedBy: ["things"];\nthe library keeps the file [L2-043 #4]
+      else no document names Path
+        handler -> store : TryWriteAsync(read, DraftChange: remove asset path Path)
+        store -> db : One SaveChangesAsync: delete the assets row;\nset draft_state.Version = v + 1 where it is still v
+        alt the version was still v
+          db --> store : Committed
+          store --> handler : true
+          handler --> api : Removed
+          api --> site : 204; the blob stays for every release that holds its hash
+        else another write moved the version
+          db --> store : Concurrency conflict; nothing written
+          store --> handler : false: read again and repeat
+        end
+      end
+    end
+  end
+  opt every retry found the draft moved
+    handler --> api : Conflict
+    api --> site : 409 problem details; nothing written
+  end
+end
+site --> actor : The file is gone from the library, or the documents that use it are named
+@enduml

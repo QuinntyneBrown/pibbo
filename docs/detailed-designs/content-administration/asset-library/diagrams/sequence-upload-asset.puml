@@ -1,0 +1,82 @@
+@startuml
+title UML sequence behaviour — Upload a picture or a recording into the library
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — administration site (not yet built)" #E0F2FE
+  participant "Asset library page" as site
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Administration endpoints\n(policy ContentEditor)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "UploadAssetCommand\nvalidator and handler" as handler
+  participant "MediaType and\nSvgSanitiser" as media
+  participant "ContentChecker" as checker
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "FileBlobStore\n(IBlobStore)" as blobs
+  participant "EfDraftStore\n(IDraftStore)" as store
+  database "Blob store" as files
+  database "Content store" as db
+end box
+actor -> site : Choose a file for a path
+site -> api : PUT /api/v1/admin/assets/{folder}/{path}\nbody: the file's bytes
+api -> api : No token 401; no content-editor role 403 [L2-031 #1, #2]
+api -> api : Read at most MaxUploadBytes + 1 byte of the body
+api -> handler : Send UploadAssetCommand(Path = /{folder}/{path}, Content, By = sub)
+alt Path is not well formed (AssetPath)
+  handler --> api : ValidationException, code asset-path
+  api --> site : 400 problem details naming path
+else Content is longer than 2 MB
+  handler --> api : ValidationException, code payload-too-large
+  api --> site : 413 problem details [L2-031 #3]
+else Sniff finds no allowed type, the type does not fit the folder\nand extension, or an SVG cannot be sanitised
+  handler -> media : Sniff(first bytes); FitsPath(Path)
+  media --> handler : null, or a type that does not fit
+  handler --> api : ValidationException, code unsupported-media-type
+  api --> site : 415 problem details [L2-031 #3]
+else Content is larger than the type's MaxBytes (recording 1 MB, picture 2 MB)
+  handler --> api : ValidationException, code payload-too-large
+  api --> site : 413 problem details [L2-031 #3]
+else an allowed file
+  opt the type is image/svg+xml
+    handler -> media : SvgSanitiser.Sanitise(Content)
+    media --> handler : Safe SVG bytes: what is kept
+  end
+  handler -> handler : Hash the bytes that are kept
+  handler -> blobs : SaveAsync(hash, bytes)
+  blobs -> files : Write beside {hash[..2]}/{hash}, move into place;\nnothing when the hash is already kept
+  files --> blobs : Kept
+  blobs --> handler : Done
+  loop until written; at most 3 retries
+    handler -> store : ReadAsync
+    store -> db : Read draft_state, draft_documents, assets
+    db --> store : Rows
+    store --> handler : Draft (Version v, Documents, Assets)
+    handler -> handler : Build the ContentSet with Path among its assets
+    handler -> checker : Check(set)
+    checker --> handler : No problem the upload added:\nit adds a path or keeps one
+    handler -> store : TryWriteAsync(read, DraftChange: save AssetEntry(Path, Hash,\nContentType, Size, UploadedBy = By, UploadedAt from TimeProvider))
+    store -> db : One SaveChangesAsync: upsert the assets row;\nset draft_state.Version = v + 1 where it is still v
+    alt the version was still v
+      db --> store : Committed
+      store --> handler : true
+    else another write moved the version
+      db --> store : Concurrency conflict; nothing written
+      store --> handler : false: read again and repeat
+    end
+  end
+  alt every retry found the draft moved
+    handler --> api : Conflict
+    api --> site : 409 problem details; the library is unchanged
+  else written
+    handler --> api : Saved: new path or replaced, with path, hash, type, size
+    api --> site : 201 for a new path, 200 for a replaced one:\n{ path, hash, type, size } [L2-043 #1]
+  end
+end
+site --> actor : The file is in the library; no child is served it until a release names it
+@enduml

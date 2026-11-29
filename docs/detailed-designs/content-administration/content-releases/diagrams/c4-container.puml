@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Content releases
+Person(staff, "Staff", "content-editor role")
+Person(child, "Child", "Plays rounds")
+System_Ext(site, "Administration site", "Planned; its origin is Cors:AdminOrigin")
+System_Boundary(pibbo, "Pibbo") {
+  Container(spa, "pibbo", "Angular, zoneless, standalone", "Every activity screen; reads the newest release once a screen is moved")
+  Container(api, "Pibbo.Api (each instance)", "ASP.NET Core, .NET 10", "Administration API under /api/v1/admin: releases, publish, restore; seeds an empty store before the first read")
+  ContainerDb(db, "Content store", "SQLite, EF Core, one volume shared by every instance", "draft_state, draft_documents, assets; releases, release_documents, release_assets")
+  ContainerDb(blobs, "Blob store", "File system", "Each picture and recording under the hash of its bytes; never overwritten or deleted")
+  ContainerDb(files, "backend/content", "JSON files", "The kinds, and the reviewed pack that seeds an empty store as release 1")
+}
+Rel(staff, site, "Uses", "HTTPS")
+Rel(site, api, "GET /releases, POST /releases, POST /releases/{number}/restore", "JSON/HTTPS, bearer token")
+Rel(child, spa, "Touches", "HTTPS")
+Rel(spa, api, "GET the newest release's content", "JSON/HTTPS, same origin")
+Rel(api, db, "Reads the draft; adds and reads releases", "EF Core")
+Rel(api, blobs, "Checks, saves and opens blobs by hash")
+Rel(api, files, "Reads the kinds at start; reads the pack for an empty store")
+@enduml

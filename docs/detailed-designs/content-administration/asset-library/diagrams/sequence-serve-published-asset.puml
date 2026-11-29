@@ -1,0 +1,70 @@
+@startuml
+title UML sequence behaviour — Serve a published file by its hash while a newer upload stays private
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Child or staff" as actor
+box "Frontend — pibbo application, or the administration site" #E0F2FE
+  participant "pibbo\n(a path an activity names)" as client
+  participant "Administration site\n(staff token)" as site
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Content and administration\nendpoints" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "GetAssetQuery\nhandler" as handler
+  participant "GetDraftAssetQuery\nhandler" as draftq
+  participant "IPublishedContent" as published
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfReleaseStore\n(IReleaseStore)" as releases
+  participant "EfDraftStore\n(IDraftStore)" as store
+  participant "FileBlobStore\n(IBlobStore)" as blobs
+  database "Content store" as db
+end box
+note over db : Release 3 holds /recordings/words/cat.wav at hash A.\nAfter release 3, staff uploaded new bytes to the same path:\nthe library maps it to hash B. Nothing is published since.
+== The public path: what release 3 holds ==
+actor -> client : Touch the word
+client -> api : GET /recordings/words/cat.wav\n(no query string; If-None-Match: "A" when a copy is held)
+api -> handler : Send GetAssetQuery(Path)
+handler -> published : Ask what the current release holds at Path
+published -> releases : CurrentAsync
+releases -> db : Read the newest row of releases
+db --> releases : Release 3
+releases --> published : ReleaseSummary (Number 3); its release_assets already held
+published --> handler : ReleaseAsset (Path, Hash A, audio/wav, Size), or none
+alt release 3 holds nothing at Path
+  handler --> api : NotFound
+  api --> client : 404 problem details [L2-043 #2]
+else release 3 holds hash A
+  handler -> blobs : OpenAsync(A)
+  blobs --> handler : Stream of the bytes kept under A
+  handler --> api : Found: the stream, audio/wav, hash A
+  api -> api : Set ETag "A" and Cache-Control: no-cache
+  alt If-None-Match matches "A"
+    api --> client : 304, no body [L2-043 #3]
+  else no match
+    api --> client : 200, the bytes of hash A, Content-Type audio/wav [L2-043 #3]
+  end
+end
+note right of client : Hash B is never served here until a release holds it [L2-043 #2]
+== The draft's file: for staff only ==
+site -> api : GET /api/v1/admin/assets/recordings/words/cat.wav
+api -> api : No token 401; no content-editor role 403 [L2-031 #1, #2]
+api -> draftq : Send GetDraftAssetQuery(Path)
+draftq -> store : ReadAsync
+store -> db : Read the assets row at Path
+db --> store : AssetEntry (Path, Hash B, audio/wav, …)
+store --> draftq : Draft
+alt the library holds nothing at Path
+  draftq --> api : NotFound
+  api --> site : 404 problem details
+else the library maps Path to hash B
+  draftq -> blobs : OpenAsync(B)
+  blobs --> draftq : Stream of the bytes kept under B
+  draftq --> api : Found: the stream and its type
+  api --> site : 200, the uploaded bytes of hash B [L2-043 #2]
+end
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+title UML sequence behaviour — A screen reads its activity and branches on a refusal code
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Child" as actor
+box "Frontend — pibbo application" #E0F2FE
+  participant "Activity page\n(e.g. Count the toys)" as page
+  participant "CONTENT_SOURCE\n(ContentSource)" as source
+  participant "ContentSource adapter\n(later journey)" as adapter
+end box
+box "Backend — Pibbo.Api application, or an exported pack" #D1FADF
+  participant "GET /api/v1/activities/{id}\n(or its file in the pack)" as api
+end box
+actor -> page : Touches the activity on Home
+page -> source : activity('count-the-toys', 'count-the-toys')
+source -> adapter : Same call
+adapter -> api : GET, same origin, no query string, no body
+alt no answer (offline with nothing cached), or 503
+  api --> adapter : Network failure or 503
+  adapter --> source : { refused: 'unavailable' }
+else 404
+  api --> adapter : 404 problem details
+  adapter --> source : { refused: 'not-found' }
+else 200
+  api --> adapter : JSON: id, kind, content, numbers, pictures, recordings
+  adapter -> adapter : Check the payload before use: content type,\nkind equals the kind asked, content fits\nCountTheToysContent
+  alt the check fails
+    adapter --> source : { refused: 'damaged' }: counts as absent
+  else it passes
+    adapter --> source : { content: ServedDocument<'count-the-toys'> }
+  end
+end
+source --> page : ContentRead; the promise never rejects [L2-046 #2]
+alt refused (not-found, unavailable or damaged)
+  page -> page : Branch on the code; no error text is shown
+  page --> actor : One large way back to Home; Home stays usable
+else content
+  page -> page : Have every picture and recording ready\nbefore the first round (pictures, recordings)
+  page -> page : Start the round with the domain rules\n(the same shape the bundled constant has) [L2-046 #3]
+  page --> actor : First round: said and shown
+end
+@enduml

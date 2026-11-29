@@ -1,0 +1,186 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Content releases
+
+package "Pibbo.Application" {
+  class PublishReleaseCommand {
+    +Note: string
+    +By: string
+  }
+  class RestoreReleaseCommand {
+    +Number: int
+    +By: string
+  }
+  class ListReleasesQuery {
+    +Before: int?
+    +Limit: int
+  }
+  class GetReleaseQuery {
+    +Number: int
+  }
+  class SeedContentCommand {
+    +Pack
+  }
+  interface IDraftStore {
+    +ReadAsync(ct): Task<Draft>
+    +TryWriteAsync(read: Draft, change: DraftChange, ct): Task<bool>
+  }
+  interface IReleaseStore {
+    +CurrentAsync(ct): Task<ReleaseSummary?>
+    +ReadAsync(number: int, ct): Task<Release?>
+    +ListAsync(before: int?, limit: int, ct): Task<IReadOnlyList<ReleaseSummary>>
+    +TryAddAsync(expectedNumber: int, release: Release, ct): Task<ReleaseSummary?>
+  }
+  interface IBlobStore {
+    +ExistsAsync(hash: string, ct): Task<bool>
+    +SaveAsync(hash: string, bytes: ReadOnlyMemory<byte>, ct): Task
+    +OpenAsync(hash: string, ct): Task<Stream?>
+  }
+  class Draft {
+    +Version: long
+    +Documents: IReadOnlyList<DraftDocument>
+    +Assets: IReadOnlyList<AssetEntry>
+  }
+  class DraftDocument {
+    +Document: ContentDocument
+    +SavedBy: string
+    +SavedAt: DateTimeOffset
+  }
+  class AssetEntry {
+    +Path: string
+    +Hash: string
+    +ContentType: string
+    +Size: long
+    +UploadedBy: string
+    +UploadedAt: DateTimeOffset
+  }
+  class DraftChange {
+    +ReplaceAllDocuments: bool
+    +ReplaceAllAssets: bool
+  }
+  class ReleaseSummary {
+    +Number: int
+    +ETag: string
+    +PublishedBy: string
+    +PublishedAt: DateTimeOffset
+    +Note: string
+    +Documents: int
+    +Assets: int
+  }
+  class Release {
+    +Summary: ReleaseSummary
+    +Documents: IReadOnlyList<ContentDocument>
+    +Assets: IReadOnlyList<ReleaseAsset>
+  }
+  class ReleaseAsset {
+    +Path: string
+    +Hash: string
+    +ContentType: string
+    +Size: long
+  }
+}
+
+package "Pibbo.Domain" {
+  class ContentDocument {
+    +Id: string
+    +Kind: string
+    +Body: JsonElement
+    +ETag: string
+  }
+  class ContentSet {
+    +Assets: IReadOnlySet<string>
+    +With(save, remove): ContentSet
+    +WithAssets(paths): ContentSet
+  }
+  class ContentChecker {
+    +Check(set: ContentSet): IReadOnlyList<ContentProblem>
+  }
+  class ContentProblem {
+    +Document: string
+    +Path: string
+    +Code: string
+    +Message: string
+  }
+  class ContentResolver {
+    +Resolve(set: ContentSet, documentId: string): ResolvedDocument
+  }
+}
+
+package "Pibbo.Infrastructure" {
+  class EfDraftStore
+  class EfReleaseStore
+  class FileBlobStore
+  class ContentPack
+  class ContentSeeder
+  class ContentDbContext
+}
+
+package "Content store tables" {
+  class releases <<table>> {
+    +Number: PK, not generated
+    +ETag
+    +PublishedBy
+    +PublishedAt
+    +Note
+  }
+  class release_documents <<table>> {
+    +ReleaseNumber: PK
+    +DocumentId: PK
+    +Kind
+    +Body
+    +ETag
+  }
+  class release_assets <<table>> {
+    +ReleaseNumber: PK
+    +Path: PK
+    +Hash
+    +ContentType
+    +Size
+  }
+}
+
+PublishReleaseCommand ..> IDraftStore : reads the draft
+PublishReleaseCommand ..> IReleaseStore : CurrentAsync, TryAddAsync
+PublishReleaseCommand ..> IBlobStore : ExistsAsync
+PublishReleaseCommand ..> ContentChecker : checks once more
+PublishReleaseCommand ..> ContentResolver : named pictures and recordings
+RestoreReleaseCommand ..> IReleaseStore : ReadAsync
+RestoreReleaseCommand ..> IDraftStore : TryWriteAsync, replace all
+RestoreReleaseCommand ..> ContentChecker
+ListReleasesQuery ..> IReleaseStore : ListAsync
+GetReleaseQuery ..> IReleaseStore : ReadAsync
+SeedContentCommand ..> IReleaseStore : CurrentAsync, TryAddAsync(1)
+SeedContentCommand ..> IDraftStore
+SeedContentCommand ..> IBlobStore : SaveAsync
+SeedContentCommand ..> ContentChecker
+ContentSeeder ..> SeedContentCommand : sends
+ContentSeeder ..> ContentPack : reads with
+ContentChecker ..> ContentSet : checks
+ContentChecker ..> ContentProblem : reports
+ContentSet o-- "*" ContentDocument : by id
+Draft *-- "*" DraftDocument
+Draft *-- "*" AssetEntry
+DraftDocument --> ContentDocument
+Release *-- ReleaseSummary
+Release *-- "*" ContentDocument : copied, not linked
+Release *-- "*" ReleaseAsset : hash, not bytes
+EfDraftStore ..|> IDraftStore
+EfReleaseStore ..|> IReleaseStore
+FileBlobStore ..|> IBlobStore
+EfDraftStore --> ContentDbContext
+EfReleaseStore --> ContentDbContext
+ContentDbContext --> releases
+ContentDbContext --> release_documents
+ContentDbContext --> release_assets
+releases "1" *-- "*" release_documents
+releases "1" *-- "*" release_assets
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+title UML sequence behaviour — Export the draft, and apply the pack to an empty draft
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — administration site (not yet built)" #E0F2FE
+  participant "Backup and move" as site
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Administration endpoints\n(policy ContentEditor)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "ExportDraftQuery and\nApplyChangesCommand handlers" as handler
+  participant "ContentChecker" as checker
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfDraftStore\n(IDraftStore)" as store
+  database "Content store" as db
+end box
+== Export ==
+actor -> site : Export the draft
+site -> api : GET /api/v1/admin/export
+api -> handler : Send ExportDraftQuery
+handler -> store : ReadAsync
+store -> db : Read draft_documents and assets
+db --> store : Rows
+store --> handler : Draft
+handler --> api : Every document as held, every library file
+api --> site : 200 { documents: [{ id, kind, body }],\nassets: [{ path, hash, size, type }] } [L2-041 #9]
+site --> actor : One content pack, kept as files
+== Apply to an empty draft ==
+note over db : Another store: an empty draft;\nits asset library holds the files the pack's assets list names
+actor -> site : Apply the pack
+site -> api : POST /api/v1/admin/changes\n{ save: every document of the pack }
+api -> handler : Send ApplyChangesCommand(Save, [], ReplaceAll, By)
+handler -> store : ReadAsync
+store --> handler : Draft with no document (Version v)
+handler -> checker : Check(the set of the pack's documents)
+checker --> handler : No problem; a file not in the library\nwould be 400 asset-missing
+handler -> store : TryWriteAsync(read, DraftChange)
+store -> db : One SaveChangesAsync
+db --> store : Committed
+store --> handler : true
+handler -> handler : ETag of each = first 32 hex of SHA-256\nover CanonicalJson.Write(kind, body)
+handler --> api : saved with ETags
+api --> site : 200 { saved: [{ id, kind, eTag }] }:\nthe same ETags as the exported draft [L2-041 #9]
+site --> actor : The draft moved with its ETags unchanged
+@enduml

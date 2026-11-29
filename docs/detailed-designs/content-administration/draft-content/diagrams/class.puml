@@ -1,0 +1,146 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Draft content
+
+package "Pibbo.Application" {
+  class SaveDocumentCommand {
+    +Id: string
+    +Kind: string
+    +Body: JsonElement
+    +IfMatch: string?
+    +By: string
+  }
+  class RemoveDocumentCommand {
+    +Id: string
+    +IfMatch: string?
+    +By: string
+  }
+  class ApplyChangesCommand {
+    +Save: { Id, Kind, Body, IfMatch? }[]
+    +Remove: { Id, IfMatch? }[]
+    +ReplaceAll: bool
+    +By: string
+  }
+  class CheckChangesQuery {
+    +Save: { Id, Kind, Body, IfMatch? }[]
+    +Remove: { Id, IfMatch? }[]
+    +ReplaceAll: bool
+  }
+  class ListDraftDocumentsQuery
+  class GetDraftDocumentQuery {
+    +Id: string
+  }
+  class "PreviewManifestQuery\nPreviewActivityQuery(Id)\nPreviewLessonQuery(Id)\nPreviewDocumentQuery(Id)" as Preview
+  class ExportDraftQuery
+  interface IDraftStore {
+    +ReadAsync(ct): Task<Draft>
+    +TryWriteAsync(read: Draft, change: DraftChange, ct): Task<bool>
+  }
+  class Draft {
+    +Version: long
+    +Documents: IReadOnlyList<DraftDocument>
+    +Assets: IReadOnlyList<AssetEntry>
+  }
+  class DraftDocument {
+    +Document: ContentDocument
+    +SavedBy: string
+    +SavedAt: DateTimeOffset
+  }
+  class AssetEntry {
+    +Path: string
+    +Hash: string
+    +ContentType: string
+    +Size: long
+    +UploadedBy: string
+    +UploadedAt: DateTimeOffset
+  }
+  class DraftChange {
+    documents to save
+    ids to remove
+    assets to save
+    asset paths to remove
+    +ReplaceAllDocuments: bool
+    +ReplaceAllAssets: bool
+  }
+  interface IReleaseStore {
+    +CurrentAsync(ct): Task<ReleaseSummary?>
+    +ReadAsync(number: int, ct): Task<Release?>
+  }
+}
+
+package "Pibbo.Domain" {
+  class ContentDocument {
+    +Id: string
+    +Kind: string
+    +Body: JsonElement
+    +ETag: string
+  }
+  class ContentSet {
+    +Assets: IReadOnlySet<string>
+    +With(save, remove): ContentSet
+    +WithAssets(paths): ContentSet
+  }
+  class ContentChecker {
+    +Check(set: ContentSet): IReadOnlyList<ContentProblem>
+  }
+  class ContentProblem {
+    +Document: string
+    +Path: string
+    +Code: string
+    +Message: string
+  }
+  class ContentResolver {
+    +Resolve(set: ContentSet, documentId: string): ResolvedDocument
+  }
+  class KindCatalog
+  class RuleLibrary
+}
+
+package "Pibbo.Infrastructure" {
+  class EfDraftStore
+  class EfReleaseStore
+}
+
+class TimeProvider <<BCL>>
+
+SaveDocumentCommand ..> IDraftStore : reads, TryWriteAsync
+RemoveDocumentCommand ..> IDraftStore : reads, TryWriteAsync
+ApplyChangesCommand ..> IDraftStore : reads, TryWriteAsync
+CheckChangesQuery ..> IDraftStore : reads only
+SaveDocumentCommand ..> ContentChecker : checks the set it would leave
+RemoveDocumentCommand ..> ContentChecker
+ApplyChangesCommand ..> ContentChecker
+CheckChangesQuery ..> ContentChecker
+SaveDocumentCommand ..> TimeProvider : savedAt
+ApplyChangesCommand ..> TimeProvider : savedAt
+ListDraftDocumentsQuery ..> IDraftStore
+ListDraftDocumentsQuery ..> IReleaseStore : marks changed and removed
+GetDraftDocumentQuery ..> IDraftStore
+Preview ..> IDraftStore
+Preview ..> ContentResolver : public shape
+ExportDraftQuery ..> IDraftStore
+IDraftStore ..> Draft
+IDraftStore ..> DraftChange
+Draft *-- "*" DraftDocument
+Draft *-- "*" AssetEntry
+DraftDocument *-- ContentDocument
+DraftChange o-- "*" ContentDocument : to save
+ContentSet o-- "*" ContentDocument : by id
+ContentChecker ..> ContentSet : checks
+ContentChecker ..> ContentProblem : reports
+ContentChecker --> KindCatalog
+ContentChecker --> RuleLibrary
+ContentResolver ..> ContentSet : reads
+ContentResolver --> KindCatalog
+EfDraftStore ..|> IDraftStore
+EfReleaseStore ..|> IReleaseStore
+@enduml

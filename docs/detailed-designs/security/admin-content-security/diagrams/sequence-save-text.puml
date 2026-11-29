@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Text checked when a document is saved
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Content editor" as actor
+box "Frontend — Administration site" #E0F2FE
+  participant "Admin client" as client
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "AdministrationEndpoints\n(ContentEditor policy)" as ep
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "SaveDocumentCommand\nhandler" as h
+  participant "ContentChecker" as c
+  participant "ContentText" as t
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfDraftStore\n(IDraftStore)" as draft
+end box
+actor -> client : Save the interface text, a lexicon word or an activity's lines
+client -> ep : PUT /api/v1/admin/documents/{id}\n{ kind, body }, If-Match
+ep -> h : Send SaveDocumentCommand(Id, Kind, Body, IfMatch, By)
+h -> draft : ReadAsync
+draft --> h : Draft
+h -> h : Build the ContentSet the save would leave
+h -> c : Check(set)
+loop every text and template field, whichever document it is in
+  c -> t : HasAllowedLength, HasOnlyAllowedCharacters,\nHasNoOuterSpace; the field's own max (at most 80)
+  t --> c : Passes or fails
+  c -> c : template: each {slot} is in slots
+end
+alt any problem
+  c --> h : ContentProblem(document, path, code, message)\ntext-length, text-characters, text-pattern, template-slot
+  h --> ep : Refused with problems
+  ep --> client : 400 validation problem details;\nerrors keyed "{document}:{path}", problems extension;\nno message repeats the sent text [L2-031 #4]
+else passes
+  h -> draft : TryWriteAsync(read, change)
+  draft --> h : Written
+  h --> ep : Saved with its ETag
+  ep --> client : 201 or 200 { id, kind, eTag, savedBy, savedAt }
+end
+client --> actor : Saved, or each field to fix
+@enduml

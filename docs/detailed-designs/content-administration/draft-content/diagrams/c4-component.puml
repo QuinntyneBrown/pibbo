@@ -1,0 +1,31 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Draft content
+Container_Boundary(b, "Pibbo.Api (ASP.NET Core, .NET 10)") {
+  Component(endpoints, "Administration endpoints", "ASP.NET Core, policy ContentEditor", "/api/v1/admin documents, changes, checks, preview and export; maps problems to 400 or 409")
+  Component(writes, "SaveDocumentCommand\nRemoveDocumentCommand\nApplyChangesCommand\nCheckChangesQuery", "MediatR requests, Pibbo.Application", "Read the draft, build the set it would leave, check, then TryWriteAsync; retry when the draft moved")
+  Component(reads, "ListDraftDocumentsQuery\nGetDraftDocumentQuery\nPreview*Query\nExportDraftQuery", "MediatR requests, Pibbo.Application", "List against the release, read one document, preview in the public shape, export a pack")
+  Component(checker, "ContentChecker", "Pibbo.Domain", "Checks a whole ContentSet; returns ContentProblem by document and path with a code")
+  Component(resolver, "ContentResolver", "Pibbo.Domain", "Fills in embed references; lists pictures, recordings and numbers")
+  Component(kinds, "KindCatalog and RuleLibrary", "Pibbo.Domain", "The fields of each kind and the nine content rules")
+  Component(draftstore, "IDraftStore / EfDraftStore", "Port and EF Core adapter", "ReadAsync; TryWriteAsync compares and raises draft_state.Version")
+  Component(releases, "IReleaseStore / EfReleaseStore", "Port and EF Core adapter", "The published release the list compares with")
+  Component(clock, "TimeProvider", "BCL", "Stamps savedAt")
+  Component(public, "Content endpoints and public queries", "Pibbo.Api and Pibbo.Application", "Read IReleaseStore only, never the draft")
+}
+ContainerDb(db, "Content store", "SQLite", "draft_state, draft_documents, assets, releases, release_documents, release_assets")
+Rel(endpoints, writes, "Sends one request")
+Rel(endpoints, reads, "Sends one request")
+Rel(writes, draftstore, "ReadAsync, TryWriteAsync")
+Rel(writes, checker, "Check(set)")
+Rel(writes, clock, "GetUtcNow")
+Rel(reads, draftstore, "ReadAsync")
+Rel(reads, releases, "CurrentAsync, ReadAsync")
+Rel(reads, resolver, "Resolve(set, id) for a preview")
+Rel(checker, kinds, "Checks each body with its kind and rules")
+Rel(resolver, kinds, "Walks a body with its kind")
+Rel(public, releases, "CurrentAsync, ReadAsync")
+Rel(draftstore, db, "Reads and writes", "EF Core")
+Rel(releases, db, "Reads", "EF Core")
+@enduml

@@ -11,32 +11,131 @@ skinparam class {
 }
 title Class structure — Serve versioned content
 
-class ContentController {
-  +GetManifest(): IActionResult
-  +GetActivity(id: string): IActionResult
-  +GetLesson(id: string): IActionResult
+package "Pibbo.Application" {
+  class GetManifestQuery
+  class GetActivityQuery {
+    +Id: string
+  }
+  class GetLessonQuery {
+    +Id: string
+  }
+  class GetDocumentQuery {
+    +Id: string
+  }
+  class GetAssetQuery {
+    +Path: string
+  }
+  interface IPublishedContent
+  interface IReleaseStore {
+    +CurrentAsync(ct): Task<ReleaseSummary?>
+    +ReadAsync(number: int, ct): Task<Release?>
+  }
+  interface IBlobStore {
+    +OpenAsync(hash: string, ct): Task<Stream?>
+  }
+  class ReleaseSummary {
+    +Number: int
+    +ETag: string
+    +PublishedBy: string
+    +PublishedAt: DateTimeOffset
+    +Note: string
+    +Documents: int
+    +Assets: int
+  }
+  class Release {
+    +Summary: ReleaseSummary
+    +Documents: IReadOnlyList<ContentDocument>
+    +Assets: IReadOnlyList<ReleaseAsset>
+  }
+  class ReleaseAsset {
+    +Path: string
+    +Hash: string
+    +ContentType: string
+    +Size: long
+  }
 }
-class GetActivityQuery {
-  +Id: string
+
+package "Pibbo.Domain" {
+  class ContentDocument {
+    +Id: string
+    +Kind: string
+    +Body: JsonElement
+    +ETag: string
+  }
+  class CanonicalJson {
+    +Write(kind, body)
+  }
+  class ContentSet {
+    +Assets: IReadOnlySet<string>
+  }
+  class ContentResolver {
+    +Resolve(set: ContentSet, documentId: string): ResolvedDocument
+  }
+  class ResolvedDocument {
+    +Id: string
+    +Kind: string
+    +Content: JsonObject
+    +Pictures: IReadOnlyList<string>
+    +Recordings: IReadOnlyList<string>
+    +Numbers: IReadOnlyDictionary<int, JsonObject>
+  }
+  class KindCatalog {
+    +Kinds: IReadOnlyDictionary<string, ContentKind>
+    +Find(name: string): ContentKind?
+  }
+  class ContentKind {
+    +Name: string
+    +IsActivity: bool
+    +Body: ObjectField
+    +Rules: IReadOnlyList<RuleUse>
+  }
+  class RefField {
+    +Document
+    +Path
+    +By
+    +Embed
+    +KeyAs
+    +Pick
+  }
+  class RuleLibrary {
+    {static} +Standard: RuleLibrary
+    +Find(name: string)
+  }
+  interface IContentRule {
+    +Name: string
+    +Numbers(context: RuleContext): IEnumerable<int>
+  }
 }
-class GetActivityQueryHandler {
-  +Handle(q: GetActivityQuery): Task<ActivityDto?>
+
+package "Pibbo.Infrastructure" {
+  class EfReleaseStore
+  class FileBlobStore
 }
-class ActivityDto {
-  +Id: string
-  +Kind: string
-  +Rounds: RoundDto[]
-}
-class ManifestDto {
-  +ContentVersion: string
-  +Activities: string[]
-  +Lessons: string[]
-}
-interface IContentStore {
-  +FindActivity(id): Task<Activity?>
-  +Manifest(): Task<Manifest>
-}
-ContentController ..> GetActivityQuery
-GetActivityQueryHandler ..> IContentStore
-GetActivityQueryHandler --> ActivityDto
+
+GetManifestQuery ..> IPublishedContent : reads through
+GetActivityQuery ..> IPublishedContent : reads through
+GetLessonQuery ..> IPublishedContent : reads through
+GetDocumentQuery ..> IPublishedContent : reads through
+GetAssetQuery ..> IPublishedContent : finds the hash through
+GetAssetQuery ..> IBlobStore : opens the bytes
+IPublishedContent ..> IReleaseStore : asks for the current release
+IPublishedContent --> ContentSet : holds per release
+IPublishedContent --> ResolvedDocument : holds per release
+IPublishedContent ..> ContentResolver : resolves with
+IReleaseStore ..> ReleaseSummary
+IReleaseStore ..> Release
+Release *-- ReleaseSummary
+Release *-- "*" ReleaseAsset
+Release o-- "*" ContentDocument
+ContentSet o-- "*" ContentDocument : by id
+ContentDocument ..> CanonicalJson : ETag hashes
+ContentResolver ..> ContentSet : reads
+ContentResolver ..> ResolvedDocument : makes
+ContentResolver --> KindCatalog
+ContentResolver --> RuleLibrary
+KindCatalog *-- "*" ContentKind
+ContentKind ..> RefField : a body field may be
+RuleLibrary o-- "9" IContentRule
+EfReleaseStore ..|> IReleaseStore
+FileBlobStore ..|> IBlobStore
 @enduml

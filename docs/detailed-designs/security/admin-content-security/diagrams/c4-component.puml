@@ -3,12 +3,18 @@
 LAYOUT_WITH_LEGEND()
 title Components — Content administration security
 Container_Boundary(b, "Pibbo.Api (ASP.NET Core, .NET 10)") {
-  Component(ctrl, "AdminContentController", "ASP.NET Core controller", "Authenticated writes")
-  Component(auth, "JwtBearer + ContentEditor policy", "Authentication", "401 / 403")
-  Component(v, "UploadAssetValidator", "FluentValidation", "Sniff and size")
-  Component(h, "UploadAssetHandler", "MediatR handler", "Stores asset")
+  Component(cors, "CORS, two named policies", "ASP.NET Core CORS middleware", "Chosen per request path: Cors:FrontendOrigin reads; Cors:AdminOrigin calls /api/v1/admin")
+  Component(auth, "JwtBearer + ContentEditor policy", "AdministrationServices", "Authenticated user with the content-editor role, or 401 / 403")
+  Component(endpoints, "AdministrationEndpoints", "Minimal-API route group /api/v1/admin", "Every admin route; RequireAuthorization(ContentEditor) on the group")
+  Component(requests, "Admin requests", "MediatR, Pibbo.Application", "SaveDocumentCommand, ApplyChangesCommand, UploadAssetCommand, PublishReleaseCommand and the rest")
+  Component(upload, "UploadAssetCommandValidator", "FluentValidation", "Sniffs the bytes with MediaType; caps the size; 413 / 415")
+  Component(checker, "ContentChecker", "Pibbo.Domain", "Checks every text and template field with ContentText")
+  Component(svg, "SvgSanitiser", "Pibbo.Domain", "Keeps only SVG drawing elements")
 }
-Rel(ctrl, auth, "Guarded by")
-Rel(ctrl, h, "Sends command")
-Rel(h, v, "Validated by")
+Rel(cors, auth, "Passes on the actual request")
+Rel(auth, endpoints, "Lets through only content editors")
+Rel(endpoints, requests, "Sends one request")
+Rel(requests, upload, "UploadAssetCommand validated by")
+Rel(upload, svg, "SVG stored sanitised")
+Rel(requests, checker, "Every draft change checked by")
 @enduml

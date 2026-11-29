@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Asset library
+Person(staff, "Staff", "Hold the content-editor role; upload, list and remove pictures and recordings")
+Person(child, "Child", "Pre-reader practising counting and sounding out words")
+System_Ext(site, "Administration site", "Not yet built; its origin is the setting Cors:AdminOrigin")
+System(pibbo, "Pibbo", "Responsive web application for counting and sounding out words, and the content service that keeps each picture and recording by its hash")
+System_Ext(idp, "Identity provider (OIDC)", "Issues staff tokens")
+Rel(staff, site, "Uploads, lists and removes files with")
+Rel(site, pibbo, "Calls /api/v1/admin/assets with a staff token", "HTTPS")
+Rel(staff, idp, "Signs in with")
+Rel(pibbo, idp, "Validates staff tokens")
+Rel(child, pibbo, "Hears and sees the files of the published release only", "GET /pictures, /recordings")
+@enduml

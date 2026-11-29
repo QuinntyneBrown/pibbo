@@ -11,16 +11,108 @@ skinparam class {
 }
 title Class structure — Content administration security
 
-class UploadAssetCommand {
-  +FileName: string
-  +Content: Stream
-  +Length: long
+package "Pibbo.Api" {
+  class AdministrationServices {
+    {static} +ContentEditorPolicy = "ContentEditor"
+    {static} +ContentEditorRole = "content-editor"
+    {static} +PathPrefix = "/api/v1/admin"
+    {static} +AddContentAdministration(services)
+    {static} +IsAdministration(path: PathString): bool
+  }
+  class AdministrationEndpoints {
+    {static} +Document = "admin"
+    {static} +MapAdministrationEndpoints(routes)
+  }
 }
-class UploadAssetValidator {
-  +SniffType(s: Stream): string
+
+package "Pibbo.Application" {
+  class UploadAssetCommand {
+    +Path: string
+    +Content: byte[]
+    +By: string
+  }
+  class UploadAssetCommandValidator
+  class UploadErrorCodes {
+    +TooLarge
+    +Unsupported
+  }
+  class SaveDocumentCommand {
+    +Id: string
+    +Kind: string
+    +Body: JsonElement
+    +IfMatch: string?
+    +By: string
+  }
+  class PublishReleaseCommand {
+    +Note: string?
+    +By: string
+  }
 }
-class SaveTextContentCommand {
-  +Text: string
+
+package "Pibbo.Domain" {
+  class MediaType {
+    +ContentType: string
+    +Extension: string
+    +Folder: string
+    +MaxBytes: int
+    {static} +Mpeg, Ogg, Wav, Webp, Jpeg, Svg
+    {static} +MaxUploadBytes = 2 MB
+    {static} +Sniff(bytes): MediaType?
+    {static} +ForExtension(extension: string): MediaType?
+    +FitsPath(path: string): bool
+  }
+  class SvgSanitiser
+  class ContentText {
+    {static} +MaxLength = 80
+    {static} +AllowedMarks: string
+    {static} +HasAllowedLength(text): bool
+    {static} +HasNoOuterSpace(text): bool
+    {static} +HasOnlyAllowedCharacters(text): bool
+  }
+  class ContentChecker {
+    +Check(set: ContentSet): IReadOnlyList<ContentProblem>
+    +Check(set: ContentSet, documentId: string): IReadOnlyList<ContentProblem>
+  }
+  class ContentProblem {
+    +Document: string
+    +Path: string
+    +Code: string
+    +Message: string
+  }
+  abstract class Field {
+    +Required: bool
+    +Title: string?
+    +Help: string?
+  }
+  class TextField {
+    +Min
+    +Max
+    +Pattern
+  }
+  class TemplateField {
+    +Slots
+    +Max
+  }
+  class KindCatalog {
+    {static} +Read(kindFiles, definitionsJson, rules): KindCatalogResult
+  }
 }
-UploadAssetValidator ..> UploadAssetCommand
+
+AdministrationEndpoints ..> AdministrationServices : RequireAuthorization(ContentEditorPolicy)
+AdministrationEndpoints ..> UploadAssetCommand : sends
+AdministrationEndpoints ..> SaveDocumentCommand : sends
+AdministrationEndpoints ..> PublishReleaseCommand : sends
+UploadAssetCommandValidator ..> UploadAssetCommand : validates
+UploadAssetCommandValidator ..> MediaType : sniffs with
+UploadAssetCommandValidator ..> UploadErrorCodes : 413 / 415
+UploadAssetCommandValidator ..> SvgSanitiser : SVG
+SaveDocumentCommand ..> ContentChecker : checked by
+PublishReleaseCommand ..> ContentText : note: allow-list, at most 200
+ContentChecker ..> ContentText : every text and template
+ContentChecker ..> ContentProblem : reports
+Field <|-- TextField
+Field <|-- TemplateField
+ContentChecker ..> Field : walks the body with
+KindCatalog ..> TextField : refuses Max above 80
+KindCatalog ..> TemplateField : refuses Max above 80
 @enduml

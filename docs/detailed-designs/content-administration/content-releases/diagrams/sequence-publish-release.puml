@@ -1,0 +1,77 @@
+@startuml
+title UML sequence behaviour — Publish the draft as the next release
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — Administration site (planned)" #E0F2FE
+  participant "Releases page" as site
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Release endpoints\n(policy ContentEditor)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "PublishReleaseCommand\nvalidator and handler" as handler
+  participant "ContentChecker" as checker
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfDraftStore\n(IDraftStore)" as drafts
+  participant "EfReleaseStore\n(IReleaseStore)" as releases
+  participant "FileBlobStore\n(IBlobStore)" as blobs
+  database "Content store" as db
+end box
+actor -> site : Publish, with a note
+site -> api : POST /api/v1/admin/releases\n{ note }
+api -> handler : Send PublishReleaseCommand(Note, By = token sub)
+alt note breaks the text rule or is over 200 characters
+  handler --> api : ValidationException; the handler never runs
+  api --> site : 400 problem details
+else note is well formed
+  loop at most 3 times, while the number was taken
+    handler -> drafts : ReadAsync
+    drafts -> db : Read draft_state, draft_documents, assets
+    db --> drafts : Rows at one Version
+    drafts --> handler : Draft
+    handler -> releases : CurrentAsync
+    releases -> db : Read the newest row of releases
+    db --> releases : Row of release N, or none
+    releases --> handler : ReleaseSummary or null
+    handler -> blobs : ExistsAsync(hash) for each library entry
+    blobs --> handler : Found or gone
+    handler -> checker : Check(the draft's ContentSet,\nwithout paths whose blob is gone)
+    checker --> handler : Problems, by document and path
+    alt any problem (the kinds changed, or a file is gone)
+      handler --> api : Problems
+      api --> site : 400: errors and problems [L2-042 #4];\nrelease N stays served
+    else the draft passes
+      handler -> handler : Gather every document, and the library entry\nof each picture and recording they name
+      alt same document ETags and same paths and hashes as release N
+        handler --> api : Unchanged
+        api --> site : 409; no release is added [L2-042 #3]
+      else the draft differs
+        handler -> handler : Build Release N + 1: PublishedBy = By,\nPublishedAt from TimeProvider, Note
+        handler -> releases : TryAddAsync(N + 1, release)
+        releases -> db : Insert releases, release_documents,\nrelease_assets in one SaveChangesAsync
+        alt another publish already added N + 1
+          db --> releases : Primary key of releases refuses Number N + 1;\nno row of this release is written
+          releases --> handler : null
+          handler -> handler : Start again: read the draft and the current release [L2-042 #7]
+        else the number was free
+          db --> releases : Committed
+          releases --> handler : ReleaseSummary of N + 1
+          handler --> api : Published
+          api --> site : 201, Location: /api/v1/admin/releases/{N + 1} [L2-042 #1]
+        end
+      end
+    end
+  end
+  opt still taken after 3 attempts
+    handler --> api : Conflict
+    api --> site : 409
+  end
+end
+site --> actor : The new release, or what to fix
+note over releases, db : From the next public request on, IPublishedContent on every\ninstance reads N + 1 through CurrentAsync; no restart [L2-042 #1]
+@enduml

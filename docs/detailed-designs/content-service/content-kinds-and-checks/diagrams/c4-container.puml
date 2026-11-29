@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Content kinds and checks
+Person(child, "Child", "Plays rounds")
+Person(staff, "Staff", "Edit content with the content-editor role")
+System_Ext(site, "Administration site", "Planned (ADR 0036). Draws an editor's form from the kinds")
+System_Boundary(pibbo, "Pibbo") {
+  Container(spa, "pibbo", "Angular, zoneless, standalone", "Every screen; its content types in @pibbo/api are generated from the kinds")
+  Container(api, "Pibbo.Api", "ASP.NET Core, .NET 10", "Reads the kinds at start, checks every document, serves /api/v1 and /api/v1/admin")
+  ContainerDb(kinds, "Kind definitions", "JSON files, {Content:Root}/kinds", "One reviewed file per kind, and definitions.json")
+  ContainerDb(store, "Content store", "SQLite, EF Core", "The draft, the releases and the asset library")
+}
+Rel(child, spa, "Touches", "HTTPS")
+Rel(staff, site, "Edit documents in", "HTTPS")
+Rel(site, api, "Reads the kinds; has a change checked", "JSON/HTTPS")
+Rel(spa, api, "GET checked content, once a screen is moved", "JSON/HTTPS")
+Rel(spa, kinds, "content-kinds.ts is generated from, at build")
+Rel(api, kinds, "Reads once, at start")
+Rel(api, store, "Reads the set it checks")
+@enduml

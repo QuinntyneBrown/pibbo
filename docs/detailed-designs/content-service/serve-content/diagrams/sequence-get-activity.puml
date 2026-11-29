@@ -1,37 +1,70 @@
 @startuml
-title UML sequence behaviour — Get an activity and the manifest
+title UML sequence behaviour — Get an activity
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam roundcorner 12
 skinparam defaultFontName Arial
 skinparam ArrowColor #344054
-actor "pibbo frontend" as actor
+actor "Client" as actor
 box "Frontend — pibbo application" #E0F2FE
-  participant "ContentApiClient (generated)" as client
+  participant "Content client\n(content-api.ts types)" as client
 end box
 box "Backend — Pibbo.Api application" #D1FADF
-  participant "ContentController" as ctrl
+  participant "Content endpoints\n(minimal API, Respond)" as api
 end box
 box "Backend — Pibbo Application and Domain" #ECFDF3
-  participant "GetActivityQueryHandler" as h
+  participant "GetActivityQuery\nvalidator and handler" as handler
+  participant "IPublishedContent" as published
+  participant "ContentResolver" as resolver
 end box
 box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfReleaseStore\n(IReleaseStore)" as releases
   database "Content store" as db
 end box
-actor -> client : load activity
-client -> ctrl : GET /api/v1/activities/{id}
-alt id !~ ^[a-z0-9-]{1,64}$
-  ctrl --> client : 400 problem details, no lookup [L2-027 #3]
-else valid
-  ctrl -> h : Send GetActivityQuery
-  h -> db : FindActivity(id)
-  alt found
-    h --> ctrl : ActivityDto
-    ctrl --> client : 200 JSON per OpenAPI [L2-027 #1]
-  else missing
-    ctrl --> client : 404 problem details [L2-027 #2]
+actor -> client : Open an activity
+client -> api : GET /api/v1/activities/{id}\n(If-None-Match when a copy is held)
+api -> handler : Send GetActivityQuery(Id)
+alt id does not match ^[a-z0-9-]{1,64}$
+  handler --> api : ValidationException from the validator; the handler never runs
+  api --> client : 400 problem details naming id, no lookup [L2-027 #3]
+else id is well formed
+  handler -> published : Ask for the current release's content
+  published -> releases : CurrentAsync
+  releases -> db : Read the newest row of releases
+  db --> releases : Row or none
+  releases --> published : ReleaseSummary or null
+  alt no release is served
+    published --> handler : Nothing to serve
+    handler --> api : Unavailable
+    api --> client : 503 problem details
+  else release N is the newest
+    opt release N is not yet held
+      published -> releases : ReadAsync(N)
+      releases -> db : Read release_documents and release_assets of N
+      db --> releases : Rows
+      releases --> published : Release
+      published -> published : Build the ContentSet, keep it under N
+    end
+    opt the document is not yet resolved for N
+      published -> resolver : Resolve(set, id)
+      resolver -> resolver : Walk the body with its kind;\nreplace each embed reference by its entry\n(keyAs, then pick); collect pictures,\nrecordings and numbers [L2-027 #6]
+      resolver --> published : ResolvedDocument, kept under N
+    end
+    published --> handler : ResolvedDocument or none
+    alt no such document, or its kind is not an activity kind
+      handler --> api : NotFound
+      api --> client : 404 problem details [L2-027 #2]
+    else an activity
+      handler -> handler : Add group, name, glyph, recording and path\nfrom the catalogue document's entry with that id
+      handler --> api : Found: the activity and the ETag of its representation
+      api -> api : Respond: set ETag and Cache-Control: no-cache
+      alt If-None-Match matches the ETag
+        api --> client : 304, no body
+      else no match
+        api --> client : 200 JSON matching openapi/v1.json:\nid, kind, content, numbers, pictures, recordings [L2-027 #1, #6]
+      end
+    end
   end
 end
-client -> ctrl : GET /api/v1/content/manifest (If-None-Match)
-ctrl --> client : 304 or 200 with ETag and version [L2-027 #4]
+client --> actor : Activity content, or a refusal the screen branches on
 @enduml

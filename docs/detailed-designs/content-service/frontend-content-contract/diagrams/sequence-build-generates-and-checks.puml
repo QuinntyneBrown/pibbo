@@ -1,0 +1,62 @@
+@startuml
+title UML sequence behaviour — The build generates and checks the two content files
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Build (CI or local)" as actor
+box "Frontend — build of the pibbo application (npm run build)" #E0F2FE
+  participant "npm run build" as build
+  participant "generate-client.mjs\n--check" as genclient
+  participant "generate-kinds.mjs\n--check" as genkinds
+  participant "Prettier\n(frontend/node_modules)" as prettier
+  participant "ng build pibbo" as ng
+  participant "@pibbo/api\ncontent-api.ts,\ncontent-kinds.ts" as files
+end box
+box "Backend — published contract and reviewed kinds" #FFF4E5
+  database "backend/openapi/v1.json" as contract
+  database "backend/content/kinds\n(kind files, definitions.json)" as kinds
+end box
+actor -> build : Run
+build -> build : node tools/content/check-content.mjs
+build -> genclient : node tools/content-api/generate-client.mjs --check
+genclient -> contract : Read
+contract --> genclient : Schemas and GET operations
+genclient -> genclient : One interface per schema, contentApiPaths,\nContentApiResponses; stop on an unknown shape
+genclient -> prettier : Format with the file's Prettier config
+prettier --> genclient : Expected text
+genclient -> files : Read content-api.ts
+files --> genclient : Current text
+alt current text differs from expected
+  genclient --> build : Exit 1: "content-api.ts has drifted ...\nRun: node tools/content-api/generate-client.mjs" [L2-027 #5, L2-046 #1]
+  build --> actor : Build fails; nothing later runs
+else equal
+  genclient --> build : Exit 0
+  build -> genkinds : node tools/content-api/generate-kinds.mjs --check
+  genkinds -> kinds : Read every kind file and definitions.json
+  kinds --> genkinds : Kinds, sorted by file name
+  genkinds -> genkinds : One <Kind>Content type per kind in the served shape:\nembed ref -> entry type, pick -> Pick, keyAs -> key added;\nContentByKind, ContentKind, ActivityKind;\nstop on an unknown field type or a broken ref
+  genkinds -> prettier : Format
+  prettier --> genkinds : Expected text
+  genkinds -> files : Read content-kinds.ts
+  files --> genkinds : Current text
+  alt current text differs from expected
+    genkinds --> build : Exit 1: "content-kinds.ts has drifted ...\nRun: node tools/content-api/generate-kinds.mjs" [L2-040 #8, L2-046 #1]
+    build --> actor : Build fails; nothing later runs
+  else equal
+    genkinds --> build : Exit 0
+    build -> ng : ng build pibbo
+    ng -> files : Compile @pibbo/api
+    ng -> ng : Compile the bundled content of @pibbo/domain,\ntyped with the generated kind types [L2-046 #3]
+    alt the bundled content does not fit its kind's served shape
+      ng --> build : Type error
+      build --> actor : Build fails
+    else it fits
+      ng --> build : Built; budgets met
+      build -> build : node tools/service-worker/write-service-worker.mjs
+      build --> actor : Build passes
+    end
+  end
+end
+@enduml

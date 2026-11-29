@@ -1,0 +1,50 @@
+@startuml
+title UML sequence behaviour — Preview the draft in the public shape
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — administration site (not yet built)" #E0F2FE
+  participant "Preview" as site
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Administration endpoints\n(policy ContentEditor)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "PreviewActivityQuery\nvalidator and handler" as handler
+  participant "ContentResolver" as resolver
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfDraftStore\n(IDraftStore)" as store
+  database "Content store" as db
+end box
+actor -> site : Preview an activity
+site -> api : GET /api/v1/admin/preview/activities/{id}
+api -> handler : Send PreviewActivityQuery(Id)
+alt id is malformed
+  handler --> api : ValidationException
+  api --> site : 400 problem details
+else id is well formed
+  handler -> store : ReadAsync
+  store -> db : Read draft_documents and assets
+  db --> store : Rows
+  store --> handler : Draft
+  handler -> handler : Build the draft's ContentSet\nWithAssets the library's paths
+  alt no such document, or its kind is not an activity kind
+    handler --> api : NotFound
+    api --> site : 404 problem details
+  else an activity
+    handler -> resolver : Resolve(set, id)
+    resolver --> handler : ResolvedDocument: content with embed references\nfilled in, pictures, recordings, numbers
+    handler -> handler : Add group, name, glyph, recording and path\nfrom the draft's catalogue entry with that id
+    handler --> api : The activity in the public contract
+    api --> site : 200 the shape of GET /api/v1/activities/{id} [L2-041 #8]
+  end
+end
+note over api : The manifest, a lesson and a document preview the same way;\nthe manifest's contentVersion is "draft".\nNo public route reads IDraftStore [L2-041 #7]
+site -> api : GET /api/v1/admin/assets/{folder}/{path}\nfor each picture and recording named
+api --> site : The library's bytes, to staff only
+site --> actor : The screen as it will be served
+@enduml

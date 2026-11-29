@@ -1,0 +1,67 @@
+@startuml
+title UML sequence behaviour — Restore an earlier release into the draft
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — Administration site (planned)" #E0F2FE
+  participant "Releases page" as site
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Release endpoints\n(policy ContentEditor)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "RestoreReleaseCommand\nhandler" as handler
+  participant "ContentChecker" as checker
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfReleaseStore\n(IReleaseStore)" as releases
+  participant "EfDraftStore\n(IDraftStore)" as drafts
+  database "Content store" as db
+end box
+actor -> site : Go back to release K
+site -> api : POST /api/v1/admin/releases/{K}/restore
+api -> handler : Send RestoreReleaseCommand(Number = K, By = token sub)
+handler -> releases : ReadAsync(K)
+releases -> db : Read releases, release_documents\nand release_assets of K
+db --> releases : Rows, or none
+releases --> handler : Release, or null
+alt no release K
+  handler --> api : NotFound
+  api --> site : 404 problem details
+else release K exists
+  loop at most 3 times, while the draft changed under the write
+    handler -> drafts : ReadAsync
+    drafts -> db : Read draft_state, draft_documents, assets
+    db --> drafts : Rows at Version V
+    drafts --> handler : Draft
+    handler -> handler : Build DraftChange: K's documents, saved by By now;\none AssetEntry per ReleaseAsset with K's hash, uploaded by By now;\nReplaceAllDocuments and ReplaceAllAssets
+    handler -> checker : Check(the ContentSet the change would leave)
+    checker --> handler : Problems
+    alt any problem (the kinds changed since K)
+      handler --> api : Problems; the draft is unchanged
+      api --> site : Problems (status code <TO SUPPLY>)
+    else passes
+      handler -> drafts : TryWriteAsync(draft, change)
+      drafts -> db : One SaveChangesAsync, guarded by draft_state.Version = V
+      db --> drafts : Committed, or Version changed
+      drafts --> handler : true or false
+    end
+  end
+  alt written
+    handler --> api : Restored: counts of documents and files
+    api --> site : 200 { documents, assets } [L2-042 #5]
+  else false 3 times
+    handler --> api : Conflict
+    api --> site : 409
+  end
+end
+note over releases, db : No row of releases, release_documents or release_assets\nis changed; nothing is published [L2-042 #2]
+== Later: publish the restored draft ==
+actor -> site : Publish
+site -> api : POST /api/v1/admin/releases
+api --> site : 201: a new release N + 1 holding K's documents and K's hashes,\nor 409 when K is the current release [L2-042 #5, L2-043 #6]
+site --> actor : Release N + 1 is served
+@enduml

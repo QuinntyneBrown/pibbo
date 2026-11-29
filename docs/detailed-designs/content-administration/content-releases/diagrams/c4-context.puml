@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Content releases
+Person(child, "Child", "Pre-reader practising counting and sounding out words")
+Person(grownup, "Grown-up", "Adult beside or near the child")
+Person(staff, "Staff", "Change and publish content with the content-editor role")
+System(pibbo, "Pibbo", "Responsive web application and its content service; serves the newest release only")
+System_Ext(site, "Administration site", "Planned (ADR 0036). Lists releases, publishes the draft, restores an earlier release")
+Rel(child, pibbo, "Plays rounds built from the newest release")
+Rel(grownup, pibbo, "Supports the child")
+Rel(staff, site, "Publish and restore releases in")
+Rel(site, pibbo, "Lists, publishes and restores releases", "JSON/HTTPS, /api/v1/admin")
+@enduml

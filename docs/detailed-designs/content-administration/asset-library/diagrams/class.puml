@@ -1,0 +1,142 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Asset library
+
+package "Pibbo.Domain" {
+  class MediaType <<record>> {
+    +ContentType: string
+    +Extension: string
+    +Folder: string
+    +MaxBytes: int
+    {static} +Mpeg, Ogg, Wav, Webp, Jpeg, Svg
+    {static} +MaxUploadBytes: int = 2 MB
+    {static} +Sniff(bytes): MediaType?
+    {static} +ForExtension(extension: string): MediaType?
+    +FitsPath(path: string): bool
+  }
+  class AssetPath <<static>> {
+    {static} +MaxLength: int = 256
+    {static} +IsWellFormed(path): bool
+    {static} +IsPicture(path): bool
+    {static} +IsRecording(path): bool
+  }
+  class SvgSanitiser <<static>> {
+    {static} +Sanitise(bytes): byte[]?
+  }
+  class ContentSet {
+    +Assets: IReadOnlySet<string>
+    +WithAssets(paths): ContentSet
+  }
+  class ContentChecker {
+    +Check(set: ContentSet): IReadOnlyList<ContentProblem>
+  }
+  class ContentProblem <<record>> {
+    +Document: string
+    +Path: string
+    +Code: string
+    +Message: string
+  }
+}
+
+package "Pibbo.Application" {
+  class UploadAssetCommand <<record>> {
+    +Path: string
+    +Content: byte[]
+    +By: string
+  }
+  class RemoveAssetCommand <<record>> {
+    +Path: string
+    +By: string
+  }
+  class ListAssetsQuery <<record>> {
+    +Folder: string?
+    +After: string?
+    +Limit: int
+  }
+  class GetDraftAssetQuery <<record>> {
+    +Path: string
+  }
+  class GetAssetQuery <<record>> {
+    +Path: string
+  }
+  interface IPublishedContent
+  interface IDraftStore {
+    +ReadAsync(ct): Task<Draft>
+    +TryWriteAsync(read: Draft, change: DraftChange, ct): Task<bool>
+  }
+  interface IReleaseStore {
+    +CurrentAsync(ct): Task<ReleaseSummary?>
+    +ReadAsync(number: int, ct): Task<Release?>
+  }
+  interface IBlobStore {
+    +ExistsAsync(hash: string, ct): Task<bool>
+    +SaveAsync(hash: string, bytes: ReadOnlyMemory<byte>, ct): Task
+    +OpenAsync(hash: string, ct): Task<Stream?>
+  }
+  class Draft <<record>> {
+    +Version: long
+    +Documents: IReadOnlyList<DraftDocument>
+    +Assets: IReadOnlyList<AssetEntry>
+  }
+  class AssetEntry <<record>> {
+    +Path: string
+    +Hash: string
+    +ContentType: string
+    +Size: long
+    +UploadedBy: string
+    +UploadedAt: DateTimeOffset
+  }
+  class DraftChange <<record>> {
+    save and remove documents
+    save assets
+    remove asset paths
+    +ReplaceAllDocuments: bool
+    +ReplaceAllAssets: bool
+  }
+  class ReleaseAsset <<record>> {
+    +Path: string
+    +Hash: string
+    +ContentType: string
+    +Size: long
+  }
+}
+
+package "Pibbo.Infrastructure" {
+  class EfDraftStore
+  class EfReleaseStore
+  class FileBlobStore
+}
+
+UploadAssetCommand ..> MediaType : sniffs and caps
+UploadAssetCommand ..> AssetPath : checks Path
+UploadAssetCommand ..> SvgSanitiser : sanitises an SVG
+UploadAssetCommand ..> IBlobStore : SaveAsync(hash, bytes)
+UploadAssetCommand ..> IDraftStore : saves an AssetEntry
+RemoveAssetCommand ..> IDraftStore : removes a path
+RemoveAssetCommand ..> ContentChecker : finds usedBy
+ListAssetsQuery ..> IDraftStore : reads the library
+GetDraftAssetQuery ..> IDraftStore : finds the hash
+GetDraftAssetQuery ..> IBlobStore : opens the bytes
+GetAssetQuery ..> IPublishedContent : finds the ReleaseAsset
+GetAssetQuery ..> IBlobStore : opens the bytes
+IPublishedContent ..> IReleaseStore
+IDraftStore ..> Draft
+IDraftStore ..> DraftChange
+Draft *-- "*" AssetEntry
+DraftChange o-- "*" AssetEntry
+IReleaseStore ..> ReleaseAsset
+ContentChecker ..> ContentSet : reads
+ContentChecker ..> ContentProblem : reports
+EfDraftStore ..|> IDraftStore
+EfReleaseStore ..|> IReleaseStore
+FileBlobStore ..|> IBlobStore
+@enduml

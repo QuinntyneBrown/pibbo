@@ -1,0 +1,72 @@
+@startuml
+title UML sequence behaviour — Several documents as one change, and the dry-run check
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — administration site (not yet built)" #E0F2FE
+  participant "Change editor" as site
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Administration endpoints\n(policy ContentEditor)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "CheckChangesQuery and\nApplyChangesCommand handlers" as handler
+  participant "ContentChecker" as checker
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfDraftStore\n(IDraftStore)" as store
+  database "Content store" as db
+end box
+note over site : Example: things without duck,\nand count-the-toys without duck in toys
+== Dry run ==
+actor -> site : Check the change
+site -> api : POST /api/v1/admin/checks\n{ save: [...], remove: [...], replaceAll? }
+api -> handler : Send CheckChangesQuery(Save, Remove, ReplaceAll)
+handler -> store : ReadAsync
+store --> handler : Draft
+handler -> handler : Build the ContentSet the change would leave\n(with replaceAll, only the sent documents)
+handler -> checker : Check(set)
+checker --> handler : ContentProblem list
+handler --> api : passes, problems
+api --> site : 200 { passes, problems: [{ document, path, code, message }] };\nnothing is written [L2-041 #5]
+site --> actor : Each problem at its document and field
+== Apply ==
+actor -> site : Save the change
+site -> api : POST /api/v1/admin/changes\n{ save: [{ id, kind, body, ifMatch }], remove: [{ id, ifMatch }], replaceAll? }
+api -> handler : Send ApplyChangesCommand(Save, Remove, ReplaceAll, By = sub)
+loop until written; at most 3 retries
+  handler -> store : ReadAsync
+  store --> handler : Draft (Version v)
+  alt an ifMatch that was given is not current
+    handler --> api : PreconditionFailed
+    api --> site : 412; nothing is saved [L2-041 #3]
+  else every ifMatch given passes
+    handler -> handler : Build the ContentSet the change would leave
+    handler -> checker : Check(set)
+    checker --> handler : ContentProblem list
+    alt a problem is in a document of save
+      api <-- handler : Problems
+      api --> site : 400 problems; nothing is saved
+    else every problem is in a document not sent
+      api <-- handler : Problems
+      api --> site : 409 naming the documents that use what is taken away
+    else no problem
+      handler -> store : TryWriteAsync(read, one DraftChange:\nevery save and remove, ReplaceAllDocuments = replaceAll)
+      store -> db : One SaveChangesAsync where draft_state.Version is still v
+      alt written
+        db --> store : Committed: all of it
+        store --> handler : true
+        handler --> api : saved with ETags, removed ids
+        api --> site : 200 { saved: [{ id, kind, eTag }], removed: [ids] } [L2-041 #5]
+      else the version moved
+        db --> store : Conflict: none of it
+        store --> handler : false: read again and repeat
+      end
+    end
+  end
+end
+site --> actor : All saved, or none and the reason
+@enduml

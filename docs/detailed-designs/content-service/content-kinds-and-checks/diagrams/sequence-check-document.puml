@@ -1,0 +1,63 @@
+@startuml
+title UML sequence behaviour — Check a document and report its problems
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Staff" as actor
+box "Frontend — Administration site (planned)" #E0F2FE
+  participant "Editor's form" as form
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Administration endpoints" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "CheckChangesQuery\nhandler" as handler
+  participant "ContentSet" as set
+  participant "ContentChecker" as checker
+  participant "KindCatalog" as catalog
+  participant "IContentRule" as rule
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfDraftStore\n(IDraftStore)" as drafts
+  database "Content store" as db
+end box
+actor -> form : Ask whether a change passes
+form -> api : POST /api/v1/admin/checks\n{ save, remove, replaceAll }
+api -> handler : Send CheckChangesQuery(Save, Remove, ReplaceAll)
+handler -> drafts : ReadAsync
+drafts -> db : Read draft_state, draft_documents and assets
+db --> drafts : Rows
+drafts --> handler : Draft: documents and assets
+handler -> set : With(save, remove)
+set --> handler : The ContentSet the change would leave
+handler -> checker : Check(set)
+loop each document, in id order
+  checker -> checker : Id is well formed (id-malformed)
+  checker -> catalog : Find(kind)
+  catalog --> checker : ContentKind, or none (kind-unknown)
+  checker -> checker : A singleton kind's document has its one id (singleton)
+  checker -> checker : Walk Body against the kind's fields,\nat most 16 deep and 5,000 nodes (type beyond)\n[L2-040 #2, #9]
+  note right of checker
+    field-unknown, field-missing, type, text-length,
+    text-characters, text-pattern, template-slot,
+    key-malformed, number-range, choice, list-size,
+    list-unique, map-size, map-key, exactly-one
+  end note
+  checker -> set : Each picture and recording path is in Assets [L2-040 #3]
+  set --> checker : asset-path, asset-missing
+  checker -> set : Each ref and document field has its target [L2-040 #4]
+  set --> checker : reference-missing, reference-cycle, map-incomplete,\ndocument-missing, document-kind
+  opt the fields pass
+    loop each RuleUse of the kind
+      checker -> rule : Check(RuleContext) [L2-040 #5]
+      rule --> checker : Problems coded rule-<name>
+    end
+  end
+end
+checker --> handler : ContentProblem list, by document, then path [L2-040 #6]
+handler --> api : passes, problems
+api --> form : 200 { passes, problems: [{ document, path, code, message }] };\nnothing is saved
+form --> actor : Each problem beside the field its path names
+@enduml

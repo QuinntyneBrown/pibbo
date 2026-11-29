@@ -1,0 +1,32 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Frontend content contract
+Container_Boundary(tools, "tools/content-api (Node.js, run by npm run build)") {
+  Component(genclient, "generate-client.mjs", "Node.js script", "Writes content-api.ts from the OpenAPI document; --check fails on drift")
+  Component(genkinds, "generate-kinds.mjs", "Node.js script", "Writes content-kinds.ts from the kinds; --check fails on drift")
+}
+Container_Boundary(apilib, "@pibbo/api (contracts, types and tokens; depends on nothing)") {
+  Component(contentapi, "content-api.ts", "Generated TypeScript", "One interface per schema, contentApiPaths, ContentApiResponses")
+  Component(contentkinds, "content-kinds.ts", "Generated TypeScript", "One <Kind>Content type per kind in its served shape; ContentByKind, ContentKind, ActivityKind")
+  Component(contentsource, "content-source.ts", "Contract and InjectionToken", "ContentSource and CONTENT_SOURCE; reads answer with content or a refusal code")
+}
+Container_Boundary(domain, "@pibbo/domain") {
+  Component(bundled, "Bundled content", "TypeScript constants and JSON", "Typed with the generated kind types until its screen is moved")
+}
+Container_Boundary(app, "pibbo application") {
+  Component(screens, "Screens", "Angular standalone components", "Home and each activity page; branch on a refusal code")
+  Component(adapter, "ContentSource adapter", "Later journey: fetch adapter on a lazy route", "Reads, checks each payload before use, counts a damaged one as absent")
+}
+ContainerDb(contract, "backend/openapi/v1.json", "OpenAPI document", "Public content API contract")
+ContainerDb(kinds, "backend/content/kinds", "JSON files", "Reviewed kind definitions")
+Rel(genclient, contract, "Reads")
+Rel(genclient, contentapi, "Writes, or compares with --check")
+Rel(genkinds, kinds, "Reads")
+Rel(genkinds, contentkinds, "Writes, or compares with --check")
+Rel(contentsource, contentkinds, "Types its reads with ContentByKind")
+Rel(bundled, contentkinds, "Is typed with")
+Rel(screens, contentsource, "Injects CONTENT_SOURCE; reads manifest, activity, document")
+Rel(adapter, contentsource, "Implements")
+Rel(adapter, contentapi, "Uses contentApiPaths")
+@enduml

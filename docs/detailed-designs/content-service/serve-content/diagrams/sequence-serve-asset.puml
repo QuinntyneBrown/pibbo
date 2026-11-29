@@ -1,0 +1,57 @@
+@startuml
+title UML sequence behaviour — Serve a picture or a recording by the hash the release holds
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+actor "Client" as actor
+box "Frontend — pibbo application" #E0F2FE
+  participant "Content client\n(a path an activity names)" as client
+end box
+box "Backend — Pibbo.Api application" #D1FADF
+  participant "Content endpoints\n(minimal API)" as api
+end box
+box "Backend — Pibbo Application and Domain" #ECFDF3
+  participant "GetAssetQuery\nhandler" as handler
+  participant "IPublishedContent" as published
+end box
+box "Backend — Pibbo Infrastructure" #FFF4E5
+  participant "EfReleaseStore\n(IReleaseStore)" as releases
+  participant "FileBlobStore\n(IBlobStore)" as blobs
+  database "Content store" as db
+  database "Blob store" as files
+end box
+actor -> client : Ask for a picture or a recording
+client -> api : GET /pictures/{path} or /recordings/{path}\n(no query string; If-None-Match when a copy is held)
+api -> handler : Send GetAssetQuery(Path)
+handler -> published : Ask what the current release holds at Path
+published -> releases : CurrentAsync
+releases -> db : Read the newest row of releases
+db --> releases : Row
+releases --> published : ReleaseSummary (Number N)
+opt release N is not yet held
+  published -> releases : ReadAsync(N)
+  releases -> db : Read release_documents and release_assets of N
+  db --> releases : Rows
+  releases --> published : Release
+end
+published --> handler : ReleaseAsset (Path, Hash, ContentType, Size) or none
+alt release N holds nothing at Path
+  handler --> api : NotFound
+  api --> client : 404 problem details
+else release N holds a file at Path
+  handler -> blobs : OpenAsync(Hash)
+  blobs -> files : Open {Content:BlobsRoot}/{hash[..2]}/{hash}
+  files --> blobs : Bytes
+  blobs --> handler : Stream
+  handler --> api : Found: the stream, ContentType and Hash
+  api -> api : Set ETag to "<hash>" and Cache-Control: no-cache
+  alt If-None-Match matches "<hash>"
+    api --> client : 304, no body
+  else no match
+    api --> client : 200 with the bytes and their content type
+  end
+end
+client --> actor : The file the release was published with
+@enduml
