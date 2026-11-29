@@ -4,11 +4,12 @@ import data from './sound-out-content.json';
 /**
  * The content of Big and small letters: data, not rules, in the same file and the same sounds
  * table as Sound it out, checked before every build by `tools/content/check-content.mjs`. The
- * pairs are the cast of the mock; which letters the activity covers is not decided (ADR 0017).
+ * sets are the ones the repository owner chose, A B D G, M N H R and E F Q T (ADR 0035); a
+ * round shows one set. Further letters and their order are not decided (ADR 0017).
  */
 export interface LetterFormsContent {
   readonly roundsPerPlay: number;
-  readonly pairs: readonly FormPair[];
+  readonly sets: readonly (readonly FormPair[])[];
   readonly instruction: Instruction;
   readonly praise: { readonly text: string; readonly recording: string };
 }
@@ -18,21 +19,24 @@ interface LetterFormsData {
   readonly sounds: Readonly<Record<string, Sound>>;
   readonly letterForms: {
     readonly roundsPerPlay: number;
-    readonly pairs: readonly { big: string; sound: string }[];
+    readonly sets: readonly (readonly { big: string; sound: string }[])[];
     readonly instruction: Instruction;
     readonly praise: LetterFormsContent['praise'];
   };
 }
 
-/** Resolves each pair's sound key. Throws on a sound that is not in the data. */
+/** Resolves each pair's sound key, set by set. Throws on a sound that is not in the data. */
 export function letterFormsContent(raw: LetterFormsData): LetterFormsContent {
   return {
     ...raw.letterForms,
-    pairs: raw.letterForms.pairs.map((p) => {
-      const sound = raw.sounds[p.sound];
-      if (!sound) throw new Error(`pair "${p.big}" uses sound "${p.sound}", which is not recorded`);
-      return { big: p.big, sound };
-    }),
+    sets: raw.letterForms.sets.map((set) =>
+      set.map((p) => {
+        const sound = raw.sounds[p.sound];
+        if (!sound)
+          throw new Error(`pair "${p.big}" uses sound "${p.sound}", which is not recorded`);
+        return { big: p.big, sound };
+      }),
+    ),
   };
 }
 

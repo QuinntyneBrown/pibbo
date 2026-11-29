@@ -113,13 +113,16 @@ export function matchSound<P extends MatchPair>(
   };
 }
 
-/** A Big and small letters round (ADR 0017): the big letters in the content's order, the small
- * letters in an order the random source chooses. */
+/** A Big and small letters round (ADR 0017, ADR 0035): one letter set the random source chooses,
+ * its big letters in the content's order, its small letters in an order the random source
+ * chooses. A round never mixes sets. */
 export function startLetterFormsRound(
   random: RandomSource,
-  pairs: readonly FormPair[],
+  sets: readonly (readonly FormPair[])[],
 ): LetterSoundsRound<FormPair> {
-  return startLetterSoundsRound(random, pairs);
+  if (sets.length === 0) throw new RangeError('a round needs a letter set');
+  const set = sets[Math.floor(random.next() * sets.length)]!;
+  return startLetterSoundsRound(random, set);
 }
 
 /** Every recording a Big and small letters round uses, to fetch before it is shown. */

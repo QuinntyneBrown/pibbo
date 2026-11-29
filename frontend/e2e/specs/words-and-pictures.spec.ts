@@ -7,6 +7,13 @@ const HOME = ['/recordings/home/read.wav', '/recordings/home/words-and-pictures.
 const ASK = '/recordings/read/by-the-sea-read-a-word.wav';
 /** The cast: the mock's "by the sea" words that Sound it out already has. */
 const WORDS = ['boat', 'ship', 'sun'];
+/** The Dress-up box theme the repository owner added (ADR 0035). */
+const DRESS_UP = ['hat', 'cap', 'cape', 'teddy'];
+/** Seeds whose first round is each theme: the cast of the mocks, not a rule. */
+const BY_THE_SEA = 7;
+const DRESS_UP_BOX = 1;
+
+test.use({ seed: BY_THE_SEA });
 
 test.describe('Words and pictures: a round', () => {
   test('Given the child chooses Words and pictures, when the round is shown, then the words of one theme and their pictures are shown in a different order, and the instruction naming the theme is spoken and shown', async ({
@@ -169,8 +176,8 @@ test.describe('Words and pictures: praise and the next round', () => {
     await expect(round.progress).toHaveAttribute('aria-valuenow', '1');
     await expect(round.matched).toHaveCount(0);
     await expect(round.message).toHaveCount(0);
-    expect(await round.wordTexts()).toEqual(WORDS);
-    await expect.poll(async () => (await spoken.recordings()).at(-1)).toBe(ASK);
+    // The next round's theme is the random source's to choose (ADR 0035).
+    expect([WORDS, DRESS_UP]).toContainEqual(await round.wordTexts());
   });
 
   test('Given the fifth round is joined, when the child touches Next, then Home returns with Read chosen', async ({
@@ -181,7 +188,7 @@ test.describe('Words and pictures: praise and the next round', () => {
     await round.openFromHome();
 
     for (let played = 0; played < 5; played++) {
-      for (const word of WORDS) await round.connect(word, word);
+      await round.connectEvery();
       await round.touch(round.action);
     }
 
@@ -219,5 +226,58 @@ test.describe('Words and pictures: reduced motion', () => {
     await expect(round.picture('sun')).toHaveClass(/pair--miss/);
     await expect(round.picture('sun')).toHaveCSS('animation-name', 'none');
     await expect(round.word('ship')).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+test.describe('Words and pictures: the Dress-up box theme', () => {
+  test.use({ seed: DRESS_UP_BOX });
+
+  test('Given the random source chooses Dress-up box, when the round is shown, then hat, cap, cape and teddy and their pictures are shown, and the instruction naming the theme is spoken and shown', async ({
+    page,
+    spoken,
+  }) => {
+    const round = new WordsAndPicturesPage(page);
+    await round.openFromHome();
+
+    expect(await round.wordTexts()).toEqual(DRESS_UP);
+    const pictures = await round.pictureWords();
+    expect([...pictures].sort()).toEqual([...DRESS_UP].sort());
+    expect(pictures).not.toEqual(DRESS_UP);
+    await expect(round.picture('teddy')).toHaveAttribute('aria-label', 'Picture of a teddy');
+    await expect(round.picture('teddy').locator('img')).toHaveAttribute(
+      'src',
+      /\/pictures\/words\/teddy\.jpg$/,
+    );
+    await expect(round.instruction).toHaveText('Dress-up box! Read a word, then tap its picture.');
+    for (const target of [...(await round.words.all()), ...(await round.pictures.all())]) {
+      const box = (await target.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(60);
+      expect(box.height).toBeGreaterThanOrEqual(60);
+    }
+    expect(await round.scrolls()).toBe(false);
+    await expect
+      .poll(() => spoken.recordings())
+      .toEqual([...HOME, '/recordings/read/dress-up-box-read-a-word.wav']);
+  });
+
+  test('Given teddy is held, when the child touches its picture, then its sounds were spoken in turn and "teddy" is spoken as the two join; when every word is joined, then praise naming the theme is spoken and shown', async ({
+    page,
+    spoken,
+  }) => {
+    const round = new WordsAndPicturesPage(page);
+    await round.openFromHome();
+
+    await round.connect('teddy', 'teddy');
+    await expect(round.word('teddy')).toHaveAttribute('aria-label', 'teddy, matched');
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-5))
+      .toEqual([sound('t'), sound('e'), sound('dd'), sound('y'), said('teddy')]);
+    for (const word of ['hat', 'cap', 'cape']) await round.connect(word, word);
+
+    await expect(round.matched).toHaveCount(8);
+    await expect(round.message).toHaveText('You read all the dress-up box words!');
+    await expect
+      .poll(async () => (await spoken.recordings()).at(-1))
+      .toBe('/recordings/read/you-read-all-the-dress-up-box-words.wav');
   });
 });

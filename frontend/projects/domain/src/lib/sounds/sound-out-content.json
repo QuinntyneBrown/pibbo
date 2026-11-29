@@ -165,6 +165,36 @@
       "letters": "oa",
       "shown": "/ō/",
       "recording": "/recordings/sounds/oa.wav"
+    },
+    "h": {
+      "letters": "h",
+      "shown": "/h/",
+      "recording": "/recordings/sounds/h.wav"
+    },
+    "r": {
+      "letters": "r",
+      "shown": "/r/",
+      "recording": "/recordings/sounds/r.wav"
+    },
+    "f": {
+      "letters": "f",
+      "shown": "/f/",
+      "recording": "/recordings/sounds/f.wav"
+    },
+    "q": {
+      "letters": "q",
+      "shown": "/kw/",
+      "recording": "/recordings/sounds/q.wav"
+    },
+    "dd": {
+      "letters": "dd",
+      "shown": "/d/",
+      "recording": "/recordings/sounds/dd.wav"
+    },
+    "y": {
+      "letters": "y",
+      "shown": "/ē/",
+      "recording": "/recordings/sounds/y.wav"
     }
   },
   "instructions": {
@@ -270,23 +300,25 @@
   },
   "letterForms": {
     "roundsPerPlay": 5,
-    "pairs": [
-      {
-        "big": "A",
-        "sound": "a"
-      },
-      {
-        "big": "B",
-        "sound": "b"
-      },
-      {
-        "big": "D",
-        "sound": "d"
-      },
-      {
-        "big": "G",
-        "sound": "g"
-      }
+    "sets": [
+      [
+        { "big": "A", "sound": "a" },
+        { "big": "B", "sound": "b" },
+        { "big": "D", "sound": "d" },
+        { "big": "G", "sound": "g" }
+      ],
+      [
+        { "big": "M", "sound": "m" },
+        { "big": "N", "sound": "n" },
+        { "big": "H", "sound": "h" },
+        { "big": "R", "sound": "r" }
+      ],
+      [
+        { "big": "E", "sound": "e" },
+        { "big": "F", "sound": "f" },
+        { "big": "Q", "sound": "q" },
+        { "big": "T", "sound": "t" }
+      ]
     ],
     "instruction": {
       "text": "Find each big letter’s small letter.",
@@ -323,6 +355,26 @@
   },
   "wordPictures": {
     "roundsPerPlay": 5,
+    "words": [
+      {
+        "word": "hat",
+        "sounds": ["h", "a", "t"],
+        "picture": "/pictures/words/hat.jpg",
+        "recording": "/recordings/words/hat.wav"
+      },
+      {
+        "word": "cap",
+        "sounds": ["c", "a", "p"],
+        "picture": "/pictures/words/cap.jpg",
+        "recording": "/recordings/words/cap.wav"
+      },
+      {
+        "word": "teddy",
+        "sounds": ["t", "e", "dd", "y"],
+        "picture": "/pictures/words/teddy.jpg",
+        "recording": "/recordings/words/teddy.wav"
+      }
+    ],
     "themes": [
       {
         "name": "by the sea",
@@ -335,6 +387,19 @@
         "praise": {
           "text": "You read all the by the sea words!",
           "recording": "/recordings/read/you-read-all-the-by-the-sea-words.wav"
+        }
+      },
+      {
+        "name": "dress-up box",
+        "words": ["hat", "cap", "cape", "teddy"],
+        "instruction": {
+          "text": "Dress-up box! Read a word, then tap its picture.",
+          "recording": "/recordings/read/dress-up-box-read-a-word.wav",
+          "picture": "tap"
+        },
+        "praise": {
+          "text": "You read all the dress-up box words!",
+          "recording": "/recordings/read/you-read-all-the-dress-up-box-words.wav"
         }
       }
     ]

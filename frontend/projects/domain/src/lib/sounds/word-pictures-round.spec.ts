@@ -42,8 +42,36 @@ describe('Words and pictures content', () => {
     expect(WORD_PICTURES.roundsPerPlay).toBeGreaterThan(0);
   });
 
+  it('holds the dress-up box theme: hat, cap, cape and teddy, each with its picture and sounds (ADR 0035)', () => {
+    const dressUp = WORD_PICTURES.themes.find((t) => t.name === 'dress-up box')!;
+    expect(names(dressUp.words)).toEqual(['hat', 'cap', 'cape', 'teddy']);
+    const teddy = dressUp.words[3]!;
+    expect(teddy.sounds.map((s) => s.letters)).toEqual(['t', 'e', 'dd', 'y']);
+    expect(teddy.picture).toBe('/pictures/words/teddy.jpg');
+    expect(dressUp.instruction.text).toBe('Dress-up box! Read a word, then tap its picture.');
+    expect(dressUp.praise.text).toBe('You read all the dress-up box words!');
+    expect(WORD_PICTURES.themes.map((t) => t.name)).toEqual(['by the sea', 'dress-up box']);
+  });
+
+  it("resolves a theme's own words, which need not be Sound it out's", () => {
+    const raw = {
+      sounds: { h: boat.sounds[0]!, a: boat.sounds[1]!, t: boat.sounds[2]! },
+      wordPictures: {
+        roundsPerPlay: 1,
+        words: [
+          { word: 'hat', sounds: ['h', 'a', 't'], picture: '/p/hat.jpg', recording: '/w/hat.wav' },
+        ],
+        themes: [{ ...sea, words: ['boat', 'hat'] }],
+      },
+    };
+    const content = wordPicturesContent(raw, [boat]);
+    expect(names(content.themes[0]!.words)).toEqual(['boat', 'hat']);
+    expect(content.themes[0]!.words[1]!.picture).toBe('/p/hat.jpg');
+  });
+
   it('refuses a theme naming a word that is not in the words', () => {
     const raw = {
+      sounds: {},
       wordPictures: {
         roundsPerPlay: 1,
         themes: [{ ...sea, words: ['boat', 'kite'] }],

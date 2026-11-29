@@ -1,6 +1,6 @@
 # 0023: Words and pictures: a pair match of words and their pictures
 
-**Status:** Accepted (journey 18)
+**Status:** Accepted (journey 18); content amended by ADR 0035
 
 ## Context
 
