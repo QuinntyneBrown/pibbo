@@ -1,0 +1,13 @@
+@if (passed()) {
+  <router-outlet />
+} @else {
+  <main class="grown-up grown-up--gate" id="main" aria-labelledby="gate-title">
+    <pb-gate
+      [task]="task()"
+      [touched]="gate().touched"
+      [length]="gate().asked.length"
+      (key)="touchKey($event)"
+      (closed)="leave()"
+    />
+  </main>
+}

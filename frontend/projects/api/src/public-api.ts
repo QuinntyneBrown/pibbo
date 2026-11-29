@@ -14,4 +14,5 @@ export * from './lib/sentence';
 export * from './lib/lesson';
 export * from './lib/progress-store';
 export * from './lib/child-name-store';
+export * from './lib/tagline-store';
 export * from './lib/check';

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { PibboMood } from '@pibbo/api';
 
-/** Pibbo, as docs/mocks/pages/brand draws it: at rest, cheering, or saying "oh". */
+/** Pibbo, as docs/mocks/pages/brand draws it: at rest, thinking, cheering, or saying "oh". */
 @Component({
   selector: 'pb-pibbo',
   templateUrl: './pibbo.html',

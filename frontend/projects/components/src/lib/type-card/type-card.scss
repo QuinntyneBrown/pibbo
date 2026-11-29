@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.type-card {
+  margin-top: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.type-card__sample {
+  font-size: var(--font-size-5xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.type-card__sample--read {
+  font-family: var(--font-read);
+  font-size: var(--font-size-6xl);
+  font-weight: var(--font-weight-regular);
+}
+
+.type-card__note {
+  margin-top: var(--space-2);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.25rem;
+}

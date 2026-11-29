@@ -88,7 +88,7 @@ export const routes: Routes = [
   },
   {
     path: 'grown-up',
-    loadComponent: () => import('./pages/grown-up/grown-up-area').then((m) => m.GrownUpArea),
+    loadChildren: () => import('./pages/grown-up/grown-up.routes').then((m) => m.routes),
   },
   { path: '**', redirectTo: '' },
 ];

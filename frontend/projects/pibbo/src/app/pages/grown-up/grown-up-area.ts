@@ -1,34 +1,33 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { BrowserChildNameStore } from '../../browser/browser-child-name-store';
-import { AUDIO_PLAYER, CHILD_NAME_STORE, PROGRESS_STORE, RANDOM_SOURCE } from '@pibbo/api';
-import { Confirm, GateView, NameField, VolumeSwitch } from '@pibbo/components';
+import { AUDIO_PLAYER, CHILD_NAME_STORE, PROGRESS_STORE } from '@pibbo/api';
+import { Confirm, NameField, VolumeSwitch } from '@pibbo/components';
 import {
   childName,
   DEFAULT_VOLUME,
-  gateTask,
   isVolumeLevel,
-  newGate,
-  touchGate,
   volumeGain,
   VOLUMES,
   type VolumeLevel,
 } from '@pibbo/domain';
+import { GrownUpShell } from './grown-up-shell';
 
-/** Where the grown-up screen is: the gate always comes first (L2-037 #7). */
-type Step = 'gate' | 'area' | 'confirm';
+/** Where the area is: Clear progress asks first, in place of its button. */
+type Step = 'area' | 'confirm';
 
 /** What the name section last said: kept, removed, or refused (L2-041 #2, #3). */
 type NameStatus = 'saved' | 'cleared' | 'invalid' | null;
 
 /**
- * The grown-up screen (docs/mocks/pages/grown-up): first the gate, then the area with volume,
- * the child's name (L2-041, ADR 0041), clear progress and about Pibbo, with no link out (L2-037, ADR 0029). Leaving goes back to
- * the address Home was at, so Home is as it was.
+ * The grown-up area (docs/mocks/pages/grown-up), shown by the shell once the gate is passed:
+ * volume, the child's name (L2-041, ADR 0041), clear progress and about Pibbo with the brand
+ * sheet (L2-044, ADR 0046), with no link out (L2-037, ADR 0029). Leaving goes back to the
+ * address Home was at, so Home is as it was.
  */
 @Component({
   selector: 'pb-grown-up-area',
-  imports: [GateView, VolumeSwitch, NameField, Confirm],
+  imports: [VolumeSwitch, NameField, Confirm],
   templateUrl: './grown-up-area.html',
   styleUrl: './grown-up-area.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,12 +39,9 @@ export class GrownUpArea {
   private readonly audio = inject(AUDIO_PLAYER);
   private readonly store = inject(PROGRESS_STORE);
   private readonly names = inject(CHILD_NAME_STORE);
-  /** Home's address when the entry was touched; only a path on Pibbo's own origin. */
-  private readonly from = homeAddress(this.router.currentNavigation()?.extras.state?.['from']);
+  private readonly shell = inject(GrownUpShell);
 
-  protected readonly step = signal<Step>('gate');
-  protected readonly gate = signal(newGate(inject(RANDOM_SOURCE)));
-  protected readonly task = computed(() => gateTask(this.gate()));
+  protected readonly step = signal<Step>('area');
   protected readonly volumes = VOLUMES;
   protected readonly volume = signal<VolumeLevel>(storedVolume(this.store.read('volume')));
   /** Said once progress is cleared, in a status. */
@@ -53,13 +49,6 @@ export class GrownUpArea {
   /** The child's name kept on this device, checked; a damaged one counts as none. */
   protected readonly name = signal(this.names.read());
   protected readonly nameStatus = signal<NameStatus>(null);
-
-  protected touchKey(n: number): void {
-    const { gate, outcome } = touchGate(this.gate(), n);
-    this.gate.set(gate);
-    if (outcome === 'passed') this.step.set('area');
-    else if (outcome === 'failed') this.back();
-  }
 
   protected chooseVolume(level: string): void {
     if (!isVolumeLevel(level)) return;
@@ -112,13 +101,13 @@ export class GrownUpArea {
   }
 
   protected back(): void {
-    void this.router.navigateByUrl(this.from);
+    this.shell.leave();
   }
-}
 
-/** A stored or passed address counts only if it is Home's; anything else is Home itself. */
-function homeAddress(value: unknown): string {
-  return typeof value === 'string' && /^\/(\?group=(count|read))?$/.test(value) ? value : '/';
+  /** See the brand sheet: inside the same shell, so the gate is not asked again (L2-044 #1). */
+  protected openBrand(): void {
+    void this.router.navigateByUrl('/grown-up/brand');
+  }
 }
 
 /** A stored volume counts only if it is one of the volumes; anything else is the default. */

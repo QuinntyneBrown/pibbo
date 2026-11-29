@@ -1,0 +1,39 @@
+<form class="tagline-field" (submit)="save($event)" (keydown.escape)="cancelled.emit()">
+  <label class="tagline-field__label" for="tagline">Tagline</label>
+  <input
+    class="tagline-field__input"
+    id="tagline"
+    name="tagline"
+    type="text"
+    maxlength="60"
+    autocomplete="off"
+    enterkeyhint="done"
+    aria-describedby="tagline-rule"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [value]="tagline()"
+    (input)="edited.emit()"
+  />
+  @if (invalid()) {
+    <p class="tagline-field__rule tagline-field__rule--invalid" id="tagline-rule">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6M12 16.5v.5" />
+      </svg>
+      Use letters, numbers and punctuation only, up to 60.
+    </p>
+  } @else {
+    <p class="tagline-field__rule" id="tagline-rule">
+      Up to 60 letters, numbers and punctuation. Leave it empty for the usual line.
+    </p>
+  }
+  <div class="tagline-field__actions">
+    <button type="submit" class="chunky chunky--ink tagline-field__save">Save tagline</button>
+    <button
+      type="button"
+      class="chunky chunky--white tagline-field__cancel"
+      (pbTap)="cancelled.emit()"
+    >
+      Cancel
+    </button>
+  </div>
+</form>

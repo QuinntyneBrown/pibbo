@@ -1,0 +1,12 @@
+<ul class="swatches">
+  @for (swatch of swatches(); track swatch.id) {
+    <li class="swatches__row">
+      <span [class]="'swatches__chip swatches__chip--' + swatch.id" aria-hidden="true"></span>
+      <div class="swatches__words">
+        <p class="swatches__name">{{ swatch.name }}</p>
+        <p class="swatches__role">{{ swatch.role }}</p>
+      </div>
+      <code class="swatches__hex">{{ swatch.hex }}</code>
+    </li>
+  }
+</ul>

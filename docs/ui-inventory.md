@@ -61,39 +61,40 @@ Prototype `kEXWdPBhS1LJVpJoSCC6YH`. Draws no UI of its own; it routes between fr
 ## Logo & Wordmark
 
 Frame `hJsTNgw8Kuq2xNiY8yArB6` (prototype "Pibbo Brand" `4aFNgJX6NFacCvnSiaCvwt`). A brand
-sheet, not a child-facing screen.
+sheet, not a child-facing screen: built as `/grown-up/brand`, behind the gate, opened from the
+grown-up area and never from Home (L2-044, ADR 0046).
 
 ### Layout
-- [ ] Primary lockup section
-- [ ] Lockups section
-- [ ] Moods section
-- [ ] Colour and type section (two columns on wide screens)
+- [x] Primary lockup section
+- [x] Lockups section
+- [x] Moods section
+- [x] Colour and type section (two columns on wide screens)
 
 ### Components
-- [ ] Eyebrow "Pibbo · brand basics"
-- [ ] Hero Pibbo mascot, 168 px (Pibbo)
-- [ ] Hero wordmark, 136 px (Wordmark)
-- [ ] Tagline "Little steps in reading and counting."
-- [ ] Heading "Lockups" with note on colour use
-- [ ] Lockup "Horizontal · on sun": Pibbo in an ink circle beside the wordmark (Pibbo, Wordmark)
-- [ ] Lockup "Stacked · on ink": cheering Pibbo over white wordmark (Pibbo, Wordmark)
-- [ ] Lockup "Wordmark alone · on berry": white wordmark (Wordmark)
-- [ ] App icon tile, sky, Pibbo 112 px, caption "App icon" (Pibbo)
-- [ ] Home screen icon tile, Pibbo 64 px, caption "Home screen" (Pibbo)
-- [ ] Small icon tile, Pibbo 32 px, caption "Small" (Pibbo)
-- [ ] Heading "Pibbo guides every game" with note "Four faces… Pibbo never looks sad"
-- [ ] Mood card "Hello" (happy): "Asks the question and waits, patiently." (Pibbo)
-- [ ] Mood card "Hmm" (think): "Offers a hint after a pause." (Pibbo)
-- [ ] Mood card "Oh!" (oops): "A near miss. “Let’s try that one again.”" (Pibbo)
-- [ ] Mood card "Yay" (cheer): "A right answer, a finished game." (Pibbo)
-- [ ] Heading "Colour does a job" with swatch list: Sun, Berry, Sky, Leaf, Ink, Paper, each with role and hex
-- [ ] Heading "Two typefaces"
-- [ ] Type card Fredoka: "Let’s count!", "buttons, titles, Pibbo’s voice"
-- [ ] Type card Andika: "a g sh oa", "single-storey a and g, as children learn to write them"
+- [x] Eyebrow "Pibbo · brand basics"
+- [x] Hero Pibbo mascot, 168 px (Pibbo)
+- [x] Hero wordmark, 136 px (Wordmark)
+- [x] Tagline "Little steps in reading and counting."
+- [x] Heading "Lockups" with note on colour use
+- [x] Lockup "Horizontal · on sun": Pibbo in an ink circle beside the wordmark (Pibbo, Wordmark)
+- [x] Lockup "Stacked · on ink": cheering Pibbo over white wordmark (Pibbo, Wordmark)
+- [x] Lockup "Wordmark alone · on berry": white wordmark (Wordmark)
+- [x] App icon tile, sky, Pibbo 112 px, caption "App icon" (Pibbo)
+- [x] Home screen icon tile, Pibbo 64 px, caption "Home screen" (Pibbo)
+- [x] Small icon tile, Pibbo 32 px, caption "Small" (Pibbo)
+- [x] Heading "Pibbo guides every game" with note "Four faces… Pibbo never looks sad"
+- [x] Mood card "Hello" (happy): "Asks the question and waits, patiently." (Pibbo)
+- [x] Mood card "Hmm" (think): "Offers a hint after a pause." (Pibbo)
+- [x] Mood card "Oh!" (oops): "A near miss. “Let’s try that one again.”" (Pibbo)
+- [x] Mood card "Yay" (cheer): "A right answer, a finished game." (Pibbo)
+- [x] Heading "Colour does a job" with swatch list: Sun, Berry, Sky, Leaf, Ink, Paper, each with role and hex
+- [x] Heading "Two typefaces"
+- [x] Type card Fredoka: "Let’s count!", "buttons, titles, Pibbo’s voice"
+- [x] Type card Andika: "a g sh oa", "single-storey a and g, as children learn to write them"
 
 ### States drawn
-- [ ] Hero mood selectable: happy, think, cheer, oops
-- [ ] Tagline editable
+- [x] Hero mood selectable: happy, think, cheer, oops (the mood cards are toggle buttons, `pb-mood-cards`)
+- [x] Tagline editable (in place, not a dialog: ADR 0046; kept on the device and checked, `pb-tagline-field`)
 
 ## Home · Choose a Game
 
@@ -502,8 +503,8 @@ From the project's `shared/` folder.
 
 - [ ] **ActivityShell**: leave button "Leave game" (Chunky white icon, X); progress bar coloured by subject; Pibbo (72 px) whose mood follows feedback (happy, cheer, oops); prompt speech bubble with "Hear it again" speaker button; game area; answer bar with Check (disabled until ready, or hidden); correct bar (leaf, praise, "Next"); try-again bar (sun, retry text, "Try again"); bar slides in, fades only under reduced motion. Used by: every game frame and Progress Check (quiz).
 - [ ] **Chunky**: the one press-down button; tones sky, berry, leaf, sun, ink, white; sizes md, lg, icon; disabled state. Used by: ActivityShell, Home, Guided Lesson, Counting Dance, Sound It Out, Progress Check.
-- [ ] **Pibbo**: the sun-chick mascot SVG with moods happy, cheer, think, oops. Used by: Logo & Wordmark, Home, Guided Lesson, Counting Dance, Progress Check, ActivityShell.
-- [ ] **Wordmark**: lowercase "pibbo" with a seed-and-leaf i dot; ink or white. Used by: Logo & Wordmark, Home.
+- [x] **Pibbo**: the sun-chick mascot SVG with moods happy, cheer, think, oops (`pb-pibbo`: rest, cheer, think, oh; ADR 0046). Used by: Logo & Wordmark, Home, Guided Lesson, Counting Dance, Progress Check, ActivityShell.
+- [x] **Wordmark**: lowercase "pibbo" with a seed-and-leaf i dot; ink or white (`pb-wordmark` `tone`, ADR 0046). Used by: Logo & Wordmark, Home.
 - [ ] **Picture**: sticker illustration that blends into its ground. Used by: Count the Toys, Add Together, Letter Sounds, Words and Pictures, Sound It Out, Spell by Sound, Rhyme Time, Build a Sentence, Progress Check.
 - [ ] **PairMatch**: two columns; tap left (held, berry), then its partner on the right; a wrong partner shakes; each found pair takes its own colour and locks; tall variant. Used by: Letter Sounds, Big and Small Letters, Words and Pictures.
 - [ ] **Journeys data** (`shared/data/journeys.ts`): 21 games with subject, group, title, glyph and stars, and the two lessons. Used by: app shell, Home, Guided Lesson, Progress Check.
