@@ -2,7 +2,7 @@
 
 ## Overview
 
-A round shows words on one theme (for example "by the sea") in one column and their pictures in another, in a different order. The child touches a word, which sounds out, then its picture. No drag is needed. ADR 0023 records how this design was brought in line with the mocks (`docs/mocks/pages/words-and-pictures/`).
+A round shows words on one theme ("by the sea" or "dress-up box", chosen by the random source; ADR 0035) in one column and their pictures in another, in a different order. The child touches a word, which sounds out, then its picture. No drag is needed. ADR 0023 records how this design was brought in line with the mocks (`docs/mocks/pages/words-and-pictures/`).
 
 ## Description
 
@@ -13,7 +13,7 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 - **Layout** — `WordPictures` is the game area's size container: rows share its height, never under 60 × 60 px. The page asks `RoundShell` for `shell--fit`, the mock's small-screen rules; on a phone on its side the words and pictures make one row, words on the left, because two rows of 60 px do not fit at 568 × 320 (ADR 0023 #6).
 - **`WordPicturesRound`** — the immutable round state in `@pibbo/domain/sounds` (`matching`, `right`): the theme, its words in the content's order, the same words as pictures in a shuffled order, the held word and the words found. Every transition returns a new value.
 - **`startWordPicturesRound`, `holdWord`, `matchPicture`, `wordJoined`, `pictureJoined`, `joinColour`, `wordPicturesAssets`** — pure functions in `@pibbo/domain/sounds`. The theme and the pictures' order come from the injected `RandomSource`, never the words' own order. Holding a word returns its sound recordings to speak in turn; matching returns the word (a join) or the word and the picture's word (a miss, which lets the word go). Unit-tested.
-- **`WORD_PICTURES`** — the content (themes, rounds a play) in `sound-out-content.json`. A theme names Sound it out's words, its instruction and its praise; `tools/content/check-content.mjs` checks it before every build.
+- **`WORD_PICTURES`** — the content (themes, rounds a play) in `sound-out-content.json`. A theme names its words, its instruction and its praise. Its words come from Sound it out's `words` or from `wordPictures.words`, the activity's own words in the same shape (sounds by key, picture, recording), so hat, cap and teddy do not join Sound it out (ADR 0035 #5). The themes are "by the sea" (boat, ship, sun) and "dress-up box" (hat, cap, cape, teddy). `tools/content/check-content.mjs` checks it before every build: every activity word has its picture, recording and recorded sounds that spell it, and every theme names two to four known words once each.
 - **`AudioPlayer`** — contract in `@pibbo/api` bound to `AUDIO_PLAYER`. Playing a recording stops the one before it; a recording that cannot play never blocks the round, because every word is shown and every picture has a text alternative.
 
 ## Requirements
@@ -30,6 +30,7 @@ Acceptance criteria of `L2-018` (Connect words to pictures):
 2. Given any word in the round, when it is touched, then it is held and its sounds are spoken in turn as in L2-012 ("b", "oa", "t"), never the letters' names, for the child to blend; given no word is held, when a picture is touched, then its word is spoken.
 3. Given all pairs joined, when the round ends, then brief praise naming the theme is spoken and shown ("You read all the by the sea words!") and Next is offered.
 4. Given any pairing, when made, then it needs two touches and no drag; there is no timer and no limit on tries.
+5. Given a new round, when it starts, then the random source chooses the theme "by the sea" or "dress-up box"; given "dress-up box", then "Dress-up box! Read a word, then tap its picture." is spoken and shown, hat, cap, cape and teddy are shown with their pictures, and when all four are joined "You read all the dress-up box words!" is spoken and shown.
 
 ## Diagrams
 
@@ -67,5 +68,5 @@ A touched word sounds out. Its picture joins the pair and speaks the word; anoth
 
 ## Open questions
 
-- Which themes and words the activity covers, how many pairs a round shows (two to four) and in what order themes come are content decisions, not made here. The one theme is the mock's "by the sea" without sunset, which waits for journey 17's two-syllable words.
+- The repository owner chose the themes "by the sea" and "dress-up box" (ADR 0035). Further themes and words, how many pairs a round shows (two to four) and in what order themes come are content decisions, not made here. "By the sea" keeps three words; the mock also draws sunset, which can join as a content change.
 - The recordings are placeholders, like every recording so far.

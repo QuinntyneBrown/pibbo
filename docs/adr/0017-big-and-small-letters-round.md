@@ -1,6 +1,6 @@
 # 0017: Big and small letters: a pair match of letter forms
 
-**Status:** Accepted (journey 12)
+**Status:** Accepted (journey 12); content amended by ADR 0035
 
 ## Context
 

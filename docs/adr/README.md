@@ -36,3 +36,4 @@
 | [0032](0032-offline-after-first-use.md) | Offline after first use: a small service worker of Pibbo's own, bounded to Pibbo's files | Accepted |
 | [0033](0033-publish-to-azure-static-web-apps-from-main.md) | Every commit to main is published to Azure Static Web Apps | Accepted |
 | [0034](0034-build-a-sentence-round.md) | Build a sentence: put the words on a strip, then Check | Accepted |
+| [0035](0035-letter-sets-and-the-dress-up-box-theme.md) | Letter sets M N H R and E F Q T, and the Dress-up box theme | Accepted; amends 0017 and 0023 |
