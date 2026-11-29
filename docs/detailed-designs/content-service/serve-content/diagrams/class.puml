@@ -119,8 +119,8 @@ GetDocumentQuery ..> IPublishedContent : reads through
 GetAssetQuery ..> IPublishedContent : finds the hash through
 GetAssetQuery ..> IBlobStore : opens the bytes
 IPublishedContent ..> IReleaseStore : asks for the current release
-IPublishedContent --> ContentSet : holds per release
-IPublishedContent --> ResolvedDocument : holds per release
+IPublishedContent ..> ContentSet : builds ServedContent from,\nkept in ReleaseCache (2 releases)
+IPublishedContent ..> ResolvedDocument : serves, inside ServedContent
 IPublishedContent ..> ContentResolver : resolves with
 IReleaseStore ..> ReleaseSummary
 IReleaseStore ..> Release

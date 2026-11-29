@@ -57,7 +57,7 @@ Each route below is under `/api/v1/admin`, is described in the OpenAPI document 
 
 ### CORS (`L2-030` #3)
 
-CORS is two named policies, chosen per request path. The names of the two policies in code are `<TO SUPPLY>`.
+CORS is two named policies, chosen per request path by `HardeningServices.UsePibboCors`. In code they are `Frontend` (`HardeningServices.FrontendPolicy`) and `Administration` (`HardeningServices.AdministrationPolicy`). Neither allows credentials.
 
 - **Frontend policy** — for every path outside `/api/v1/admin`. `Cors:FrontendOrigin` may send GET and HEAD and read the answer, as in journey 27.
 - **Administration policy** — for paths under `/api/v1/admin`. `Cors:AdminOrigin` may send GET, PUT, POST and DELETE with the headers `Authorization`, `Content-Type` and `If-Match`. The answer exposes `ETag` (for the next `If-Match`) and `Location` (of a new release) to the site's script.

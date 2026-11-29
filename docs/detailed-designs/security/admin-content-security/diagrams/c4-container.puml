@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Containers — Content administration security
 Person(child, "Child", "Plays rounds")
 Person(staff, "Staff", "content-editor role")
-System_Ext(adminsite, "Administration site", "Cors:AdminOrigin; technology <TO SUPPLY>")
+System_Ext(adminsite, "Administration site", "Cors:AdminOrigin; planned, not built: no technology chosen (ADR 0036)")
 System_Boundary(pibbo, "Pibbo") {
   Container(spa, "pibbo", "Angular, zoneless, standalone", "Every activity screen; on the origin of the API or on Cors:FrontendOrigin")
   Container(api, "Pibbo.Api", "ASP.NET Core, .NET 10", "Public GET content; /api/v1/admin behind the ContentEditor policy")

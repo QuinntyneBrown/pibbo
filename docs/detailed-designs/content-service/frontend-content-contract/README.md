@@ -53,7 +53,7 @@ Each field type maps to one TypeScript type:
 | `map` | `Readonly<Record<string, T>>` |
 | `object` | an object type; a field with `required: false` is optional |
 | `ref` without `embed` | `string`: the key is served as it is |
-| `ref` with `embed` | the entry type; `pick` gives `Pick<Entry, …>`; `keyAs` adds the key as a `string` member |
+| `ref` with `embed` | the entry type; `pick` gives `Pick<Entry, …>`; `require` adds `Required<Pick<Entry, …>>`; `keyAs` adds the key as a `string` member |
 
 The kind `count-the-toys` defines its toys as embedded references to the `things` document:
 
@@ -77,7 +77,7 @@ Each generator takes `--check`. With it, the generator builds the text it would 
 
 ### The bundled content compiles against the served shape (`L2-046` #3)
 
-The content `@pibbo/domain` bundles today is typed with the generated kind types, so `ng build` compiles it against the served shape. A bundled constant that does not fit its kind fails the build with a type error. This holds the frontend's rules to the shape the API serves: when a screen moves to the source, its rules read the same shape they read today. The dependency direction allows it, because `@pibbo/domain` depends on `@pibbo/api`. Which module holds the typed declaration for each kind is `<TO SUPPLY>`.
+No module of `@pibbo/domain` declares a constant with a generated kind type: each keeps the hand-written types of `@pibbo/api` its rules read, such as `Word` and `ActivityCatalogue`, and `ng build` does not compare them with the kinds. The check is a step of `tools/content/parity.mjs`, which `tools/verify/verify.mjs` runs after the frontend build. It writes a temporary `__parity_types.ts` in `frontend/` that holds, for each constant paired with a whole document, `domain.<CONSTANT> satisfies Omit<ContentByKind['<kind>'], 'texts' | …>`, and compiles it with `tsc --noEmit`. `texts` is left out because it holds the lines a screen puts together, which no constant bundles; `skip-count` also leaves out `hopBy` and `countedBy`, which code computes today. A constant that does not fit its kind fails the run with the type error. The temporary files are removed whether the step passes or fails. This holds the frontend's rules to the shape the API serves: when a screen moves to the source, its rules read the same shape they read today.
 
 ### `content-source.ts`, the contract and its token (`L2-046` #2)
 
@@ -102,7 +102,7 @@ A read never throws because a screen cannot show a child an error. Every failure
 
 ### What this feature leaves to later journeys
 
-- **The adapter.** A `ContentSource` implementation in the `pibbo` application, bound to `CONTENT_SOURCE` on the lazy routes that need it, not in `app.config.ts`. It sends GET requests to Pibbo's own origin with no query string and no body, names paths through `contentApiPaths`, checks the content type and the payload against its kind before use, and answers `damaged` for one that fails. It releases what it acquires, such as an `AbortController`, when its owner is destroyed. Its design is `<TO SUPPLY>`.
+- **The adapter.** A `ContentSource` implementation in the `pibbo` application, bound to `CONTENT_SOURCE` on the lazy routes that need it, not in `app.config.ts`. It sends GET requests to Pibbo's own origin with no query string and no body, names paths through `contentApiPaths`, checks the content type and the payload against its kind before use, and answers `damaged` for one that fails. It releases what it acquires, such as an `AbortController`, when its owner is destroyed. The code holds no adapter yet: nothing in `frontend/projects/` implements `ContentSource` or provides `CONTENT_SOURCE`. Its design is written with the journey that builds it.
 - **Moving the screens.** Each screen moves from its bundled constant to the source in its own journey, starting with Home and one activity. The bundled constant is deleted when its screen moves.
 - **Run time or build time.** The repository owner chooses how screens read content (ADR 0036, "Open for the repository owner"). The contract serves either way; this design does not choose.
 
@@ -157,7 +157,7 @@ The child uses Pibbo directly; a grown-up is beside or nearby and is not needed 
 
 ### Components
 
-The two generators each write or check one file of `@pibbo/api`. `content-source.ts` types its reads with `ContentByKind`, and the bundled content in `@pibbo/domain` is typed with the same kind types. In the application, screens inject `CONTENT_SOURCE`; the adapter that implements it is a later journey.
+The two generators each write or check one file of `@pibbo/api`. `content-source.ts` types its reads with `ContentByKind`, and `tools/content/parity.mjs` checks the bundled content in `@pibbo/domain` against the same kind types. In the application, screens inject `CONTENT_SOURCE`; the adapter that implements it is a later journey.
 
 ![C4 component view for the frontend content contract](diagrams/c4-component.png)
 
@@ -169,7 +169,7 @@ The two generators each write or check one file of `@pibbo/api`. `content-source
 
 ### The build generates and checks the two files
 
-`npm run build` runs `generate-client.mjs --check`, then `generate-kinds.mjs --check`, and stops at the first that finds drift, naming the command that regenerates the file. Only then does `ng build` compile, and a bundled constant that does not fit its kind's served shape fails it with a type error.
+`npm run build` runs `generate-client.mjs --check`, then `generate-kinds.mjs --check`, and stops at the first that finds drift, naming the command that regenerates the file. Only then does `ng build` compile. A bundled constant that does not fit its kind's served shape is found later, by the parity step of `tools/verify/verify.mjs`.
 
 ![Sequence for the build generating and checking content-api.ts and content-kinds.ts](diagrams/sequence-build-generates-and-checks.png)
 

@@ -12,7 +12,7 @@ Container_Boundary(apilib, "@pibbo/api (contracts, types and tokens; depends on 
   Component(contentsource, "content-source.ts", "Contract and InjectionToken", "ContentSource and CONTENT_SOURCE; reads answer with content or a refusal code")
 }
 Container_Boundary(domain, "@pibbo/domain") {
-  Component(bundled, "Bundled content", "TypeScript constants and JSON", "Typed with the generated kind types until its screen is moved")
+  Component(bundled, "Bundled content", "TypeScript constants and JSON", "Checked against the generated kind types until its screen is moved")
 }
 Container_Boundary(app, "pibbo application") {
   Component(screens, "Screens", "Angular standalone components", "Home and each activity page; branch on a refusal code")
@@ -25,7 +25,7 @@ Rel(genclient, contentapi, "Writes, or compares with --check")
 Rel(genkinds, kinds, "Reads")
 Rel(genkinds, contentkinds, "Writes, or compares with --check")
 Rel(contentsource, contentkinds, "Types its reads with ContentByKind")
-Rel(bundled, contentkinds, "Is typed with")
+Rel(bundled, contentkinds, "Is type-checked against, by tools/content/parity.mjs")
 Rel(screens, contentsource, "Injects CONTENT_SOURCE; reads manifest, activity, document")
 Rel(adapter, contentsource, "Implements")
 Rel(adapter, contentapi, "Uses contentApiPaths")

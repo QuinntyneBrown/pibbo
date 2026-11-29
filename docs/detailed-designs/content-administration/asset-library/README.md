@@ -47,6 +47,7 @@ The administration routes are under `/api/v1/admin`, behind the `ContentEditor` 
 - **`DraftChange`** — what one write does; this feature uses its assets to save and its asset paths to remove.
 - **`IReleaseStore`**, **`ReleaseAsset(Path, Hash, ContentType, Size)`** — the releases, and one file a release holds.
 - **`ContentSet`**, **`ContentChecker`**, **`ContentProblem`** — the set of documents with the asset paths that exist, the check of that set, and one problem it finds. A path that a document names and the set does not hold is an `asset-missing` problem.
+- **`UsedBy`**, **`DocumentAssets`** — which draft documents name each path, read from each document's own body through its kind's fields.
 - **`TimeProvider`** — the clock that stamps `uploadedAt`.
 
 ### Allowed files (`L2-031` #3)
@@ -78,12 +79,12 @@ Each refusal is problem details, and nothing is written. The codes are the ones 
 When the validator passes, the handler of `UploadAssetCommand` runs these steps:
 
 1. **Sanitise** — an SVG is replaced by what `SvgSanitiser.Sanitise` keeps. Every other type is kept byte for byte.
-2. **Hash** — it hashes the bytes that are kept, not the bytes that were sent. The hash algorithm and its text form are `<TO SUPPLY>`.
+2. **Hash** — it hashes the bytes that are kept, not the bytes that were sent. The hash is SHA-256, written as 64 lowercase hexadecimal digits (`ContentHash.OfBytes`).
 3. **Save the blob** — `IBlobStore.SaveAsync(hash, bytes)`. A hash that is already kept is left as it is.
-4. **Write the library entry** — it follows the shape of every draft change ([Draft content](../draft-content/README.md)): read the draft, build the `ContentSet` it would leave, check it, then `TryWriteAsync` with a `DraftChange` that saves `AssetEntry(Path, Hash, ContentType, Size, By, now)`. When the draft moved since it was read, it reads again and repeats, at most 3 times, then answers 409.
-5. **Answer** — 201 when the library held no entry at the path, 200 when it replaced one, with `{ path, hash, type, size }`.
+4. **Write the library entry** — it writes through `DraftWrites`, as every draft change does ([Draft content](../draft-content/README.md)): read the draft, then `TryWriteAsync` with a `DraftChange` that saves `AssetEntry(Path, Hash, ContentType, Size, By, now)`. It runs no check of the draft, because an upload never takes away what a document names. When the draft moved since it was read, it reads again and repeats, at most 3 times, then answers 409.
+5. **Answer** — 201 with `Location: /api/v1/admin/assets/{folder}/{path}` when the library held no entry at the path, 200 when it replaced one, with `{ path, hash, type, size }`.
 
-An upload adds a path or keeps one, so it takes nothing away that a document names and adds no problem of its own. Whether an upload is refused while the draft holds problems from outside a request (a new rule after a deploy, a lost blob) is `<TO SUPPLY>`, as it is for a save in [Draft content](../draft-content/README.md).
+An upload adds a path or keeps one, so it takes nothing away that a document names and adds no problem of its own. The handler does not check the draft, so an upload is never refused for problems the draft holds from outside a request (a new rule after a deploy, a lost blob). It neither adds them nor clears them; the publish check still finds them.
 
 The blob is saved before the entry. The library therefore never names a hash with no blob. When the entry is not written (409, or a crash), the blob stays with nothing naming it; it is harmless, and a later upload of the same bytes finds it.
 
@@ -112,7 +113,7 @@ A write to `assets` is part of one draft write. It sets `draft_state.Version` to
 
 `FileBlobStore` keeps each blob at `{Content:BlobsRoot}/{hash[..2]}/{hash}`. The first two characters of the hash name a folder, so no folder holds every blob. `SaveAsync` writes the bytes beside that path and moves them into place, so a reader never opens a half-written blob. `Content:BlobsRoot` defaults to a folder `blobs` beside the database file, and is `/data/blobs` in the container image.
 
-No use case deletes a blob. A blob that no release and no library entry names stays on disk. Whether and when such blobs are collected is `<TO SUPPLY>`.
+No use case deletes a blob. A blob that no release and no library entry names stays on disk. Nothing in the code collects such blobs: `IBlobStore` has no member that deletes one, and no job or command removes files under `Content:BlobsRoot`.
 
 ### Serve a published file (`L2-043` #2, #3)
 
@@ -135,13 +136,13 @@ The administration list takes `folder`, `after` and `limit` as a query string. I
 
 ### Read the draft's file (`L2-043` #2)
 
-`GET /api/v1/admin/assets/{folder}/{**path}` sends `GetDraftAssetQuery(Path)`. The handler reads the draft, finds the library's entry at the path and opens its blob. The answer is 200 with the bytes and the entry's `ContentType`, or 404 when the library holds nothing there. Staff hear a new recording here before it is published, and the previews of [Draft content](../draft-content/README.md) name these paths. Whether this answer carries an `ETag` is `<TO SUPPLY>`.
+`GET /api/v1/admin/assets/{folder}/{**path}` sends `GetDraftAssetQuery(Path)`. The handler reads the draft, finds the library's entry at the path and opens its blob. The answer is 200 with the bytes and the entry's `ContentType`, or 404 when the library holds nothing there. Staff hear a new recording here before it is published, and the previews of [Draft content](../draft-content/README.md) name these paths. The answer is made by the same `RespondFile` as the public routes, so it carries `ETag: "<hash>"` of the entry and `Cache-Control: no-cache`, and a matching `If-None-Match` gets 304 with no body.
 
 ### Remove a file (`L2-043` #4)
 
-`DELETE /api/v1/admin/assets/{folder}/{**path}` sends `RemoveAssetCommand`. The handler reads the draft; a path the library does not hold is 404. It builds the `ContentSet` the removal would leave, with every asset path but this one, and checks it with `ContentChecker`. Each document that names the path now has an `asset-missing` problem.
+`DELETE /api/v1/admin/assets/{folder}/{**path}` sends `RemoveAssetCommand`. The handler reads the draft; a path the library does not hold is 404. It finds the documents whose own body names the path with `UsedBy.Of`, as the list does; it does not run `ContentChecker`.
 
-- **Named** — the answer is 409 problem details with the extension `usedBy`: the distinct documents of those problems, in id order. The library keeps the file.
+- **Named** — the answer is 409 problem details titled "Documents still use it. Change them first.", with the extension `usedBy`: the distinct ids of those documents, in id order. The library keeps the file.
 - **Not named** — `TryWriteAsync` writes a `DraftChange` that removes the path, with the same retry as an upload, and the answer is 204.
 
 Removing a path removes the library's entry only. The blob stays, because a release may name its hash.
@@ -158,14 +159,14 @@ Removing a path removes the library's entry only. The blob stays, because a rele
 
 `GET /api/v1/admin/assets` sends `ListAssetsQuery(Folder, After, Limit)`. It reads the draft and returns one page of the library in ordinal order of path. Each item is `{ path, type, size, hash, uploadedBy, uploadedAt, usedBy }`.
 
-- **`folder`** — keeps only the paths in that folder. Whether it names only the top folder (`pictures`, `recordings`) or any folder below it, such as `pictures/count`, is `<TO SUPPLY>`.
+- **`folder`** — keeps only the paths in that folder. It names a top folder (`pictures`, `recordings`) or any folder below one, such as `pictures/count`, and keeps the paths that start with `/{folder}/`. A folder that does not make a well-formed path is 400 problem details; with no `folder`, every path is listed.
 - **`after`** — the page starts after this path. It is absent for the first page.
 - **`limit`** — 1 to 200, 100 when absent. A value outside that range is 400 problem details.
 - **`next`** — the value to send as `after` for the following page, or null on the last page.
 
 A page keyed by path, not by position, stays correct while staff upload or remove files between two pages.
 
-`usedBy` holds the ids of the draft documents that name the path in a `picture` or `recording` field, in id order. They are found by reading each document through its kind's field definitions, as `ContentChecker` and `ContentResolver` do, never by matching text. The member that finds them is `<TO SUPPLY>`. A file with an empty `usedBy` can be removed; a file in the library that no document names is not part of the next release.
+`usedBy` holds the ids of the draft documents that name the path in a `picture` or `recording` field, in id order. They are found by reading each document through its kind's field definitions, as `ContentChecker` and `ContentResolver` do, never by matching text. `UsedBy.Of(kinds, draft)` in `Pibbo.Application/Assets/LibraryQueries.cs` finds them: for each draft document it calls `DocumentAssets.Of(kind, body)`, which walks the document's own body with its kind's fields and does not follow references. A file with an empty `usedBy` can be removed; a file in the library that no document names is not part of the next release.
 
 ### What an administration site can build on it
 
@@ -218,7 +219,7 @@ Staff upload, list and remove files through an administration site that calls Pi
 
 ### Components
 
-The upload and removal read the draft through `IDraftStore` and write with `TryWriteAsync`; the upload checks the file with `MediaType`, `AssetPath` and `SvgSanitiser` and saves its blob first. The removal asks `ContentChecker` which documents would lose the file. The public `GetAssetQuery` reads the current release through `IPublishedContent`, never the library.
+The upload and removal read the draft through `IDraftStore` and write with `TryWriteAsync`; the upload checks the file with `MediaType`, `AssetPath` and `SvgSanitiser` and saves its blob first. The removal asks `UsedBy.Of`, which reads each document through `DocumentAssets`, which documents name the file. The public `GetAssetQuery` reads the current release through `IPublishedContent`, never the library.
 
 ![C4 component view for the asset library](diagrams/c4-component.png)
 

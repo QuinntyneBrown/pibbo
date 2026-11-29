@@ -32,30 +32,30 @@ alt no release K
   handler --> api : NotFound
   api --> site : 404 problem details
 else release K exists
-  loop at most 3 times, while the draft changed under the write
-    handler -> drafts : ReadAsync
-    drafts -> db : Read draft_state, draft_documents, assets
-    db --> drafts : Rows at Version V
-    drafts --> handler : Draft
-    handler -> handler : Build DraftChange: K's documents, saved by By now;\none AssetEntry per ReleaseAsset with K's hash, uploaded by By now;\nReplaceAllDocuments and ReplaceAllAssets
-    handler -> checker : Check(the ContentSet the change would leave)
-    checker --> handler : Problems
-    alt any problem (the kinds changed since K)
-      handler --> api : Problems; the draft is unchanged
-      api --> site : Problems (status code <TO SUPPLY>)
-    else passes
+  handler -> checker : Check(ContentSet of K's documents and paths)
+  checker --> handler : Problems
+  alt any problem (the kinds changed since K)
+    handler --> api : Conflict with problems; the draft is not read or written
+    api --> site : 409 validation problem details with each problem
+  else passes
+    loop at most 3 times, while the draft changed under the write
+      handler -> drafts : ReadAsync
+      drafts -> db : Read draft_state, draft_documents, assets
+      db --> drafts : Rows at Version V
+      drafts --> handler : Draft
+      handler -> handler : Build DraftChange: K's documents, saved by By now;\none AssetEntry per ReleaseAsset with K's hash, uploaded by By now;\nReplaceAllDocuments; library entries K does not name are kept
       handler -> drafts : TryWriteAsync(draft, change)
       drafts -> db : One SaveChangesAsync, guarded by draft_state.Version = V
       db --> drafts : Committed, or Version changed
       drafts --> handler : true or false
     end
-  end
-  alt written
-    handler --> api : Restored: counts of documents and files
-    api --> site : 200 { documents, assets } [L2-042 #5]
-  else false 3 times
-    handler --> api : Conflict
-    api --> site : 409
+    alt written
+      handler --> api : Restored: counts of documents and files
+      api --> site : 200 { documents, assets } [L2-042 #5]
+    else false 3 times
+      handler --> api : Conflict
+      api --> site : 409
+    end
   end
 end
 note over releases, db : No row of releases, release_documents or release_assets\nis changed; nothing is published [L2-042 #2]

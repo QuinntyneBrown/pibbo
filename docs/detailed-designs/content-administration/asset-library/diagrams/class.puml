@@ -122,7 +122,6 @@ UploadAssetCommand ..> SvgSanitiser : sanitises an SVG
 UploadAssetCommand ..> IBlobStore : SaveAsync(hash, bytes)
 UploadAssetCommand ..> IDraftStore : saves an AssetEntry
 RemoveAssetCommand ..> IDraftStore : removes a path
-RemoveAssetCommand ..> ContentChecker : finds usedBy
 ListAssetsQuery ..> IDraftStore : reads the library
 GetDraftAssetQuery ..> IDraftStore : finds the hash
 GetDraftAssetQuery ..> IBlobStore : opens the bytes

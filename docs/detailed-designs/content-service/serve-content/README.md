@@ -34,7 +34,8 @@ The manifest lists `activities` in catalogue order, `documents` in id order and 
 
 - **Content endpoints** — minimal-API routes in `Pibbo.Api`. Each sends one MediatR request and maps the result to a contract record or to problem details. The `Respond` helper sets `ETag` and `Cache-Control: no-cache` and answers 304 when `If-None-Match` matches.
 - **`GetManifestQuery`, `GetActivityQuery(Id)`, `GetLessonQuery(Id)`, `GetDocumentQuery(Id)`, `GetAssetQuery(Path)`** — one MediatR request per use case, in `Pibbo.Application`. A FluentValidation validator in the MediatR pipeline checks an id (`ContentId`) before the handler runs, so a malformed id reaches no handler and no store. A handler answers with a result, not an exception: found with its ETag, not found, or unavailable.
-- **`IPublishedContent`** — application service through which the five queries read the current release. Its members are `<TO SUPPLY>`.
+- **`IPublishedContent`** — application service through which the five queries read the current release. It has one member, `CurrentAsync`, which returns the newest release as `ServedContent`, or null when there is no release or the kinds cannot be read. `PublishedContent` implements it over `IReleaseStore`, `ContentModel` and `ReleaseCache`.
+- **`ServedContent`** — one release made ready to serve by `ContentServing.Build`: the `ServedManifest`, and each `ServedDocument`, `ServedActivity`, `ServedLesson` and `ServedAsset`, looked up by id or path.
 - **`IReleaseStore`** — port over the releases. `CurrentAsync` returns the newest release's `ReleaseSummary`, or null; `ReadAsync(number)` returns one `Release`. `EfReleaseStore` implements it over the tables `releases`, `release_documents` and `release_assets` of `ContentDbContext`.
 - **`ReleaseSummary`, `Release`, `ReleaseAsset`** — a release's number, ETag, who published it, when and their note; its documents; and each file's `Path`, `Hash`, `ContentType` and `Size`.
 - **`ContentDocument`** — id, kind and body. Its `ETag` is strong: the first 32 hexadecimal digits of SHA-256 over `CanonicalJson.Write(kind, body)`. `CanonicalJson` writes object keys in ordinal order with no insignificant white space, so equal bodies have equal ETags.
@@ -82,7 +83,7 @@ The document holds `"toys": ["teddy", "duck", "ball"]`, and the `things` documen
 
 `IPublishedContent` asks `IReleaseStore.CurrentAsync` on every request. The call is cheap and returns the newest `ReleaseSummary`, so a new release is served at once, without a restart, and on every instance.
 
-`IPublishedContent` holds the release's `ContentSet` and its resolved documents in an in-memory cache keyed by release number. For a number it does not hold, it reads the release with `ReadAsync(number)`, builds the `ContentSet` and resolves documents with `ContentResolver`, once per release number. A release is fixed, so what is held under a number is never refreshed. The cache is bounded; the number of releases it holds is `<TO SUPPLY>`.
+`PublishedContent` holds each release's `ServedContent` in `ReleaseCache`, an in-memory cache keyed by release number. For a number it does not hold, it reads the release with `ReadAsync(number)`, builds the `ContentSet` and passes it to `ContentServing.Build`, which resolves every document with `ContentResolver` and tags every answer. One release is built at a time, so a burst of first requests builds it once. A release is fixed, so what is held under a number is never refreshed. `ReleaseCache` holds at most 2 releases (`ReleaseCache.Capacity`): the current release and the one before it, which requests already under way may still read. Adding a third removes the lowest number.
 
 With no release, each JSON endpoint answers 503. `ContentSeeder` seeds an empty store before the first read (`SeedContentCommand`) and publishes the reviewed pack as release 1 (`L2-042` #8). A store therefore has no release only when it is empty and the pack failed its check.
 
@@ -103,13 +104,11 @@ With no release, each JSON endpoint answers 503. `ContentSeeder` seeds an empty 
 `node tools/verify/verify.mjs` runs each check in order and stops at the first step that exits non-zero. The parity check is one of its steps. It compares two sides:
 
 - **Bundled side** — the content `@pibbo/domain` exports, and each file under `pictures/` and `recordings/` in `frontend/projects/pibbo/public`.
-- **Served side** — the reviewed pack in `backend/content/pack/`, checked and published as release 1 into an empty store, as seeding does. The step reads it in the public shape: each activity as `GET /api/v1/activities/{id}` serves it, and the `catalogue`, `lessons` and `check-game` documents.
+- **Served side** — the documents in `backend/content/pack/documents/`, read with the kinds in `backend/content/kinds/`. The step resolves each document itself, filling in each embedded reference with `keyAs` and `pick` as `ContentResolver` does; it starts no API and no store.
 
-The step compares each activity, the catalogue, the lessons and the check game field by field. An activity is served with its references filled in, in the shape the frontend's rules read, so the two sides compare directly. A difference fails the run and names the document and the field (`L2-045` #1).
+The step is `tools/content/parity.mjs`, run by `tools/verify/verify.mjs` as its `content parity` step, after the frontend build. It bundles the constants `@pibbo/domain` exports with esbuild and pairs each with a document of the pack: each activity, the catalogue, the lessons and the check game. It compares each pair field by field. A field the document holds and the constant does not, such as the lines under `texts`, is not compared. A difference fails the run and names the document, the constant and the field (`L2-045` #1). The step also type-checks each whole constant with `tsc` against its kind's generated type in `ContentByKind`, less `texts`, and a constant that does not fit fails the run.
 
-The step also checks that each bundled picture and recording is in the release's assets under the same path (`L2-045` #2). Seeding takes into the release only the files the pack's documents name, so a bundled file that no document names fails the check.
-
-The name of the step's script, and whether it reads the served side from a running `Pibbo.Api` or from an acceptance test over the reviewed pack, are `<TO SUPPLY>`.
+That each bundled picture and recording is in the release under the same path (`L2-045` #2) is checked by the acceptance test `ReviewedContentPackTests`, which seeds the reviewed pack into an empty store, reads the manifest over HTTP and looks for each file under `pictures/` and `recordings/` in `frontend/projects/pibbo/public`. Seeding takes into the release only the files the pack's documents name, so a bundled file that no document names fails the test. It runs in the `backend acceptance tests` step of `tools/verify/verify.mjs`.
 
 ## Requirements
 
@@ -139,7 +138,7 @@ Acceptance criteria of `L2-045` (Bundled content matches published content):
 
 ## Diagrams
 
-The client in the sequence diagrams stands for any caller typed by the generated `content-api.ts`: the frontend once a screen is moved, and the acceptance tests and the parity check until then.
+The client in the sequence diagrams stands for any caller typed by the generated `content-api.ts`: the frontend once a screen is moved, and the acceptance tests until then.
 
 ### System context
 
@@ -149,7 +148,7 @@ The child uses Pibbo directly; a grown-up is beside or nearby and is not needed 
 
 ### Containers
 
-`Pibbo.Api` serves the newest release from the content store and the blob store, and reads the kinds once at start. The `pibbo` application bundles its content until its screens are moved, and `tools/verify` compares the bundled content with what is served from the reviewed pack.
+`Pibbo.Api` serves the newest release from the content store and the blob store, and reads the kinds once at start. The `pibbo` application bundles its content until its screens are moved, and `tools/content/parity.mjs`, run by `tools/verify`, compares the bundled content with the reviewed pack resolved as it is served.
 
 ![C4 container view for serve versioned content](diagrams/c4-container.png)
 
@@ -161,7 +160,7 @@ The content endpoints send one request per call. The five queries read the curre
 
 ### Class structure
 
-The queries depend on `IPublishedContent`, which holds a `ContentSet` and `ResolvedDocument`s per release number. `EfReleaseStore` and `FileBlobStore` implement the two ports; the diagram shows only the members of each port that this feature calls.
+The queries depend on `IPublishedContent`, whose `PublishedContent` holds the `ServedContent` of at most 2 release numbers in `ReleaseCache`. `EfReleaseStore` and `FileBlobStore` implement the two ports; the diagram shows only the members of each port that this feature calls.
 
 ![Class diagram for serve versioned content](diagrams/class.png)
 

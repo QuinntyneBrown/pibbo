@@ -48,15 +48,10 @@ else equal
     genkinds --> build : Exit 0
     build -> ng : ng build pibbo
     ng -> files : Compile @pibbo/api
-    ng -> ng : Compile the bundled content of @pibbo/domain,\ntyped with the generated kind types [L2-046 #3]
-    alt the bundled content does not fit its kind's served shape
-      ng --> build : Type error
-      build --> actor : Build fails
-    else it fits
-      ng --> build : Built; budgets met
-      build -> build : node tools/service-worker/write-service-worker.mjs
-      build --> actor : Build passes
-    end
+    ng --> build : Built; budgets met
+    build -> build : node tools/service-worker/write-service-worker.mjs
+    build --> actor : Build passes
+    note over actor, build : verify.mjs then runs tools/content/parity.mjs: each bundled constant\nmust satisfy its kind's generated type (tsc) and equal the pack [L2-045 #1, L2-046 #3]
   end
 end
 @enduml

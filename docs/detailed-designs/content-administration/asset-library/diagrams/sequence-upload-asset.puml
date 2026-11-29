@@ -15,7 +15,6 @@ end box
 box "Backend — Pibbo Application and Domain" #ECFDF3
   participant "UploadAssetCommand\nvalidator and handler" as handler
   participant "MediaType and\nSvgSanitiser" as media
-  participant "ContentChecker" as checker
 end box
 box "Backend — Pibbo Infrastructure" #FFF4E5
   participant "FileBlobStore\n(IBlobStore)" as blobs
@@ -57,9 +56,6 @@ else an allowed file
     store -> db : Read draft_state, draft_documents, assets
     db --> store : Rows
     store --> handler : Draft (Version v, Documents, Assets)
-    handler -> handler : Build the ContentSet with Path among its assets
-    handler -> checker : Check(set)
-    checker --> handler : No problem the upload added:\nit adds a path or keeps one
     handler -> store : TryWriteAsync(read, DraftChange: save AssetEntry(Path, Hash,\nContentType, Size, UploadedBy = By, UploadedAt from TimeProvider))
     store -> db : One SaveChangesAsync: upsert the assets row;\nset draft_state.Version = v + 1 where it is still v
     alt the version was still v
