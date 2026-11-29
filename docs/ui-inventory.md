@@ -164,7 +164,7 @@ Frame `3hcKaPmwMhuDctdU1Dz5XN`. Counting.
 - [ ] Answer bar with Check (Chunky)
 
 ### Components
-- [ ] Rug (sky-soft area) with toys scattered at fixed spots
+- [x] Rug (sky-soft area) with toys scattered at fixed spots
 - [ ] Toy button: teddy, duck or ball picture (Picture)
 - [x] Counted toy: dimmed picture with a numbered badge (1, 2, 3…) that pops in
 - [ ] Counted toy is disabled (one touch, one number)
@@ -176,7 +176,7 @@ Frame `3hcKaPmwMhuDctdU1Dz5XN`. Counting.
 - [ ] Total 3 to 10, counted 0 to total
 - [ ] Counting in progress / all counted (choices shown)
 - [ ] Correct: "Yes! 7 toys." with Next
-- [ ] Try again: "Hmm, let’s count them again." resets the count
+- [x] Try again: "Hmm, let’s count them again." resets the count
 
 ## Count and Write to 20
 
