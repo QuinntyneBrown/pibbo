@@ -7,7 +7,7 @@ const HOME = ['/recordings/home/count.wav', '/recordings/home/count-the-toys.wav
 const TAP_EACH = '/recordings/count/tap-each-toy.wav';
 const HOW_MANY = '/recordings/count/how-many.wav';
 const YES = '/recordings/count/yes.wav';
-const TOGETHER = '/recordings/count/count-together.wav';
+const AGAIN = '/recordings/count/count-again.wav';
 const THERE_ARE = '/recordings/count/there-are.wav';
 const number = (n: number) => `/recordings/numbers/${n}.wav`;
 
@@ -290,7 +290,7 @@ test.describe('Count the toys: praise', () => {
 });
 
 test.describe('Count the toys: a wrong answer is a chance to try again', () => {
-  test('Given numerals offered, when the child chooses a wrong one and touches Check, then nothing is taken away, Pibbo counts the toys again aloud and the child chooses again', async ({
+  test('Given numerals offered, when the child chooses a wrong one and touches Check, then Pibbo says "Hmm, let’s count them again." and the count starts afresh, with nothing else taken away', async ({
     page,
     spoken,
   }) => {
@@ -301,16 +301,42 @@ test.describe('Count the toys: a wrong answer is a chance to try again', () => {
 
     await count.answer(n + 1);
 
-    await expect(count.message).toHaveText('Let’s count them together.');
-    await expect(count.counted).toHaveCount(n);
-    await expect(count.numeral(n)).toBeEnabled();
-    const recount = Array.from({ length: n }, (_, i) => number(i + 1));
-    expect((await spoken.recordings()).slice(before)).toEqual([
-      number(n + 1),
-      TOGETHER,
-      ...recount,
-      HOW_MANY,
-    ]);
+    await expect(count.message).toHaveText('Hmm, let’s count them again.');
+    await expect(count.puzzled).toBeVisible();
+    await expect(count.counted).toHaveCount(0);
+    await expect(count.tally).toHaveText('0');
+    await expect(count.numerals).toHaveCount(0);
+    await expect(count.toy(0)).toBeEnabled();
+    await expect(count.toy(0)).toHaveAttribute('aria-label', /^Count this /);
+    await expect(count.instruction).toHaveText('Tap each toy once to count it.');
+    await expect(count.action).toBeDisabled();
+    await expect(count.progress).toHaveAttribute('aria-valuenow', '0');
+    expect((await spoken.recordings()).slice(before)).toEqual([number(n + 1), AGAIN]);
+  });
+
+  test('Given the count has started afresh, when the child counts every toy again, then "How many?" is asked and the numerals are offered with none chosen, and the right one ends the round', async ({
+    page,
+    spoken,
+  }) => {
+    const count = new CountTheToysPage(page);
+    await count.openFromHome();
+    const n = await count.countAll();
+    await count.answer(n + 1);
+    await expect(count.counted).toHaveCount(0);
+
+    await count.touch(count.toy(0));
+    await expect(count.badge(0)).toHaveText('1');
+    await expect(count.message).toHaveText('Hmm, let’s count them again.');
+    for (let i = 1; i < n; i++) await count.touch(count.toy(i));
+
+    await expect(count.instruction).toHaveText('How many toys are there?');
+    await expect(count.numerals).toHaveCount(3);
+    for (const numeral of await count.numerals.all()) {
+      await expect(numeral).toHaveAttribute('aria-pressed', 'false');
+    }
+    await expect(count.message).toHaveCount(0);
+    await expect(count.action).toBeDisabled();
+    expect((await spoken.recordings()).slice(-2)).toEqual([number(n), HOW_MANY]);
 
     await count.answer(n);
     await expect(count.message).toHaveText(`Yes! ${n} toys.`);
@@ -324,7 +350,11 @@ test.describe('Count the toys: a wrong answer is a chance to try again', () => {
     await count.openFromHome();
     const n = await count.countAll();
 
-    for (let i = 0; i < 3; i++) await count.answer(n - 1);
+    await count.answer(n - 1);
+    await count.countAll();
+    await count.answer(n - 1);
+    await count.countAll();
+    await count.answer(n - 1);
 
     await expect(count.message).toHaveText(`There are ${n} toys.`);
     await expect(count.numeral(n)).toHaveClass(/numeral--answer/);
@@ -352,7 +382,10 @@ test.describe('Count the toys: with the sound off', () => {
     await expect(count.badge(n - 1)).toHaveText(String(n));
     await expect(count.instruction).toHaveText('How many toys are there?');
     await count.answer(n + 1);
-    await expect(count.message).toHaveText('Let’s count them together.');
+    await expect(count.message).toHaveText('Hmm, let’s count them again.');
+    await expect(count.counted).toHaveCount(0);
+    await count.countAll();
+    await expect(count.instruction).toHaveText('How many toys are there?');
     await count.answer(n);
 
     await expect(count.message).toHaveText(`Yes! ${n} toys.`);

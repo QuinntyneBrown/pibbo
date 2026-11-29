@@ -1,7 +1,6 @@
 import type { RandomSource } from '@pibbo/api';
 import {
   checkAnswer,
-  recountDone,
   chooseNumeral,
   countedSoFar,
   numeralChoices,
@@ -188,26 +187,43 @@ describe('checkAnswer', () => {
     expect(round.phase).toBe('right');
   });
 
-  it('keeps every count on a wrong numeral and has Pibbo count again', () => {
+  it('starts the count afresh on a wrong numeral, keeping the things and the wrong answer', () => {
     const before = choose(counted(), 6);
     const { round, outcome } = checkAnswer(before);
     expect(outcome).toBe('hint');
-    expect(round.phase).toBe('recounting');
-    expect(round.countedAs).toEqual(before.countedAs);
+    expect(round.phase).toBe('counting');
+    expect(round.countedAs).toEqual([null, null, null, null, null]);
+    expect(round.things).toEqual(before.things);
+    expect(round.choices).toEqual([]);
     expect(round.chosen).toBeNull();
-    expect(recountDone(round).phase).toBe('choosing');
+    expect(round.wrong).toBe(1);
   });
 
-  it('models the answer on the third wrong numeral', () => {
+  it('counts afresh from one after a wrong numeral, and offers the numerals again with none chosen', () => {
+    let round = checkAnswer(choose(counted(), 6)).round;
+    const first = touchThing(round, 3);
+    expect(first.spoken).toBe(1);
+    round = first.round;
+    for (const i of [0, 1, 2, 4]) round = touchThing(round, i).round;
+    expect(round.phase).toBe('choosing');
+    expect(round.choices).toEqual([4, 5, 6]);
+    expect(round.chosen).toBeNull();
+  });
+
+  it('models the answer on the third wrong numeral, the things counted', () => {
     let round = counted();
     const outcomes = [];
     for (let i = 0; i < 3; i++) {
+      if (round.phase === 'counting') {
+        for (let t = 0; t < round.things.length; t++) round = touchThing(round, t).round;
+      }
       const result = checkAnswer(choose(round, 4));
       outcomes.push(result.outcome);
-      round = recountDone(result.round);
+      round = result.round;
     }
     expect(outcomes).toEqual(['hint', 'hint', 'model']);
     expect(round.phase).toBe('modelled');
     expect(round.wrong).toBe(3);
+    expect(round.countedAs).toEqual([1, 2, 3, 4, 5]);
   });
 });

@@ -23,7 +23,6 @@ import {
   COUNT_THE_TOYS,
   countedSoFar,
   numberRecording,
-  recountDone,
   startRound,
   touchThing,
   contentAssets,
@@ -58,8 +57,6 @@ export class CountTheToys {
   /** Rounds finished in this play. */
   protected readonly done = signal(0);
   protected readonly praising = signal(false);
-  /** The thing Pibbo lights while it counts again. */
-  protected readonly lit = signal<number | null>(null);
   /** The thing counted by the latest touch, whose badge pops in; none once the tab rests. */
   protected readonly fresh = signal<number | null>(null);
   private endPraise: (() => void) | null = null;
@@ -83,12 +80,13 @@ export class CountTheToys {
           return { kind: 'right', message: `Yes! ${round.answer} toys.`, ready: true };
         case 'modelled':
           return { kind: 'model', message: `There are ${round.answer} toys.`, ready: true };
-        case 'recounting':
-          return { kind: 'hint', message: COUNT_THE_TOYS.hint.text, ready: false };
-        default:
+        case 'counting':
+          // After a wrong answer the line stays while the child counts again (ADR 0038).
           return round.wrong > 0
-            ? { kind: 'hint', message: COUNT_THE_TOYS.hint.text, ready: round.chosen !== null }
-            : { kind: 'check', message: '', ready: round.chosen !== null };
+            ? { kind: 'hint', message: COUNT_THE_TOYS.retry.text, ready: false }
+            : { kind: 'check', message: '', ready: false };
+        default:
+          return { kind: 'check', message: '', ready: round.chosen !== null };
       }
     },
   );
@@ -146,7 +144,7 @@ export class CountTheToys {
     if (outcome === null) return;
     this.round.set(round);
     if (outcome === 'right') this.praise();
-    else if (outcome === 'hint') void this.countAgain();
+    else if (outcome === 'hint') this.countAgain();
     else
       void this.audio.play(COUNT_THE_TOYS.model.recording).then((played) => {
         if (played !== 'stopped' && this.round() === round) {
@@ -156,23 +154,12 @@ export class CountTheToys {
   }
 
   /**
-   * The hint (L2-002 #2): Pibbo counts the toys again aloud, lighting each in turn, in the
-   * order they were counted; nothing is cleared. Any newer sound ends it, and then the
-   * child chooses again.
+   * A wrong answer is a fresh try (L2-002 #2, ADR 0038): the rules have cleared the count, and
+   * Pibbo says "Hmm, let's count them again." while the child counts each toy again.
    */
-  private async countAgain(): Promise<void> {
-    const round = this.round();
-    const order = round.countedAs.map((n, i) => ({ n: n ?? 0, i })).sort((a, b) => a.n - b.n);
-    let outcome = await this.audio.play(COUNT_THE_TOYS.hint.recording);
-    for (const { n, i } of order) {
-      if (outcome === 'stopped' || this.round() !== round) break;
-      this.lit.set(i);
-      outcome = await this.audio.play(numberRecording(n));
-    }
-    this.lit.set(null);
-    if (this.round() !== round) return;
-    this.round.set(recountDone(round));
-    if (outcome !== 'stopped') void this.audio.play(COUNT_THE_TOYS.howMany.recording);
+  private countAgain(): void {
+    this.fresh.set(null);
+    void this.audio.play(COUNT_THE_TOYS.retry.recording);
   }
 
   /** Brief praise that never blocks Next: it ends itself after at most 1.5 s. */
@@ -191,7 +178,6 @@ export class CountTheToys {
 
   private next(): void {
     this.stopPraise();
-    this.lit.set(null);
     this.fresh.set(null);
     const done = this.done() + 1;
     if (done >= COUNT_THE_TOYS.roundsPerPlay) {

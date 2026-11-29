@@ -16,8 +16,6 @@ import { Tap } from '../tap/tap';
 export class CountSet {
   readonly things = input.required<readonly Thing[]>();
   readonly countedAs = input.required<readonly (number | null)[]>();
-  /** The thing Pibbo is pointing at while it counts again, if any. */
-  readonly lit = input<number | null>(null);
   /** The thing counted by the latest touch: its badge pops in once (`rug__badge--new`). */
   readonly fresh = input<number | null>(null);
 

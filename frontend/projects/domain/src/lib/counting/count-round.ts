@@ -39,10 +39,10 @@ export interface CountContent {
 }
 
 /**
- * Where a round is: the child counts, then chooses a numeral; a wrong answer has Pibbo count
- * again (`recounting`) before the child chooses again; the round ends `right` or `modelled`.
+ * Where a round is: the child counts, then chooses a numeral; a wrong answer starts the count
+ * afresh (`counting` again); the round ends `right` or `modelled`.
  */
-export type CountPhase = 'counting' | 'choosing' | 'recounting' | 'right' | 'modelled';
+export type CountPhase = 'counting' | 'choosing' | 'right' | 'modelled';
 
 /** One Count round. Immutable: every rule returns a new value. */
 export interface CountRound {
@@ -144,21 +144,29 @@ export interface CheckResult {
 }
 
 /**
- * Check the chosen numeral (L2-002, L2-026). Right ends the round; a wrong answer keeps
- * every count and has Pibbo count again (`recounting`); the third wrong one is modelled.
+ * Check the chosen numeral (L2-002, L2-026). Right ends the round. A wrong answer starts the
+ * count afresh (ADR 0038): every count is cleared and the numerals go until the child has
+ * counted every thing again; the same things stay and the wrong answers are kept. The third
+ * wrong one is modelled, with the things still counted.
  */
 export function checkAnswer(round: CountRound): CheckResult {
   if (round.phase !== 'choosing' || round.chosen === null) return { round, outcome: null };
   const outcome = answerOutcome(round.wrong, round.chosen === round.answer);
   if (outcome === 'right') return { round: { ...round, phase: 'right' }, outcome };
   const wrong = round.wrong + 1;
-  const phase = outcome === 'model' ? 'modelled' : 'recounting';
-  return { round: { ...round, phase, wrong, chosen: null }, outcome };
-}
-
-/** Pibbo has counted again; the child chooses again. */
-export function recountDone(round: CountRound): CountRound {
-  return round.phase === 'recounting' ? { ...round, phase: 'choosing' } : round;
+  if (outcome === 'model')
+    return { round: { ...round, phase: 'modelled', wrong, chosen: null }, outcome };
+  return {
+    round: {
+      ...round,
+      phase: 'counting',
+      wrong,
+      countedAs: round.things.map(() => null),
+      choices: [],
+      chosen: null,
+    },
+    outcome,
+  };
 }
 
 /** The child chooses a numeral, which is spoken. Only while choosing, and only one offered. */
