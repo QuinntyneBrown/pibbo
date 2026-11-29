@@ -1,0 +1,39 @@
+<form class="name-field" (submit)="save($event)">
+  <label class="name-field__label" for="child-name">Name</label>
+  <input
+    class="name-field__input"
+    id="child-name"
+    name="name"
+    type="text"
+    maxlength="20"
+    autocomplete="off"
+    autocapitalize="words"
+    spellcheck="false"
+    enterkeyhint="done"
+    aria-describedby="name-rule"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [value]="name() ?? ''"
+    (input)="edited.emit()"
+  />
+  @if (invalid()) {
+    <p class="name-field__rule name-field__rule--invalid" id="name-rule">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6M12 16.5v.5" />
+      </svg>
+      Use letters only, up to 20. Spaces, hyphens and apostrophes are fine.
+    </p>
+  } @else {
+    <p class="name-field__rule" id="name-rule">
+      Up to 20 letters. Spaces, hyphens and apostrophes are fine.
+    </p>
+  }
+  <div class="name-field__actions">
+    <button type="submit" class="chunky chunky--ink name-field__save">Save name</button>
+    @if (name()) {
+      <button type="button" class="chunky chunky--white name-field__clear" (pbTap)="cleared.emit()">
+        Clear name
+      </button>
+    }
+  </div>
+</form>

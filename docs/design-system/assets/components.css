@@ -148,6 +148,11 @@ img { display: block; max-width: 100%; }
 .pill--stars { padding: var(--space-1-5) var(--space-3); background: var(--color-reward-soft); }
 .pill--child { padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1); background: var(--color-surface); box-shadow: var(--shadow-1); }
 .pill__initial { display: inline-flex; align-items: center; justify-content: center; width: var(--size-8); height: var(--size-8); border-radius: var(--radius-full); background: var(--color-success-soft); color: var(--color-success-strong); }
+/* With a name set (L2-041): the child pill under the top bar, then the row as before. */
+.home__me + .home__row { padding-top: var(--space-6); }
+.home__me { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--layout-margin) 0; }
+.pill--child { max-width: 100%; min-width: 0; font-family: var(--font-read); overflow-wrap: anywhere; }
+.pill--child .pill__initial { flex: none; }
 .home__hero { display: grid; gap: var(--space-4); padding: var(--space-6) var(--layout-margin) 0; }
 @media (min-width: 48rem) { .home__hero { grid-template-columns: 1.7fr 1fr; } }
 
@@ -369,6 +374,15 @@ img { display: block; max-width: 100%; }
 .player__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .player__name { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); }
 .player__adds { color: var(--color-fg-muted); }
+/* With a name set (L2-041): the star's player shows it after the star; "adds 3" wraps under it
+   in a narrow panel (on a phone on its side, where there is no second line, it is left to the sum
+   and a screen reader), and a name too long for the panel's width ends in an ellipsis, so the round still fits with nothing to
+   scroll, and the whole name is still read out to a screen reader. */
+.players:has(.player__name--named) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.player:has(.player__name--named) { min-width: 0; }
+.player__name--named { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.player__name--named .turn, .player__name--named .player__adds { flex: none; }
+.player__who { min-width: 0; max-width: 100%; overflow: hidden; font-family: var(--font-read); font-weight: var(--font-weight-bold); text-overflow: ellipsis; }
 .player__buttons { display: flex; gap: var(--space-2); }
 .round-btn { display: flex; width: var(--size-7); height: var(--size-7); align-items: center; justify-content: center; border: 0; border-radius: var(--radius-full); background: var(--color-surface); }
 .round-btn:disabled { opacity: 0.4; }
@@ -568,7 +582,7 @@ img { display: block; max-width: 100%; }
 .results { min-height: 100vh; }
 .results__hero { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--layout-margin); background: var(--color-reward); color: var(--color-on-reward); }
 .results__copy { min-width: 0; flex: 1 1 12rem; }
-.results__title { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); }
+.results__title { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); overflow-wrap: anywhere; }
 @media (min-width: 40rem) { .results__title { font-size: var(--font-size-4xl); } }
 .results__actions { display: flex; flex: none; flex-wrap: wrap; gap: var(--gap-targets); margin-left: auto; }
 /* The next game, spoken and shown under the title: the lead, then the game's name (L2-040). */
@@ -782,6 +796,15 @@ img { display: block; max-width: 100%; }
 .grown-up__heading { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); }
 .grown-up__text { max-width: 40rem; font-size: var(--font-size-lg); line-height: var(--line-height-snug, 1.5); }
 .grown-up__status { display: flex; min-height: var(--space-7); align-items: center; gap: var(--space-2); color: var(--color-success-fg); font-weight: var(--font-weight-semibold); }
+/* The child's name (L2-041, ADR 0041): a grown-up's text field, a rule under it, Save and Clear. */
+.name-field { display: grid; justify-items: start; gap: var(--space-2); width: 100%; max-width: 28rem; }
+.name-field__label { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+.name-field__input { width: 100%; min-height: 3rem; padding: 0 var(--space-4); border: 2px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-fg); font-family: var(--font-read); font-size: var(--font-size-xl); }
+.name-field__input:focus-visible { outline: var(--stroke-focus) solid var(--color-focus); outline-offset: 2px; }
+.name-field__input[aria-invalid="true"] { border-color: var(--color-danger-border); }
+.name-field__rule { display: flex; align-items: center; gap: var(--space-2); color: var(--color-fg-muted); font-size: var(--font-size-md); }
+.name-field__rule--invalid { color: var(--color-danger-fg); font-weight: var(--font-weight-semibold); }
+.name-field__actions { display: flex; flex-wrap: wrap; gap: var(--gap-targets); margin-top: var(--space-2); }
 .switch--volume .switch__option { gap: var(--space-1); }
 .confirm { display: grid; gap: var(--space-3); max-width: 40rem; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-sunken); }
 .confirm__title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }

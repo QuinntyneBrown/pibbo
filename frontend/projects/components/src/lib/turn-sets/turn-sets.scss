@@ -74,6 +74,55 @@ $roomy: '(min-width: 40rem) and (min-height: 40rem)';
   color: var(--color-fg-muted);
 }
 
+// With the child's name (L2-041): the sets keep their halves, "adds n" wraps under a name in a
+// narrow panel, and a name too long for the panel ends in an ellipsis (the whole name is still
+// read out). On a phone on its side there is no second line: the name keeps at most 4.5em
+// and "adds n" is left to the sum and a screen reader.
+.players--named {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+
+  .player {
+    min-width: 0;
+  }
+
+  .player__ducks {
+    min-width: 0;
+  }
+}
+
+.player__name--named {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+
+  @media #{$short} {
+    flex: none;
+    flex-wrap: nowrap;
+
+    .player__adds {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
+.player__who {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-read);
+  font-weight: var(--font-weight-bold);
+  text-overflow: ellipsis;
+
+  @media #{$short} {
+    max-width: 4.5em;
+  }
+}
+
 .turn {
   width: var(--size-7);
   height: var(--size-7);

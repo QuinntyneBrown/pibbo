@@ -6,9 +6,9 @@
 <title>For grown-ups · default — Pibbo mocks</title>
 <meta name="mock:kind" content="page">
 <meta name="mock:screen" content="grown-up">
-<meta name="mock:requirements" content="L2-029, L2-037">
+<meta name="mock:requirements" content="L2-029, L2-037, L2-041">
 <meta name="mock:state" content="default">
-<meta name="description" content="The grown-up area: volume, clear progress and about Pibbo. No external links.">
+<meta name="description" content="The grown-up area: volume, the child’s name, clear progress and about Pibbo. No external links.">
 <script src="../../assets/appearance.js"></script>
 <link rel="stylesheet" href="../../assets/tokens.css">
 <link rel="stylesheet" href="../../assets/ui.css">
@@ -25,6 +25,17 @@
     <section class="grown-up__section" aria-labelledby="volume-title">
       <h2 class="grown-up__heading" id="volume-title">Volume</h2>
       <div class="switch switch--speed switch--volume" role="radiogroup" aria-labelledby="volume-title"><button class="switch__option press" type="button" role="radio" aria-checked="false">Quiet</button><button class="switch__option press" type="button" role="radio" aria-checked="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Medium</button><button class="switch__option press" type="button" role="radio" aria-checked="false">Loud</button></div>
+    </section>
+    <section class="grown-up__section" aria-labelledby="name-title">
+      <h2 class="grown-up__heading" id="name-title">Child’s name</h2>
+      <p class="grown-up__text">If you like, Pibbo shows your child’s name on Home, in Add together and on the check game’s results. Pibbo never says it aloud. It is kept on this device only and never sent anywhere. Leave it empty for no name.</p>
+      <form class="name-field" action="name-set.html">
+        <label class="name-field__label" for="child-name">Name</label>
+        <input class="name-field__input" id="child-name" name="name" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="name-rule">
+        <p class="name-field__rule" id="name-rule">Up to 20 letters. Spaces, hyphens and apostrophes are fine.</p>
+        <div class="name-field__actions"><button class="chunky chunky--ink chunky--md press name-field__save" type="submit">Save name</button></div>
+      </form>
+      <p class="grown-up__status" role="status"></p>
     </section>
     <section class="grown-up__section" aria-labelledby="progress-title">
       <h2 class="grown-up__heading" id="progress-title">Progress</h2>
@@ -43,7 +54,7 @@
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html#state-grown-up-default" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">For grown-ups</span>
-  <ul class="mock-bar__states"><li><a href="gate.html"><span class="mock-bar__label--descenders">gate</span></a></li><li><a href="gate-progress.html"><span class="mock-bar__label--descenders">gate-progress</span></a></li><li><a href="default.html" aria-current="page">default</a></li><li><a href="confirm.html">confirm</a></li><li><a href="cleared.html">cleared</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="gate.html"><span class="mock-bar__label--descenders">gate</span></a></li><li><a href="gate-progress.html"><span class="mock-bar__label--descenders">gate-progress</span></a></li><li><a href="default.html" aria-current="page">default</a></li><li><a href="confirm.html">confirm</a></li><li><a href="cleared.html">cleared</a></li><li><a href="name-set.html">name-set</a></li><li><a href="name-invalid.html">name-invalid</a></li><li><a href="name-cleared.html">name-cleared</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>

@@ -56,7 +56,7 @@ Prototype `kEXWdPBhS1LJVpJoSCC6YH`. Draws no UI of its own; it routes between fr
 - [x] Progress Check "Try it" opens the suggested game; "Home" returns home
 
 ### States drawn
-- [ ] Child name argument ("Maya") carried to Home, Add Together and Progress Check
+- [x] Child name argument ("Maya") carried to Home, Add Together and Progress Check (set by a grown-up behind the gate, optional, kept on the device, shown and never said: ADR 0041)
 
 ## Logo & Wordmark
 
@@ -108,9 +108,9 @@ Frame `qWbazJPhFtQFND16jvAWTf`.
 ### Components
 - [ ] Wordmark, 40 px (Wordmark)
 - [ ] Star total badge (sum of stars across games)
-- [ ] Child badge: initial in a leaf circle and the name "Maya"
+- [x] Child badge: initial in a leaf circle and the name "Maya" (the child pill under the top bar, ADR 0041)
 - [ ] Lesson card, berry for Reading / sky for Counting
-- [ ] Lesson card greeting "Hi Maya! Today’s lesson"
+- [ ] Lesson card greeting "Hi Maya! Today’s lesson" (the name is ready, ADR 0041; waits for the lesson card, issue #279)
 - [ ] Lesson title ("Sounds that team up" / "Numbers up and down")
 - [ ] Lesson step dots: done (sun, long), current (white, long), later (faint, short)
 - [ ] Lesson button "Start" / "Keep going" with arrow (Chunky, sun)
@@ -274,7 +274,7 @@ Frame `mkU449mJhaPU6ssfoBLky8`. Counting, played with someone.
 - [ ] Two player panels with "+" between; sum row below
 
 ### Components
-- [ ] Player panel (sky) "Maya adds 3"
+- [x] Player panel (sky) "Maya adds 3" (the star's panel with the name a grown-up set, ADR 0041)
 - [ ] Player panel (sun) "Dad adds 4"
 - [ ] Minus button per player ("<name> takes one away"), disabled at 0
 - [ ] Plus button per player ("<name> adds one"), disabled at 5
@@ -283,7 +283,7 @@ Frame `mkU449mJhaPU6ssfoBLky8`. Counting, played with someone.
 - [ ] Three numeral choices; selected fills sky and fills the answer box
 
 ### States drawn
-- [ ] Counts 0 to 5 each; partner name editable
+- [ ] Counts 0 to 5 each; partner name editable (not built: the moon has no name, a child never types, ADR 0041 #5)
 - [ ] Correct: answer box turns leaf, "3 and 4 make 7! Great teamwork."
 - [ ] Try again: "Count all the ducks together, one by one."
 
@@ -485,7 +485,7 @@ Frame `uqsXti2BwppQA9k9zEtnFN`.
 - [ ] Option button; selected ringed in the subject colour
 - [ ] Progress bar 1 to 4 across the questions
 - [ ] Results: cheering Pibbo, 120 px (Pibbo)
-- [ ] Results heading "Look what you can do, Maya!"
+- [x] Results heading "Look what you can do, Maya!" (with a name a grown-up set; said without it, ADR 0041)
 - [x] Results suggestion "You’re ready for vowel teams — like oa in “boat.”" (as a game, not a sound: "You’re ready for …" or "Let’s practise …", ADR 0040)
 - [x] "Try it" with arrow (Chunky, ink)
 - [x] "Home" (Chunky, white)

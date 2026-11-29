@@ -40,6 +40,7 @@ export * from './lib/rounds/check-game-content';
 export * from './lib/rounds/check-plan';
 export * from './lib/rounds/check-questions';
 export * from './lib/storage/activity-progress';
+export * from './lib/storage/child-name';
 export * from './lib/rounds/check-round';
 export * from './lib/rounds/check-results';
 export * from './lib/rounds/next-game';

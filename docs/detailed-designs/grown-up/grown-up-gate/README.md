@@ -2,7 +2,7 @@
 
 ## Overview
 
-Settings and information for a grown-up sit behind a *gate*. The gate entry is a small corner control at least 48 px from any activity picture. Passing the gate needs a text-only task a pre-reader cannot pass by chance, such as touching 7, 3, 9 in order. The grown-up area offers volume, clear progress and about Pibbo, with no external links.
+Settings and information for a grown-up sit behind a *gate*. The gate entry is a small corner control at least 48 px from any activity picture. Passing the gate needs a text-only task a pre-reader cannot pass by chance, such as touching 7, 3, 9 in order. The grown-up area offers volume, the child's name, clear progress and about Pibbo, with no external links.
 
 - **gate** — the grown-up screen's first step: a reading task that only a reader passes; nothing in it is spoken
 
@@ -15,7 +15,8 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 - **`GateView`** (`pb-gate`, `.gate`) — three numbers written as words, dots for progress and a 3 × 3 keypad, with Back to Pibbo. Nothing is spoken. The first wrong number or Back to Pibbo returns to Home unchanged; the right three show the area.
 - **`gateRules`** — pure functions in `@pibbo/domain/grown-up`: `newGate` (three different numbers from 1 to 9, from `RANDOM_SOURCE`), `gateTask` ("Touch seven, three, nine in order."), `touchGate` (`pending`, `passed` or `failed`).
 - **`VolumeSwitch`** (`pb-volume-switch`) — Quiet, Medium or Loud, a radio group with a tick; kept as `pibbo:volume` and applied through `AudioPlayer.setVolume`.
-- **`Confirm`** (`pb-confirm`, `.confirm`) — "Clear progress?", Keep it (focused) and Clear progress, which calls `ProgressStore.clearProgress()`; the area then says "Progress cleared.".
+- **`NameField`** (`pb-name-field`, `.name-field`) — the "Child's name" section's form between Volume and Progress (`L2-041`, ADR 0041): a labelled text field (at most 20, no autocomplete or spellcheck) with its rule as its description, Save name (submit, also Enter) and, once a name is kept, Clear name. Inputs `name` (the kept name, shown in the field to edit) and `invalid`; outputs `saved` (the raw text) and `cleared`. It holds no rule: `GrownUpArea` checks the text with `childName` from `@pibbo/domain/storage`, keeps it through `CHILD_NAME_STORE` (`BrowserChildNameStore`, bound by the screen: `pibbo:name`; an empty field clears it) and says "Name saved." or "Name cleared." in the section's status; anything `childName` refuses is not kept, the field is marked `aria-invalid` and the rule says why in words with an icon. A child never types: the field is only behind the gate.
+- **`Confirm`** (`pb-confirm`, `.confirm`) — "Clear progress?", Keep it (focused) and Clear progress, which calls `ProgressStore.clearProgress()`; the area then says "Progress cleared."; the child's name goes too, so the field empties.
 
 The gate and the confirmation are steps of the screen, not CDK dialogs: a dialog brought enough of Angular's core into the initial bundle to pass its 250 kB budget (ADR 0029).
 
@@ -26,18 +27,23 @@ The feature realises the following level-2 (L2) requirements. Each L2 requiremen
 | L2 ID | Refines (L1) | Requirement |
 |-------|--------------|-------------|
 | `L2-037` | `L1-030` | Grown-up gate |
+| `L2-041` | `L1-025`, `L1-030` | The child's name: optional, set by a grown-up, kept on the device, shown and never said (ADR 0041) |
 
 Acceptance criteria of `L2-037` (Grown-up gate):
 
 1. Given Home, when shown, then the grown-up entry is a small corner control at least 48 px from any activity picture.
 2. Given the grown-up entry is touched, when the gate opens, then a text-only task a pre-reader cannot pass by chance (for example "touch 7, 3, 9 in order") must be completed to go on.
 3. Given the gate is failed or dismissed, when that happens, then Home returns unchanged.
-4. Given the grown-up area, when shown, then it offers volume, clear progress and about Pibbo, and has no external links.
-5. Given the grown-up area, when "clear progress" is touched, then a confirmation asks first in its place, starting on Keep it; confirming erases all progress on the device and says "Progress cleared.", keeping the volume.
+4. Given the grown-up area, when shown, then it offers volume, the child's name (L2-041), clear progress and about Pibbo, and has no external links.
+5. Given the grown-up area, when "clear progress" is touched, then a confirmation asks first in its place, starting on Keep it; confirming erases all progress and the child's name on the device and says "Progress cleared.", keeping the volume.
 6. Given the grown-up area, when a volume is chosen, then every recording plays at it and it is kept on the device.
 7. Given the grown-up screen, when it is opened in any way (the entry, typed, reloaded), then the gate is shown first.
 
+`L2-041` #1 to #3 (the child's name in the area) are listed in `privacy/device-only-data`.
+
 ## Diagrams
+
+The class diagram's source (`diagrams/class.puml`) now has `NameField` and `childName` (ADR 0041); its PNG needs re-rendering.
 
 ### System context
 

@@ -16,6 +16,7 @@
     [picked]="round().picked"
     [locked]="round().phase !== 'choosing'"
     [right]="round().phase === 'done'"
+    [starName]="starName"
     (added)="add($event)"
     (took)="take($event)"
     (chose)="pick($event)"

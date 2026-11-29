@@ -17,6 +17,12 @@ export class GrownUpPage {
   readonly confirm: Locator;
   readonly keep: Locator;
   readonly confirmClear: Locator;
+  /** The child's name section (L2-041): its field, rule, Save name, Clear name and status. */
+  readonly nameInput: Locator;
+  readonly nameRule: Locator;
+  readonly saveName: Locator;
+  readonly clearName: Locator;
+  readonly nameStatus: Locator;
 
   constructor(private readonly page: Page) {
     this.entry = page.locator('.home__top .grown-up-entry');
@@ -28,11 +34,18 @@ export class GrownUpPage {
     this.area = page.locator('.grown-up:not(.grown-up--gate)');
     this.back = page.locator('.grown-up__top .chunky');
     this.volume = page.locator('.switch--volume .switch__option');
-    this.clear = page.locator('.grown-up__section .chunky--ink');
-    this.status = page.locator('.grown-up__status');
+    const progress = page.locator('.grown-up__section[aria-labelledby="progress-title"]');
+    this.clear = progress.locator('.chunky--ink');
+    this.status = progress.locator('.grown-up__status');
     this.confirm = page.locator('.confirm');
     this.keep = page.locator('.confirm__actions .chunky--white');
     this.confirmClear = page.locator('.confirm__actions .chunky--ink');
+    const name = page.locator('.grown-up__section[aria-labelledby="name-title"]');
+    this.nameInput = name.locator('.name-field__input');
+    this.nameRule = name.locator('.name-field__rule');
+    this.saveName = name.locator('.name-field__save');
+    this.clearName = name.locator('.name-field__clear');
+    this.nameStatus = name.locator('.grown-up__status');
   }
 
   /** Touches (phone) or clicks (desktop) a target. */
@@ -65,5 +78,16 @@ export class GrownUpPage {
     await this.openGate();
     for (const n of await this.asked()) await this.touch(this.key(n));
     await expect(this.area).toBeVisible();
+  }
+
+  /** Types a name the way a grown-up does, over what the field holds. */
+  async typeName(name: string): Promise<void> {
+    await this.nameInput.fill('');
+    await this.nameInput.pressSequentially(name);
+  }
+
+  /** What is kept on the device as the child's name, as stored. */
+  async keptName(): Promise<string | null> {
+    return this.page.evaluate(() => localStorage.getItem('pibbo:name'));
   }
 }

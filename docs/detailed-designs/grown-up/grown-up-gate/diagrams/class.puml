@@ -22,9 +22,25 @@ class gateRules <<pure>> {
 }
 class GrownUpArea {
   +step: "gate" | "area" | "confirm"
+  +name: string | null
+  +nameStatus: "saved" | "cleared" | "invalid" | null
   +setVolume(v: VolumeLevel): void
+  +saveName(text: string): void
+  +clearName(): void
   +clearProgress(): Promise<void>
+}
+class NameField <<pb-name-field>> {
+  +name: string | null
+  +invalid: boolean
+  +saved: output<string>
+  +cleared: output<void>
+}
+class childNameRules <<pure>> {
+  +childName(value: unknown): string | null
+  +nameInitial(name: string): string
 }
 gateRules ..> Gate
 GrownUpArea ..> gateRules
+GrownUpArea *-- NameField
+GrownUpArea ..> childNameRules
 @enduml

@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+// A long name wraps inside the pill; the initial never shrinks (L2-041 #7).
+.pill--child {
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  color: var(--color-fg);
+  font-family: var(--font-read);
+  overflow-wrap: anywhere;
+}
+
+.pill__initial {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-8);
+  height: var(--size-8);
+  border-radius: var(--radius-full);
+  background: var(--color-success-soft);
+  color: var(--color-success-strong);
+}

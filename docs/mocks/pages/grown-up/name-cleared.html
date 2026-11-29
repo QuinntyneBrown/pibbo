@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For grown-ups · name-cleared — Pibbo mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="grown-up">
+<meta name="mock:requirements" content="L2-029, L2-037, L2-041">
+<meta name="mock:state" content="name-cleared">
+<meta name="description" content="The child’s name cleared; nothing is kept.">
+<script src="../../assets/appearance.js"></script>
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/ui.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to settings</a>
+<div class="grown-up">
+  <header class="grown-up__top">
+    <a class="chunky chunky--white chunky--md press" href="../home/default.html">Back to Pibbo</a>
+  </header>
+  <main class="grown-up__main" id="main" tabindex="-1" aria-labelledby="area-title">
+    <h1 class="grown-up__title" id="area-title">For grown-ups</h1>
+    <section class="grown-up__section" aria-labelledby="volume-title">
+      <h2 class="grown-up__heading" id="volume-title">Volume</h2>
+      <div class="switch switch--speed switch--volume" role="radiogroup" aria-labelledby="volume-title"><button class="switch__option press" type="button" role="radio" aria-checked="false">Quiet</button><button class="switch__option press" type="button" role="radio" aria-checked="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Medium</button><button class="switch__option press" type="button" role="radio" aria-checked="false">Loud</button></div>
+    </section>
+    <section class="grown-up__section" aria-labelledby="name-title">
+      <h2 class="grown-up__heading" id="name-title">Child’s name</h2>
+      <p class="grown-up__text">If you like, Pibbo shows your child’s name on Home, in Add together and on the check game’s results. Pibbo never says it aloud. It is kept on this device only and never sent anywhere. Leave it empty for no name.</p>
+      <form class="name-field" action="name-set.html">
+        <label class="name-field__label" for="child-name">Name</label>
+        <input class="name-field__input" id="child-name" name="name" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="name-rule">
+        <p class="name-field__rule" id="name-rule">Up to 20 letters. Spaces, hyphens and apostrophes are fine.</p>
+        <div class="name-field__actions"><button class="chunky chunky--ink chunky--md press name-field__save" type="submit">Save name</button></div>
+      </form>
+      <p class="grown-up__status" role="status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Name cleared.</p>
+    </section>
+    <section class="grown-up__section" aria-labelledby="progress-title">
+      <h2 class="grown-up__heading" id="progress-title">Progress</h2>
+      <p class="grown-up__text">Pibbo remembers, on this device only, which activities were played and what the last check game found. Nothing is sent anywhere.</p>
+      <a class="chunky chunky--ink chunky--md press" href="confirm.html">Clear progress</a>
+      <p class="grown-up__status" role="status"></p>
+    </section>
+    <section class="grown-up__section" aria-labelledby="about-title">
+      <h2 class="grown-up__heading" id="about-title">About Pibbo</h2>
+      <p class="grown-up__text">Pibbo helps young children learn to count and to sound out words. A child cannot yet read, so everything is spoken as well as shown.</p>
+      <p class="grown-up__text">Pibbo has no accounts, adverts, purchases, chat, notifications or tracking, and asks for no microphone, camera or location. Everything it keeps stays on this device.</p>
+    </section>
+  </main>
+</div>
+<p class="mock-note">Clear name removes the name from this device; the status says “Name cleared.” and every screen reads as it does with no name. Saving an empty field clears it too. Clear progress also removes the name.</p>
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html#state-grown-up-name-cleared" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">For grown-ups</span>
+  <ul class="mock-bar__states"><li><a href="gate.html"><span class="mock-bar__label--descenders">gate</span></a></li><li><a href="gate-progress.html"><span class="mock-bar__label--descenders">gate-progress</span></a></li><li><a href="default.html">default</a></li><li><a href="confirm.html">confirm</a></li><li><a href="cleared.html">cleared</a></li><li><a href="name-set.html">name-set</a></li><li><a href="name-invalid.html">name-invalid</a></li><li><a href="name-cleared.html" aria-current="page">name-cleared</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

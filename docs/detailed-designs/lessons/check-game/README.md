@@ -2,7 +2,7 @@
 
 ## Overview
 
-The *check game* presents 5 to 8 mixed *check questions* from what the child has practised and ends with *earned pictures* of what they can do and one *next game* to try. It shows no score, percentage, red mark, count of misses or name (ADR 0027).
+The *check game* presents 5 to 8 mixed *check questions* from what the child has practised and ends with *earned pictures* of what they can do and one *next game* to try. It shows no score, percentage, red mark or count of misses (ADR 0027); with a name a grown-up set, the title ends with it, shown only (`L2-041`, ADR 0041).
 
 - **check question** — one instruction, something shown, three choices and Check
 - **practised** — an activity the child has opened from Home
@@ -22,7 +22,7 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 - **`ProgressBar`** (`pb-progress-bar`) — the shell's progress bar, also for 6 to 8 rounds.
 - **`planCheck`**, **`makeQuestion`** — pure functions in `@pibbo/domain/rounds`: which activities are asked, and one question for each, from the activities' own content and the injected random source.
 - **`CheckRound`** — pure state machine: `choosing`, then `right` or `wrong`, each over (ADR 0039). `checkQuestionRound` checks the choice. Either way the choice stays pressed, every choice is locked and Next goes on; no answer is ticked. A right answer gives brief praise ("Yes!", `L2-026` #3); a wrong one says and shows "Good try! On to the next one." in the lilac answer bar (`model` kind) while Pibbo looks puzzled (`oh`).
-- **`checkResults`** — what the child sees and hears at the end: the activities answered right (`earnedActivities`: once each, in Home's order), grouped as Reading then Counting, with the title and the recordings to say. It is given no score, count or miss.
+- **`checkResults`** — given also the child's name (from `CHILD_NAME_STORE`, bound by `CheckGame`, or none), the title "Look what you can do!" becomes "Look what you can do, Maya!" (`withName`); the recording is the same, said without the name. It is what the child sees and hears at the end: the activities answered right (`earnedActivities`: once each, in Home's order), grouped as Reading then Counting, with the title and the recordings to say. It is given no score, count or miss.
 - **`nextGame`** — pure rule (`L2-040`, ADR 0040), given the ids asked and the ids answered right: the first missed activity in Home's order ("Let's practise"), else the first activity not asked in Home's order ("You're ready for"), else none. `checkResults` puts it in `next` and its lead and the activity's name recording after the title in `spoken`. Home's order is a stand-in until a lesson order is decided.
 - **Try it** — `CheckGame` stops the sound, adds the suggested id to `pibbo:practised` as Home does, and navigates to its path; the activity's own leave returns Home.
 - **Practice and results** (`@pibbo/domain/storage`) — `readActivities` checks a stored value (version 1, known ids, no repeats); `addActivities` adds without duplicates.
@@ -71,6 +71,7 @@ Acceptance criteria of `L2-023` (Check game), in short:
 7. Home's check game picture says "What do I know?" and opens the game.
 
 | `L2-040` | `L1-021` | Next game from the check. The results suggest one next game, spoken and shown, and Try it opens it. |
+| `L2-041` | `L1-025`, `L1-030` | The child's name: optional, set by a grown-up, kept on the device, shown and never said (ADR 0041) |
 |---|---|---|
 
 Acceptance criteria of `L2-040`, in short:
@@ -82,6 +83,8 @@ Acceptance criteria of `L2-040`, in short:
 5. Home's order is a stand-in until a lesson order is decided.
 
 ## Diagrams
+
+The class and sequence diagrams' sources now pass the child's name to `checkResults` (`withName`, ADR 0041); their PNGs need re-rendering.
 
 ### System context
 

@@ -25,6 +25,17 @@
   flex: 1;
 }
 
+// With a name a grown-up set (L2-041): the child pill under the top bar, then the row, a little
+// closer, still 48 px and more below the grown-up entry.
+.home__me {
+  display: flex;
+  padding: var(--space-4) var(--layout-margin) 0;
+}
+
+.home__me + .home__row {
+  padding-top: var(--space-6);
+}
+
 .home__row {
   display: flex;
   flex-wrap: wrap;

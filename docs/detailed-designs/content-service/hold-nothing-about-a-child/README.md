@@ -4,6 +4,8 @@
 
 The backend serves content only. Public endpoints accept GET and HEAD and answer 405 to writes; only the authenticated admin endpoints accept writes. Logs omit or truncate the client IP and store no query string, cookie or device identifier. No public response sets a cookie. An ADR in `docs/adr/` records this scope.
 
+> **Since ADR 0041** the frontend may keep one optional value about a child, the name a grown-up sets behind the gate, on the device only (`L2-041`). Nothing here changes: the backend still holds, receives and logs nothing about any child, and the name is never sent to it.
+
 ## Description
 
 The feature is a vertical slice through the backend: `Pibbo.Api` (controllers and middleware), `Pibbo.Application` (MediatR handlers), `Pibbo.Domain` and `Pibbo.Infrastructure`, with the Angular client generated from its OpenAPI document. The backend exists only once the ADR required by `L2-028` is accepted.

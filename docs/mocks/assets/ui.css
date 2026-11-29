@@ -160,11 +160,15 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .home__top .grown-up-entry { margin-left: auto; }
 .home__lesson { padding: 0 var(--space-5); }
 .home__lesson .icon { width: 1.75rem; height: 1.75rem; }
-.home__me { display: flex; align-items: center; gap: var(--space-3); }
 .pill { display: inline-flex; align-items: center; gap: var(--space-1-5); border-radius: var(--radius-full); font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
 .pill--stars { padding: var(--space-1-5) var(--space-3); background: var(--color-reward-soft); }
 .pill--child { padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1); background: var(--color-surface); box-shadow: var(--shadow-1); }
 .pill__initial { display: inline-flex; align-items: center; justify-content: center; width: var(--size-8); height: var(--size-8); border-radius: var(--radius-full); background: var(--color-success-soft); color: var(--color-success-strong); }
+/* With a name set (L2-041): the child pill under the top bar, then the row as before. */
+.home__me + .home__row { padding-top: var(--space-6); }
+.home__me { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--layout-margin) 0; }
+.pill--child { max-width: 100%; min-width: 0; font-family: var(--font-read); overflow-wrap: anywhere; }
+.pill--child .pill__initial { flex: none; }
 .home__hero { display: grid; gap: var(--space-4); padding: var(--space-6) var(--layout-margin) 0; }
 @media (min-width: 48rem) { .home__hero { grid-template-columns: 1.7fr 1fr; } }
 
@@ -451,6 +455,15 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 /* + and − belong to the player whose turn it is, beside the sum; the other player has none (ADR 0013). */
 .turn-controls { display: flex; gap: var(--gap-targets); }
 .player__adds { color: var(--color-fg-muted); }
+/* With a name set (L2-041): the star's player shows it after the star; "adds 3" wraps under it
+   in a narrow panel (on a phone on its side, where there is no second line, it is left to the sum
+   and a screen reader), and a name too long for the panel's width ends in an ellipsis, so the round still fits with nothing to
+   scroll, and the whole name is still read out to a screen reader. */
+.players:has(.player__name--named) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.player:has(.player__name--named) { min-width: 0; }
+.player__name--named { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.player__name--named .turn, .player__name--named .player__adds { flex: none; }
+.player__who { min-width: 0; max-width: 100%; overflow: hidden; font-family: var(--font-read); font-weight: var(--font-weight-bold); text-overflow: ellipsis; }
 .player__buttons { display: flex; gap: var(--gap-targets); }
 .round-btn { display: flex; width: var(--size-10); height: var(--size-10); align-items: center; justify-content: center; border: 0; border-radius: var(--radius-full); background: var(--color-surface); }
 .round-btn:disabled { opacity: 0.4; }
@@ -458,7 +471,7 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .player__ducks { display: grid; min-height: var(--size-12); margin-top: var(--space-3); grid-template-columns: repeat(5, 1fr); align-items: center; gap: var(--space-1); }
 .player__ducks .picture { background: transparent; }
 @media (max-width: 39.99rem) { .player__ducks { min-height: var(--size-8); grid-template-columns: repeat(3, 1fr); } .plus { font-size: var(--font-size-3xl); } }
-@media (max-height: 30rem) { .player { flex-direction: row; align-items: center; } .player__ducks { min-height: var(--size-6); margin-top: 0; grid-template-columns: repeat(5, 1fr); } .player__ducks .picture { max-height: var(--size-6); } .sum-row { flex-direction: row; } }
+@media (max-height: 30rem) { .player { flex-direction: row; align-items: center; } .player__name--named { flex: none; flex-wrap: nowrap; } .player:has(.player__name--named) .player__ducks { min-width: 0; } .player__name--named .player__who { flex: none; max-width: 4.5em; font-size: var(--font-size-lg); } .player__name--named .player__adds { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .player__ducks { min-height: var(--size-6); margin-top: 0; grid-template-columns: repeat(5, 1fr); } .player__ducks .picture { max-height: var(--size-6); } .sum-row { flex-direction: row; } }
 .plus { display: flex; align-items: center; justify-content: center; font-family: var(--font-read); font-size: var(--font-size-6xl); font-weight: var(--font-weight-bold); color: var(--color-fg-muted); }
 .sum-row { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
 @media (min-width: 40rem) { .sum-row { flex-direction: row; gap: var(--space-6); } }
@@ -785,7 +798,7 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .results { min-height: 100vh; }
 .results__hero { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--layout-margin); background: var(--color-reward); color: var(--color-on-reward); }
 .results__copy { min-width: 0; flex: 1 1 12rem; }
-.results__title { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); }
+.results__title { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); overflow-wrap: anywhere; }
 @media (min-width: 40rem) { .results__title { font-size: var(--font-size-4xl); } }
 .results__actions { display: flex; flex: none; flex-wrap: wrap; gap: var(--gap-targets); margin-left: auto; }
 /* The next game, spoken and shown under the title: the lead, then the game's name (L2-040). */
@@ -1843,6 +1856,15 @@ main[tabindex="-1"]:focus-visible { outline-offset: calc(-1 * var(--stroke-focus
 .grown-up__text { max-width: 40rem; font-size: var(--font-size-lg); line-height: var(--line-height-snug, 1.5); }
 .grown-up__status { display: flex; min-height: var(--space-7); align-items: center; gap: var(--space-2); color: var(--color-success-fg); font-weight: var(--font-weight-semibold); }
 .switch--volume .switch__option { gap: var(--space-1); }
+/* The child's name (L2-041, ADR 0041): a grown-up's text field, a rule under it, Save and Clear. */
+.name-field { display: grid; justify-items: start; gap: var(--space-2); width: 100%; max-width: 28rem; }
+.name-field__label { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+.name-field__input { width: 100%; min-height: 3rem; padding: 0 var(--space-4); border: 2px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-fg); font-family: var(--font-read); font-size: var(--font-size-xl); }
+.name-field__input:focus-visible { outline: var(--stroke-focus) solid var(--color-focus); outline-offset: 2px; }
+.name-field__input[aria-invalid="true"] { border-color: var(--color-danger-border); }
+.name-field__rule { display: flex; align-items: center; gap: var(--space-2); color: var(--color-fg-muted); font-size: var(--font-size-md); }
+.name-field__rule--invalid { color: var(--color-danger-fg); font-weight: var(--font-weight-semibold); }
+.name-field__actions { display: flex; flex-wrap: wrap; gap: var(--gap-targets); margin-top: var(--space-2); }
 .confirm { display: grid; gap: var(--space-3); max-width: 40rem; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-sunken); }
 .confirm__title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
 .confirm__text { font-size: var(--font-size-lg); line-height: var(--line-height-snug, 1.5); }

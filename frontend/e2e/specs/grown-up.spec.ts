@@ -1,4 +1,4 @@
-// Traces to: L2-029, L2-037
+// Traces to: L2-029, L2-037, L2-041
 import { test, expect } from '../fixtures/test';
 import { GrownUpPage } from '../pages/grown-up.page';
 import { HomePage } from '../pages/home.page';
@@ -129,7 +129,7 @@ test.describe('The gate', () => {
 });
 
 test.describe('The grown-up area', () => {
-  test('Given the area, when shown, then it offers volume, clear progress and about Pibbo, and has no link out', async ({
+  test('Given the area, when shown, then it offers volume, the child’s name, clear progress and about Pibbo, and has no link out', async ({
     page,
   }) => {
     const grownUp = new GrownUpPage(page);
@@ -137,6 +137,7 @@ test.describe('The grown-up area', () => {
 
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([
       'Volume',
+      'Child’s name',
       'Progress',
       'About Pibbo',
     ]);
@@ -220,5 +221,144 @@ test.describe('The grown-up area', () => {
     await home.touch(home.group('Count'));
     const volume = await page.evaluate(() => (window as unknown as { __volume: number }).__volume);
     expect(volume).toBeLessThan(0.6);
+  });
+});
+
+test.describe('The child’s name', () => {
+  test('Given no name, when the area is shown, then the field labelled Name is empty, with its rule, Save name and no Clear name', async ({
+    page,
+  }) => {
+    const grownUp = new GrownUpPage(page);
+    await grownUp.openArea();
+
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('');
+    await expect(grownUp.nameInput).toHaveAccessibleDescription(
+      'Up to 20 letters. Spaces, hyphens and apostrophes are fine.',
+    );
+    await expect(grownUp.saveName).toHaveText('Save name');
+    await expect(grownUp.clearName).toHaveCount(0);
+    expect(await grownUp.keptName()).toBeNull();
+  });
+
+  test('Given the area, when a grown-up types a name and saves it, then it is kept on the device only, "Name saved." is said, and it is there to edit when the area opens again', async ({
+    page,
+  }) => {
+    const grownUp = new GrownUpPage(page);
+    await grownUp.openArea();
+
+    await grownUp.typeName('  Maya   Rose ');
+    await grownUp.touch(grownUp.saveName);
+
+    await expect(grownUp.nameStatus).toHaveText('Name saved.');
+    expect(await grownUp.keptName()).toBe('"Maya Rose"');
+    await expect(grownUp.nameInput).toHaveValue('Maya Rose');
+    await expect(grownUp.clearName).toHaveText('Clear name');
+
+    await grownUp.touch(grownUp.back);
+    await grownUp.touch(grownUp.entry);
+    for (const n of await grownUp.asked()) await grownUp.touch(grownUp.key(n));
+    await expect(grownUp.nameInput).toHaveValue('Maya Rose');
+  });
+
+  test('Given the field, when Enter is pressed, then the name is saved as with Save name', async ({
+    page,
+  }) => {
+    const grownUp = new GrownUpPage(page);
+    await grownUp.openArea();
+
+    await grownUp.typeName('Maya');
+    await grownUp.nameInput.press('Enter');
+
+    await expect(grownUp.nameStatus).toHaveText('Name saved.');
+    expect(await grownUp.keptName()).toBe('"Maya"');
+  });
+
+  test('Given a kept name, when a name that is not letters is saved, then nothing changes on the device, the field is marked invalid and the rule says why', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('pibbo:name', '"Maya"'));
+    const grownUp = new GrownUpPage(page);
+    await grownUp.openArea();
+
+    await grownUp.typeName('Maya2');
+    await grownUp.touch(grownUp.saveName);
+
+    await expect(grownUp.nameInput).toHaveAttribute('aria-invalid', 'true');
+    await expect(grownUp.nameRule).toHaveText(
+      'Use letters only, up to 20. Spaces, hyphens and apostrophes are fine.',
+    );
+    await expect(grownUp.nameStatus).toHaveText('');
+    expect(await grownUp.keptName()).toBe('"Maya"');
+
+    await grownUp.typeName('Maya');
+    await expect(grownUp.nameInput).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('Given a kept name, when Clear name is touched, then it is removed from the device and "Name cleared." is said', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('pibbo:name', '"Maya"');
+    });
+    const grownUp = new GrownUpPage(page);
+    await grownUp.openArea();
+    await expect(grownUp.nameInput).toHaveValue('Maya');
+
+    await grownUp.touch(grownUp.clearName);
+
+    await expect(grownUp.nameStatus).toHaveText('Name cleared.');
+    await expect(grownUp.nameInput).toHaveValue('');
+    await expect(grownUp.clearName).toHaveCount(0);
+    expect(await grownUp.keptName()).toBeNull();
+  });
+
+  test('Given a kept name, when an empty field is saved, then the name is cleared', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('pibbo:name', '"Maya"');
+    });
+    const grownUp = new GrownUpPage(page);
+    await grownUp.openArea();
+
+    await grownUp.typeName('   ');
+    await grownUp.touch(grownUp.saveName);
+
+    await expect(grownUp.nameStatus).toHaveText('Name cleared.');
+    expect(await grownUp.keptName()).toBeNull();
+  });
+
+  test('Given a kept name, when Clear progress is confirmed, then the name goes too and the field is empty', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('pibbo:name', '"Maya"');
+    });
+    const grownUp = new GrownUpPage(page);
+    await grownUp.openArea();
+
+    await grownUp.touch(grownUp.clear);
+    await grownUp.touch(grownUp.confirmClear);
+
+    await expect(grownUp.status).toHaveText('Progress cleared.');
+    await expect(grownUp.nameInput).toHaveValue('');
+    expect(await grownUp.keptName()).toBeNull();
+  });
+
+  test('Given a damaged stored name, when the area is shown, then the field is empty, as with no name', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('pibbo:name', '"<b>Maya</b>"'));
+    const grownUp = new GrownUpPage(page);
+    await grownUp.openArea();
+
+    await expect(grownUp.nameInput).toHaveValue('');
+    await expect(grownUp.clearName).toHaveCount(0);
   });
 });

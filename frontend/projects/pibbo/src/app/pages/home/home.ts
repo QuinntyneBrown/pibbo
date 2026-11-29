@@ -10,8 +10,10 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { BrowserChildNameStore } from '../../browser/browser-child-name-store';
 import {
   AUDIO_PLAYER,
+  CHILD_NAME_STORE,
   PROGRESS_STORE,
   type Activity,
   type ActivityGroup,
@@ -20,6 +22,7 @@ import {
 import {
   ActivityGrid,
   CheckCard,
+  ChildPill,
   GroupSwitch,
   GrownUpEntry,
   Tap,
@@ -35,6 +38,7 @@ import {
   LESSONS,
   lessonById,
   moreFor,
+  nameInitial,
   PRACTISED_KEY,
 } from '@pibbo/domain';
 
@@ -45,10 +49,12 @@ import {
  */
 @Component({
   selector: 'pb-home',
-  imports: [Wordmark, CheckCard, GroupSwitch, ActivityGrid, Tap, GrownUpEntry],
+  imports: [Wordmark, ChildPill, CheckCard, GroupSwitch, ActivityGrid, Tap, GrownUpEntry],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // The child's name is read here only, so its store is not in the initial bundle (ADR 0041).
+  providers: [{ provide: CHILD_NAME_STORE, useClass: BrowserChildNameStore }],
 })
 export class Home {
   private readonly audio = inject(AUDIO_PLAYER);
@@ -58,6 +64,8 @@ export class Home {
   /** The `group` query parameter; anything that is not a group means none is chosen. */
   readonly group = input<unknown>();
 
+  /** The name a grown-up set, checked; none means no child pill (L2-041 #4, #6). */
+  protected readonly child = childPill(inject(CHILD_NAME_STORE).read());
   protected readonly catalogue = ACTIVITY_CATALOGUE;
   protected readonly checkGame = CHECK_GAME_CARD;
   /** The chosen group's guided lesson, shown as its own picture (L2-024 #4, ADR 0026). */
@@ -156,4 +164,9 @@ export class Home {
       },
     );
   }
+}
+
+/** The child pill's name and initial, or none. */
+function childPill(name: string | null): { name: string; initial: string } | null {
+  return name === null ? null : { name, initial: nameInitial(name) };
 }

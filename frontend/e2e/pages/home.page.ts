@@ -21,6 +21,10 @@ export class HomePage {
   readonly more: Locator;
   /** The chosen group's guided lesson (L2-024 #4). */
   readonly lesson: Locator;
+  /** The child pill: the name a grown-up set, under the top bar (L2-041 #4). */
+  readonly me: Locator;
+  readonly childPill: Locator;
+  readonly childInitial: Locator;
 
   constructor(private readonly page: Page) {
     this.root = page.locator('.home');
@@ -31,6 +35,9 @@ export class HomePage {
     this.activityGroupTitle = page.locator('.home__games .game-group__title');
     this.more = page.locator('.home__games .game-card--more');
     this.lesson = page.locator('.home__lesson');
+    this.me = page.locator('.home__me');
+    this.childPill = this.me.locator('.pill--child');
+    this.childInitial = this.childPill.locator('.pill__initial');
   }
 
   group(name: GroupName): Locator {

@@ -41,7 +41,8 @@ class checkRules <<pure>> {
   +makeQuestion(rnd, activity): CheckQuestion
   +checkQuestionRound(round, question): CheckRound
   +nextGame(asked, right, activities): NextGame | null
-  +checkResults(asked, right, activities, content): CheckResults
+  +checkResults(asked, right, activities, content, name): CheckResults
+  +withName(line, name): string
 }
 class progressRules <<pure>> {
   +readActivities(value: unknown): string[]
