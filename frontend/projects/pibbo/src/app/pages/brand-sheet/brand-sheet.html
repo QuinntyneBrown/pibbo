@@ -61,7 +61,12 @@
       Four faces, each with one job. Pibbo never looks sad: a wrong answer gets curiosity, not
       disappointment. Touch a face to show it in the lockup.
     </p>
-    <pb-mood-cards labelledBy="moods-title" [moods]="moods" [chosen]="mood()" />
+    <pb-mood-cards
+      labelledBy="moods-title"
+      [moods]="moods"
+      [chosen]="mood()"
+      (chose)="mood.set($event)"
+    />
   </section>
   <section class="brand__section brand__split">
     <div>

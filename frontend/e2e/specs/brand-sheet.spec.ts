@@ -133,3 +133,58 @@ test.describe('The brand sheet behind the gate', () => {
     });
   }
 });
+
+test.describe('The hero’s mood', () => {
+  test('Given the brand sheet, when it is shown, then Hello is pressed with a tick and the others are not', async ({
+    page,
+  }) => {
+    const brand = new BrandSheetPage(page);
+    await brand.openFromArea();
+
+    await expect(page.getByRole('group', { name: 'Pibbo guides every game' })).toBeVisible();
+    await expect(brand.moods).toHaveCount(4);
+    await expect(brand.mood('Hello')).toHaveAttribute('aria-pressed', 'true');
+    await expect(brand.mood('Hello').locator('.icon')).toHaveCount(1);
+    for (const name of ['Hmm', 'Oh!', 'Yay']) {
+      await expect(brand.mood(name)).toHaveAttribute('aria-pressed', 'false');
+      await expect(brand.mood(name).locator('.icon')).toHaveCount(0);
+    }
+  });
+
+  for (const [name, mark] of [
+    ['Hmm', 'circle.pibbo__ink[cx="47.5"]'],
+    ['Oh!', 'ellipse.pibbo__beak-deep'],
+    ['Yay', 'path.pibbo__line'],
+  ] as const) {
+    test(`Given the brand sheet, when ${name} is touched, then the hero shows that face, is named for it, and only ${name} is pressed`, async ({
+      page,
+      spoken,
+    }) => {
+      const brand = new BrandSheetPage(page);
+      await brand.openFromArea();
+
+      await brand.grownUp.touch(brand.mood(name));
+
+      await expect(brand.heroPibbo).toHaveAccessibleName(`Pibbo, ${name}`);
+      await expect(brand.heroPibbo.locator(mark).first()).toBeAttached();
+      await expect(brand.mood(name)).toHaveAttribute('aria-pressed', 'true');
+      await expect(brand.mood('Hello')).toHaveAttribute('aria-pressed', 'false');
+      expect(await spoken.recordings()).toEqual([]);
+      expect(await page.evaluate(() => Object.keys(localStorage))).not.toContain('pibbo:mood');
+    });
+  }
+
+  test('Given Yay chosen, when the sheet is left and opened again, then the hero is back to Hello', async ({
+    page,
+  }) => {
+    const brand = new BrandSheetPage(page);
+    await brand.openFromArea();
+    await brand.grownUp.touch(brand.mood('Yay'));
+
+    await brand.grownUp.touch(brand.back);
+    await brand.grownUp.touch(brand.open);
+
+    await expect(brand.heroPibbo).toHaveAccessibleName('Pibbo');
+    await expect(brand.mood('Hello')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
