@@ -39,3 +39,4 @@ export * from './lib/gate/gate';
 export * from './lib/volume-switch/volume-switch';
 export * from './lib/confirm/confirm';
 export * from './lib/sentence-builder/sentence-builder';
+export * from './lib/name-field/name-field';

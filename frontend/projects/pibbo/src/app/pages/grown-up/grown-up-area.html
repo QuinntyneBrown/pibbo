@@ -24,6 +24,29 @@
           (chose)="chooseVolume($event)"
         />
       </section>
+      <section class="grown-up__section" aria-labelledby="name-title">
+        <h2 class="grown-up__heading" id="name-title">Child’s name</h2>
+        <p class="grown-up__text">
+          If you like, Pibbo shows your child’s name on Home, in Add together and on the check
+          game’s results. Pibbo never says it aloud. It is kept on this device only and never sent
+          anywhere. Leave it empty for no name.
+        </p>
+        <pb-name-field
+          [name]="name()"
+          [invalid]="nameStatus() === 'invalid'"
+          (saved)="saveName($event)"
+          (cleared)="clearName()"
+          (edited)="editName()"
+        />
+        <p class="grown-up__status" role="status">
+          @if (nameStatus() === 'saved' || nameStatus() === 'cleared') {
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            {{ nameStatus() === 'saved' ? 'Name saved.' : 'Name cleared.' }}
+          }
+        </p>
+      </section>
       <section class="grown-up__section" aria-labelledby="progress-title">
         <h2 class="grown-up__heading" id="progress-title">Progress</h2>
         <p class="grown-up__text">
@@ -33,7 +56,7 @@
         @if (step() === 'confirm') {
           <pb-confirm
             title="Clear progress?"
-            text="This erases what Pibbo remembers on this device: which activities were played and what the check game found. It cannot be undone. The volume stays as it is."
+            text="This erases what Pibbo remembers on this device: which activities were played, what the check game found and the child’s name. It cannot be undone. The volume stays as it is."
             keepLabel="Keep it"
             confirmLabel="Clear progress"
             (kept)="keep()"
