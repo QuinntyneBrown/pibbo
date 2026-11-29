@@ -1,6 +1,6 @@
 # 0014: Counting dance: one recording a beat, pause, speed and a second screen on Home
 
-**Status:** Accepted (journey 10)
+**Status:** Accepted (journey 10); the range amended by ADR 0036 (1 to 20)
 
 ## Context
 

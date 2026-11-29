@@ -1,4 +1,4 @@
-import { COUNTING_DANCE, beatRecording } from './counting-dance-content';
+import { COUNTING_DANCE, beatRecording, danceRecordings } from './counting-dance-content';
 import {
   beatLength,
   danceAt,
@@ -21,7 +21,7 @@ describe('Counting dance rules', () => {
     expect(startDance(COUNTING_DANCE)).toEqual({
       phase: 'ready',
       said: 0,
-      last: 10,
+      last: 20,
       speed: 'slow',
     });
     expect(() => startDance({ ...COUNTING_DANCE, last: 0 })).toThrow(RangeError);
@@ -35,10 +35,12 @@ describe('Counting dance rules', () => {
   it('says the next number on each beat and ends on the last', () => {
     const playing = playDance(startDance(COUNTING_DANCE));
     expect(danceBeat(playing)).toMatchObject({ phase: 'playing', said: 1 });
-    const nine = beats(playing, 9);
-    expect(nine).toMatchObject({ phase: 'playing', said: 9 });
-    const done = danceBeat(nine);
-    expect(done).toMatchObject({ phase: 'done', said: 10 });
+    const ten = beats(playing, 10);
+    expect(ten).toMatchObject({ phase: 'playing', said: 10 });
+    const nineteen = beats(ten, 9);
+    expect(nineteen).toMatchObject({ phase: 'playing', said: 19 });
+    const done = danceBeat(nineteen);
+    expect(done).toMatchObject({ phase: 'done', said: 20 });
     expect(danceBeat(done)).toBe(done);
     expect(playDance(done)).toBe(done);
   });
@@ -58,7 +60,7 @@ describe('Counting dance rules', () => {
     const fast = danceAt(playing, 'fast');
     expect(beatLength(fast, COUNTING_DANCE)).toBe(600);
     expect(danceAt(fast, 'fast')).toBe(fast);
-    const done = beats(fast, 10);
+    const done = beats(fast, 20);
     expect(danceAt(done, 'slow')).toBe(done);
   });
 
@@ -72,5 +74,8 @@ describe('Counting dance rules', () => {
 
   it('has one recording a beat, on our origin', () => {
     expect(beatRecording(7)).toBe('/recordings/dance/7.wav');
+    expect(danceRecordings(COUNTING_DANCE)).toEqual(
+      Array.from({ length: 20 }, (_, i) => `/recordings/dance/${i + 1}.wav`),
+    );
   });
 });

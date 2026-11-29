@@ -8,6 +8,7 @@ export class CountingDancePage {
   readonly figure: Locator;
   readonly askFigure: Locator;
   readonly number: Locator;
+  readonly row: Locator;
   readonly beats: Locator;
   readonly said: Locator;
   readonly now: Locator;
@@ -23,6 +24,7 @@ export class CountingDancePage {
     this.figure = page.locator('.dance .pibbo');
     this.askFigure = page.locator('.shell__ask .pibbo');
     this.number = page.locator('.dance__number');
+    this.row = page.locator('.chant');
     this.beats = page.locator('.chant__beat');
     this.said = page.locator('.chant__beat--said');
     this.now = page.locator('.chant__beat--now');
@@ -90,6 +92,30 @@ export class CountingDancePage {
   /** Whether the figure is drawn mid-move (sway). */
   async sways(): Promise<boolean> {
     return this.figure.evaluate((el) => getComputedStyle(el.parentElement!).rotate !== 'none');
+  }
+
+  /** How the row of numbers is laid out: its columns, its rows, and whether 11 sits under 1. */
+  async rowLayout(): Promise<{ columns: number; rows: number; elevenUnderOne: boolean }> {
+    return this.beats.evaluateAll((all) => {
+      const boxes = all.map((el) => el.getBoundingClientRect());
+      const columns = new Set(boxes.map((b) => Math.round(b.left))).size;
+      const rows = new Set(boxes.map((b) => Math.round(b.top))).size;
+      const [one, eleven] = [boxes[0]!, boxes[10]!];
+      return {
+        columns,
+        rows,
+        elevenUnderOne: Math.round(one.left) === Math.round(eleven.left) && eleven.top > one.top,
+      };
+    });
+  }
+
+  /** Whether the controls sit wholly above the answer bar. */
+  async controlsClearOfTheBar(): Promise<boolean> {
+    return this.page.evaluate(() => {
+      const controls = document.querySelector('.controls')!.getBoundingClientRect();
+      const bar = document.querySelector('.answer-bar')!.getBoundingClientRect();
+      return controls.bottom <= bar.top;
+    });
   }
 
   async scrolls(): Promise<boolean> {

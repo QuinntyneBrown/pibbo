@@ -30,7 +30,7 @@ The [audit resolutions](audit-resolutions.md) record how each mock-vs-prototype 
 - On the brand sheet, add `#heroMood=think`, `cheer` or `oops` to draw the hero Pibbo in another mood, as in [the hero cheering](pages/brand/default.html#heroMood=cheer); `#tagline=` changes the line beneath the wordmark.
 - In Count and write, start with nothing counted, touch every toy, enter the total, and choose Check. Clear empties both boxes. A wrong answer demonstrates the digits in order. Next starts the next round with nothing counted.
 - Add together lets Star and Moon add or remove ducks in turn. Done passes the pond to the next player, then opens the total choices. A wrong answer highlights each duck before the players choose again.
-- Counting dance previews the beat visually. Start or resume to advance the chant, pause to hold a number, and choose Slow or Fast to change tempo. The playing frame opens at beat five for inspection. Set `beat` from 0 through 10 and `tempo` to slow or fast to inspect a specific moment, such as [beat seven at fast tempo](pages/counting-dance/playing.html?beat=7&tempo=fast).
+- Counting dance previews the beat visually. Start or resume to advance the chant, pause to hold a number, and choose Slow or Fast to change tempo. The playing frame opens at beat thirteen for inspection. Set `beat` from 0 through 20 and `tempo` to slow or fast to inspect a specific moment, such as [beat seven at fast tempo](pages/counting-dance/playing.html?beat=7&tempo=fast).
 - Progress Check keeps the selected answer when a question is reloaded. To review a specific choice, open [the bat selected for the rhyme question](pages/progress-check/answered.html?choice=1#question=3).
 - Rocket countdown moves one notch per correct answer. Reloading resumes at the displayed number. Opening [a countdown at zero](pages/rocket-countdown/default.html#from=17&at=0) shows the completed track and launch. Short launch pads use smaller notches so the rocket stays visible until zero. Skip-count draws each hop and lets you restart the line by choosing a step size; the `by-tens` state shows the third step size. Its address keeps the step and hop on reload. To review them separately, open [four hops by tens](pages/skip-count/default.html#by=10) or [nine hops at the illustrated step size](pages/skip-count/default.html#hops=9). Both keep your place when you try again.
 - In Letter sounds, Big and small letters and Words and pictures, choose one card from each column. Matched pairs keep their colour and corner shape as you finish the round. Reloading a partially matched board restores each completed pair in the order you found it. Words and pictures also has `start`, `held` and `miss` states; open [the Dress-up box words](pages/words-and-pictures/default.html#theme=dress-up) to review the second theme.
@@ -281,9 +281,11 @@ prototype component (`ActivityShell` is `.shell`, `Chunky` is `.chunky`, `PairMa
   two options are 64 px tall, 8 px apart inside it, and the chosen one carries a tick as well
   as its fill, as `.switch--step` (ADR 0014 still says 16 px apart). Slow and Fast form one
   radio group: one Tab stop, and the arrow keys move between them, so a keyboard works as a
-  mouse does. The row of numbers is named ("Numbers 1 to 10"), the number the dance is on has
+  mouse does. The row of numbers is named ("Numbers 1 to 20"), the number the dance is on has
   `aria-current="step"` as well as its colour and underline, and Pibbo is "Pibbo dancing" while
-  it dances. The dance counts 1 to 10 only (content, ADR 0014 #1); it has no wrong answer, so
+  it dances. The dance counts 1 to 20 (content, ADR 0036 replaces ADR 0014 #1's 1 to 10),
+  the numbers in rows of ten so 11 sits under 1: rows of five on a phone upright, and on a
+  short one (320 × 568) Pibbo sits above the numeral beside the rows; it has no wrong answer, so
   there is no `retry` state; and the next number comes at the touch that starts or resumes the
   dance (ADR 0014 #3), not one beat later. A hidden tab pauses the dance and nothing plays
   again until Keep dancing is touched (`L2-009` #7). `correct` has no controls: one dance makes

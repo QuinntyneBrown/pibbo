@@ -128,10 +128,10 @@ describe('CountingDance', () => {
 
   it('schedules nothing after the last number', () => {
     dance.toggle();
-    clock.advance(900 * 9);
-    expect(beats()).toHaveLength(10);
+    clock.advance(900 * 19);
+    expect(beats()).toHaveLength(20);
     expect(clock.pending).toBe(1); // praise ending, nothing more
     clock.advance(10_000);
-    expect(beats()).toHaveLength(10);
+    expect(beats()).toHaveLength(20);
   });
 });

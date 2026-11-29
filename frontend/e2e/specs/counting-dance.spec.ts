@@ -14,7 +14,7 @@ const SLOW = 900;
 const FAST = 600;
 
 test.describe('Counting dance', () => {
-  test('Given the dance has started, when each beat plays, then the next number is spoken, shown and marked, the figure moves, and at 10 "You danced all the way to 10!" is spoken and shown @critical', async ({
+  test('Given the dance has started, when each beat plays, then the next number is spoken, shown and marked, the figure moves, and at 20 "You danced all the way to 20!" is spoken and shown @critical', async ({
     page,
     spoken,
   }) => {
@@ -22,7 +22,8 @@ test.describe('Counting dance', () => {
     await dance.openFromHome();
 
     await expect(dance.instruction).toHaveText('Dance and say each number with me!');
-    await expect(dance.beats).toHaveText(Array.from({ length: 10 }, (_, i) => `${i + 1}`));
+    await expect(dance.beats).toHaveText(Array.from({ length: 20 }, (_, i) => `${i + 1}`));
+    await expect(dance.row).toHaveAccessibleName('Numbers 1 to 20');
     await expect(dance.play).toHaveText(/Start the music/);
     await expect(dance.chosenSpeed).toHaveText(/Slow/);
     for (const target of [dance.play, ...(await dance.speeds.all())]) {
@@ -46,21 +47,21 @@ test.describe('Counting dance', () => {
     await expect(dance.said).toHaveText(['1']);
     expect(await dance.sways()).toBe(false);
     expect(await dance.scrolls()).toBe(false);
-    for (let n = 3; n <= 10; n++) {
+    for (let n = 3; n <= 20; n++) {
       await dance.wait(SLOW);
       await expect(dance.now).toHaveText(`${n}`);
     }
 
-    await expect(dance.message).toHaveText('You danced all the way to 10!');
+    await expect(dance.message).toHaveText('You danced all the way to 20!');
     await expect(dance.play).toHaveCount(0);
     await expect
       .poll(() => spoken.recordings())
       .toEqual([
         ...HOME,
         ASK,
-        ...Array.from({ length: 10 }, (_, i) => beat(i + 1)),
+        ...Array.from({ length: 20 }, (_, i) => beat(i + 1)),
         ALL_THE_WAY,
-        '/recordings/numbers/10.wav',
+        '/recordings/numbers/20.wav',
       ]);
 
     await dance.touch(dance.action);
@@ -168,3 +169,44 @@ test.describe('Counting dance: Pibbo at the size its mock draws on a tablet', ()
     expect(await dance.scrolls()).toBe(false);
   });
 });
+
+const WIDTHS = [
+  { name: 'a short phone upright', viewport: { width: 320, height: 568 }, columns: 5 },
+  { name: 'a phone upright', viewport: { width: 360, height: 640 }, columns: 5 },
+  { name: 'a phone on its side', viewport: { width: 640, height: 360 }, columns: 10 },
+  { name: 'a tablet upright', viewport: { width: 768, height: 1024 }, columns: 10 },
+  { name: 'a desktop', viewport: { width: 1280, height: 800 }, columns: 10 },
+];
+
+for (const { name, viewport, columns } of WIDTHS) {
+  test.describe(`Counting dance: 1 to 20 on ${name}`, () => {
+    test.use({ viewport });
+
+    test(`Given ${name}, when the dance plays past 10 and pauses, then the numbers 1 to 20 are in rows of ${columns}, 11 under 1, the controls clear of the answer bar, with nothing to scroll`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const dance = new CountingDancePage(page);
+      await dance.openFromHome();
+
+      expect(await dance.rowLayout()).toEqual({
+        columns,
+        rows: 20 / columns,
+        elevenUnderOne: true,
+      });
+      expect(await dance.scrolls()).toBe(false);
+      expect(await dance.controlsClearOfTheBar()).toBe(true);
+
+      await dance.touch(dance.play);
+      await dance.wait(12 * SLOW);
+      await dance.touch(dance.play);
+
+      await expect(dance.number).toHaveText('13');
+      await expect(dance.now).toHaveText('13');
+      await expect(dance.said).toHaveCount(12);
+      await expect(dance.play).toHaveText(/Keep dancing/);
+      expect(await dance.scrolls()).toBe(false);
+      expect(await dance.controlsClearOfTheBar()).toBe(true);
+    });
+  });
+}

@@ -379,7 +379,9 @@ img { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .dance__pibbo--sway { rotate: none; translate: none; } }
 .dance__number { min-width: 2ch; font-family: var(--font-read); font-size: var(--font-size-giant); font-weight: var(--font-weight-bold); line-height: 1; text-align: center; color: var(--color-count-fg); }
 @media (min-width: 40rem) { .dance__number { font-size: 11rem; } }
-.chant { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+/* The numbers 1 to 20 in rows of ten, 11 under 1; rows of five on a phone upright (ADR 0036). */
+.chant { display: grid; grid-template-columns: repeat(10, auto); justify-content: center; gap: var(--space-2); }
+@media (max-width: 30rem) and (min-height: 30.01rem) { .chant { grid-template-columns: repeat(5, auto); } }
 .chant__beat { display: flex; width: var(--size-8); height: var(--size-8); align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-fg-muted); font-family: var(--font-read); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
 .chant__beat--said { background: var(--color-count-soft); color: var(--color-count-fg); }
 .chant__beat--now { background: var(--color-count-strong); color: var(--color-fg-on-strong); }

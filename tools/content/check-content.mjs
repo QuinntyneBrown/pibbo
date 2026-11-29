@@ -1,6 +1,6 @@
 // Checks the Sound Out content before every build (ADR 0008, 0015, 0017, 0019, 0020, 0021, 0022, 0023, 0024, 0025, 0026): every word has a picture and a
 // Checks the Sound Out content before every build (ADR 0008, 0015, 0017, 0019, 0020, 0021, 0022, 0023, 0024, 0026): every word has a picture and a
-// Checks the Sound Out content before every build (ADR 0008, 0015, 0017, 0019, 0020, 0021, 0022, 0023, 0024, 0027, 0035): every word has a picture and a
+// Checks the Sound Out content before every build (ADR 0008, 0015, 0017, 0019, 0020, 0021, 0022, 0023, 0024, 0027, 0035, 0036): every word has a picture and a
 // recording, every sound it uses has a recording, and every file named exists in public/.
 // Run from anywhere: node tools/content/check-content.mjs
 import { existsSync, readFileSync } from "node:fs";
@@ -282,6 +282,26 @@ for (const line of ["find", "inStory", "praise", "times"]) {
   if (typeof spot[line]?.text !== "string" || spot[line].text.length === 0)
     problems.push(`spot ${line}: no text`);
   fileExists(spot[line]?.recording, `spot ${line} recording`);
+}
+// Counting dance (ADR 0014, 0036): one recording a beat, for every number from 1 to the last,
+// both lines recorded, and the last number said in the praise.
+const dance = JSON.parse(
+  readFileSync(
+    `${frontend}projects/domain/src/lib/counting/counting-dance-content.json`,
+    "utf8",
+  ),
+);
+if (!Number.isInteger(dance.last) || dance.last < 1)
+  problems.push("dance: no last number");
+else {
+  for (let n = 1; n <= dance.last; n++)
+    fileExists(`/recordings/dance/${n}.wav`, `dance beat ${n}`);
+  fileExists(`/recordings/numbers/${dance.last}.wav`, "dance praise number");
+}
+for (const line of ["ask", "allTheWay"]) {
+  if (typeof dance[line]?.text !== "string" || dance[line].text.length === 0)
+    problems.push(`dance ${line}: no text`);
+  fileExists(dance[line]?.recording, `dance ${line} recording`);
 }
 // Rhyme time (ADR 0025): its own data file. Every word has a picture and a recording, every
 // line a recording, and each set has a rhyme, another word and a target ending in its ending.

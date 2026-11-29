@@ -1,5 +1,6 @@
 <pb-round-shell
   title="Counting dance"
+  [fit]="true"
   [instruction]="instruction()"
   [mood]="mood()"
   [done]="round().phase === 'done' ? 1 : 0"
@@ -17,5 +18,11 @@
     (toggled)="toggle()"
     (paced)="pace($event)"
   />
-  <pb-answer-bar answer [kind]="bar().kind" [message]="bar().message" (action)="finish()" />
+  <pb-answer-bar
+    answer
+    [fit]="true"
+    [kind]="bar().kind"
+    [message]="bar().message"
+    (action)="finish()"
+  />
 </pb-round-shell>
