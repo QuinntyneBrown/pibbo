@@ -20,6 +20,11 @@
   </header>
   <main class="home__main" id="main">
     <h1 class="visually-hidden">Choose an activity</h1>
+    @if (child; as child) {
+      <div class="home__me">
+        <pb-child-pill [name]="child.name" [initial]="child.initial" />
+      </div>
+    }
     <div class="home__row">
       <nav class="home__subjects" aria-label="Groups">
         <pb-group-switch
