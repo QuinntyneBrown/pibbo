@@ -1,5 +1,5 @@
 @startuml
-title UML sequence behaviour — Take turns and find the total
+title UML sequence behaviour — Add at once and find the total
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam roundcorner 12
@@ -18,11 +18,15 @@ end box
 box "Frontend — browser services (audio, storage)" #FFF4E5
   participant "AudioPlayer" as audio
 end box
-page --> view : star turn shown by symbol and colour [L2-008 #1]
-actor -> view : Add 3 things, end turn
-actor -> view : Moon adds 4 things, end turn
+page --> view : both players by symbol and colour, each with + and − [L2-008 #1]
+page -> audio : play("star-and-moon-add-ducks")
+actor -> view : Star + three times, Moon + four times, in any order
+view -> page : added(star | moon)
+page -> rules : addThing(round, player): only that set changes [L2-008 #5]
+page -> audio : play(set's new number); sum shows it [L2-008 #6]
+actor -> view : Done (a thing in each set)
+page -> rules : finishAdding(round, rnd): + and − put away [L2-008 #7]
 page -> audio : play("how-many-altogether")
-page -> rules : choicesFor(7, rnd)
 rules --> page : 3-5 numerals incl. 7 [L2-008 #2]
 actor -> view : Choose numeral
 alt wrong
