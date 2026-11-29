@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name field — Pibbo design system</title>
+<meta name="description" content="A grown-up&#x27;s text field for the child&#x27;s optional name, with its rule, Save name and Clear name.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+<link rel="stylesheet" href="../assets/ds-pibbo.css">
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="ds-shell">
+  <nav class="ds-nav" aria-label="Design system">
+    <div class="ds-nav__brand"><a href="../index.html">Pibbo DS</a><button class="ds-theme-toggle" type="button" aria-pressed="false">☾ Dark</button></div>
+    <details open><summary>Foundations</summary><ul><li><a href="../foundations/color.html">Color</a></li><li><a href="../foundations/typography.html">Typography</a></li><li><a href="../foundations/spacing.html">Spacing</a></li><li><a href="../foundations/layout.html">Layout</a></li><li><a href="../foundations/elevation.html">Elevation</a></li><li><a href="../foundations/shape.html">Shape</a></li><li><a href="../foundations/motion.html">Motion</a></li><li><a href="../foundations/iconography.html">Iconography</a></li><li><a href="../foundations/theming.html">Theming</a></li><li><a href="../foundations/responsive.html">Responsive</a></li><li><a href="../foundations/accessibility.html">Accessibility</a></li><li><a href="../foundations/content.html">Content</a></li></ul></details>
+    <details open><summary>Components</summary><ul><li><a href="../components/button.html">Button (Chunky)</a></li><li><a href="../components/hear-button.html">Hear button</a></li><li><a href="../components/group-switch.html">Group switch</a></li><li><a href="../components/numeral.html">Numeral</a></li><li><a href="../components/tile.html">Tile</a></li><li><a href="../components/count-set.html">Count set</a></li><li><a href="../components/tally.html">Tally</a></li><li><a href="../components/activity-card.html">Activity card</a></li><li><a href="../components/lesson-card.html">Lesson card</a></li><li><a href="../components/speech-bubble.html">Speech bubble</a></li><li><a href="../components/answer-bar.html">Answer bar</a></li><li><a href="../components/progress-bar.html">Progress bar</a></li><li><a href="../components/star-rating.html">Star rating</a></li><li><a href="../components/pill.html">Pill</a></li><li><a href="../components/name-field.html">Name field</a></li><li><a href="../components/lesson-path.html">Lesson path</a></li><li><a href="../components/activity-shell.html">Activity shell</a></li><li><a href="../components/skip-link.html">Skip link</a></li><li><a href="../components/mascot.html">Mascot (Pibbo)</a></li><li><a href="../components/wordmark.html">Wordmark</a></li><li><a href="../components/picture.html">Picture</a></li></ul></details>
+    <details open><summary>Patterns</summary><ul><li><a href="../patterns/activity-round.html">Activity round</a></li><li><a href="../patterns/choosing-an-answer.html">Choosing an answer</a></li><li><a href="../patterns/feedback.html">Feedback and loading</a></li><li><a href="../patterns/empty-and-error-states.html">Empty and error states</a></li><li><a href="../patterns/navigation.html">Navigation and page structure</a></li><li><a href="../patterns/overlays.html">Dialogs and overlays</a></li><li><a href="../patterns/activity-grids.html">Lists and grids</a></li><li><a href="../patterns/spoken-and-shown.html">Notifications: spoken and shown</a></li><li><a href="../patterns/content-and-tone.html">Content and tone</a></li></ul></details>
+  </nav>
+  <main id="main" class="ds-main">
+    <header class="ds-header">
+      <p class="ds-kicker">Component · Inputs (grown-up only)</p>
+      <h1>Name field</h1>
+      <p class="ds-lead">A grown-up's text field for the child's optional name, with its rule, Save name and Clear name.</p>
+      <div class="ds-meta"><span class="ds-pill ds-pill--ok">WCAG 2.2 AA</span><span class="ds-pill">Status: stable</span><span class="ds-pill">Block <code>.name-field</code></span></div>
+      <ul class="ds-toc"><li><a href="#overview">Overview</a></li><li><a href="#anatomy">Anatomy</a></li><li><a href="#states">States</a></li><li><a href="#responsive">Responsive</a></li><li><a href="#accessibility">Accessibility</a></li><li><a href="#content">Content</a></li><li><a href="#do-dont">Do and don't</a></li><li><a href="#code">Code</a></li><li><a href="#sources">Sources</a></li></ul>
+    </header>
+    <section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>The only text field in Pibbo. It lives in the grown-up area, behind the gate, in the section "Child's name" (L2-041, ADR 0041). A child never types and never sees it. Saving keeps the name on this device only; Clear name, saving an empty field or Clear progress removes it.</p>
+    </section>
+    <section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure "><form class="name-field"><label class="name-field__label" for="n2">Name</label><input class="name-field__input" id="n2" type="text" maxlength="20" autocomplete="off" aria-describedby="r2" value="Maya"><p class="name-field__rule" id="r2">Up to 20 letters. Spaces, hyphens and apostrophes are fine.</p><div class="name-field__actions"><button class="chunky chunky--ink chunky--md" type="button">Save name</button><button class="chunky chunky--white chunky--md" type="button">Clear name</button></div></form></figure><ol class="ds-anatomy__list"><li><div><b>Label</b><small>"Name", 18px semibold</small></div></li><li><div><b>Input</b><small>Andika 24px, 48px tall, 2px strong border</small></div></li><li><div><b>Rule</b><small>16px muted; danger with an icon when invalid</small></div></li><li><div><b>Actions</b><small>Save name (Chunky ink), Clear name (Chunky white) once a name is kept, 16px apart</small></div></li></ol></div>
+    </section>
+    <section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<div class="ds-matrix"><table><thead><tr><th scope="col">State</th><th scope="col">Field</th></tr></thead><tbody><tr><th scope="row">Empty (no name)</th><td><form class="name-field"><label class="name-field__label" for="n1">Name</label><input class="name-field__input" id="n1" type="text" maxlength="20" autocomplete="off" aria-describedby="r1"><p class="name-field__rule" id="r1">Up to 20 letters. Spaces, hyphens and apostrophes are fine.</p><div class="name-field__actions"><button class="chunky chunky--ink chunky--md" type="button">Save name</button></div></form></td></tr><tr><th scope="row">Focus</th><td><form class="name-field"><label class="name-field__label" for="n4">Name</label><input class="name-field__input" id="n4" type="text" maxlength="20" autocomplete="off" aria-describedby="r4" data-state="focus"><p class="name-field__rule" id="r4">Up to 20 letters. Spaces, hyphens and apostrophes are fine.</p><div class="name-field__actions"><button class="chunky chunky--ink chunky--md" type="button">Save name</button></div></form></td></tr><tr><th scope="row">Name kept</th><td><form class="name-field"><label class="name-field__label" for="n2">Name</label><input class="name-field__input" id="n2" type="text" maxlength="20" autocomplete="off" aria-describedby="r2" value="Maya"><p class="name-field__rule" id="r2">Up to 20 letters. Spaces, hyphens and apostrophes are fine.</p><div class="name-field__actions"><button class="chunky chunky--ink chunky--md" type="button">Save name</button><button class="chunky chunky--white chunky--md" type="button">Clear name</button></div></form></td></tr><tr><th scope="row">Invalid</th><td><form class="name-field"><label class="name-field__label" for="n3">Name</label><input class="name-field__input" id="n3" type="text" maxlength="20" autocomplete="off" aria-describedby="r3" value="Maya2" aria-invalid="true"><p class="name-field__rule name-field__rule--invalid" id="r3"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>Use letters only, up to 20. Spaces, hyphens and apostrophes are fine.</p><div class="name-field__actions"><button class="chunky chunky--ink chunky--md" type="button">Save name</button></div></form></td></tr></tbody></table></div>
+<p>After Save name or Clear name the section's status (<code>.grown-up__status</code>, <code>role="status"</code>) says "Name saved." or "Name cleared." with a tick.</p>
+    </section>
+    <section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive</a></h2>
+<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Width</th><th scope="col">Behaviour</th></tr></thead><tbody><tr><td>All</td><td>Full width of the section up to 28rem; the actions wrap.</td></tr></tbody></table></div>
+    </section>
+    <section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<h3>Role and pattern</h3><p>A native <code>form</code> with a labelled text <code>input</code>; Enter saves.</p><h3>Labelling</h3><p>The label names the input; the rule is its description (<code>aria-describedby</code>). Invalid is <code>aria-invalid="true"</code>, a danger border, an icon and words: never colour alone.</p><h3>Keyboard</h3><table class="ds-table ds-keys"><thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead><tbody><tr><td>Tab</td><td>Input, Save name, Clear name</td></tr><tr><td>Enter</td><td>Save name</td></tr></tbody></table>
+    </section>
+    <section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<ul><li>Letters (any language), spaces, hyphens and apostrophes; at most 20; trimmed, with single spaces.</li><li>The note above says where the name shows, that Pibbo never says it aloud, and that it stays on this device.</li></ul>
+    </section>
+    <section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don't</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><div class="ds-example__canvas "><form class="name-field"><label class="name-field__label" for="n1">Name</label><input class="name-field__input" id="n1" type="text" maxlength="20" autocomplete="off" aria-describedby="r1"><p class="name-field__rule" id="r1">Up to 20 letters. Spaces, hyphens and apostrophes are fine.</p><div class="name-field__actions"><button class="chunky chunky--ink chunky--md" type="button">Save name</button></div></form></div><figcaption>Behind the gate, for a grown-up.</figcaption></figure><figure class="ds-dont"><div class="ds-example__canvas "><p>A text field on a child's screen</p></div><figcaption>Ask a child to type.</figcaption></figure></div>
+    </section>
+    <section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Class / attribute</th><th scope="col">Effect</th></tr></thead><tbody><tr><td><code>.name-field__input[aria-invalid="true"]</code></td><td>Danger border</td></tr><tr><td><code>.name-field__rule--invalid</code></td><td>Danger text with an icon</td></tr></tbody></table></div>
+    </section>
+    <section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<p>Extracted from these mocks:</p><ul><li><a href="../../mocks/pages/grown-up/default.html">pages/grown-up/default</a></li><li><a href="../../mocks/pages/grown-up/name-set.html">pages/grown-up/name-set</a></li><li><a href="../../mocks/pages/grown-up/name-invalid.html">pages/grown-up/name-invalid</a></li><li><a href="../../mocks/pages/grown-up/name-cleared.html">pages/grown-up/name-cleared</a></li></ul>
+    </section>
+
+    <footer class="ds-footer"><span>Pibbo design system · extracted from <a href="../../mocks/index.html">docs/mocks</a> on 2026-11-27</span><a href="#top">Back to top</a></footer>
+  </main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>
