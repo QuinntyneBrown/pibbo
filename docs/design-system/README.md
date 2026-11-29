@@ -157,6 +157,7 @@ Core components from the generic catalog that Pibbo does not have (text field, s
 | Added `.switch--speed`; `.game-card--more`                                                                               | The prototype's speed switch was 44 px, 4 px apart, colour only; it is 64 px, 16 px apart, with a tick, as `.switch--step`. Home shows at most 6 activities a screen, so a group with more has a More picture. Added to the mocks first (journey 10, ADR 0014). |
 | Added `.pair--miss`                                                                                                      | A wrong partner shows a dashed inset ring. Reduced motion removes the shake and retains the ring. Matched partners share a corner shape and a fill colour. Added to the mocks first (journey 11, ADR 0015).                                                                                                           |
 | Added `.pairs--pictures` | Words and pictures (`L2-018`, ADR 0023): words beside their pictures, sized to the game area; one row each on a phone on its side. Taken from the mock unchanged. |
+| `.chant` in rows of ten (rows of five on a phone upright) | Counting dance counts 1 to 20 (`L2-009`, ADR 0036): 11 sits under 1 so the tens line up, and twenty numbers fit every width with nothing to scroll; a short phone upright puts Pibbo over the numeral beside the rows. Taken from the mock. |
 
 ## Open questions
 
