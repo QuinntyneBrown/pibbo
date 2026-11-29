@@ -2,8 +2,10 @@
   <pb-earned-pictures
     [title]="shown.title"
     [sections]="shown.sections"
+    [next]="shown.next"
     (heard)="hear($event)"
     (home)="leave()"
+    (tryIt)="tryIt($event)"
   />
 } @else {
   @let asked = question();

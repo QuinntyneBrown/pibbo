@@ -14,29 +14,50 @@ describe('earnedActivities', () => {
 });
 
 describe('checkResults', () => {
-  it('shows what was earned, reading first, and says the title and then each name', () => {
-    const results = checkResults(['which-is-bigger', 'rhyme-time'], activities, CHECK_GAME);
+  it('shows what was earned, reading first, and says the title, the next game and then each name', () => {
+    const asked = ['which-is-bigger', 'rhyme-time'];
+    const results = checkResults(asked, asked, activities, CHECK_GAME);
 
     expect(results.title).toBe('Look what you can do!');
     expect(results.sections.map((s) => s.heading)).toEqual(['Reading', 'Counting']);
+    expect(results.next).toEqual({ lead: 'You’re ready for', activity: activities[0] });
     expect(results.spoken).toEqual([
       CHECK_GAME.look.recording,
+      CHECK_GAME.ready.recording,
+      recording('count-the-toys'),
       recording('rhyme-time'),
       recording('which-is-bigger'),
     ]);
   });
 
   it('leaves out a subject with nothing earned', () => {
-    const results = checkResults(['rhyme-time'], activities, CHECK_GAME);
+    const results = checkResults(
+      ['rhyme-time', 'which-is-bigger'],
+      ['rhyme-time'],
+      activities,
+      CHECK_GAME,
+    );
 
     expect(results.sections.map((s) => s.heading)).toEqual(['Reading']);
+    expect(results.next?.lead).toBe('Let’s practise');
+    expect(results.next?.activity.id).toBe('which-is-bigger');
   });
 
-  it('has no list when nothing was earned, and says the child played', () => {
-    expect(checkResults([], activities, CHECK_GAME)).toEqual({
+  it('has no list when nothing was earned, says the child played and suggests a game missed', () => {
+    expect(checkResults(['rhyme-time'], [], activities, CHECK_GAME)).toEqual({
       title: 'You played the check game!',
       sections: [],
-      spoken: [CHECK_GAME.played.recording],
+      next: { lead: 'Let’s practise', activity: activities.find((a) => a.id === 'rhyme-time') },
+      spoken: [CHECK_GAME.played.recording, CHECK_GAME.practise.recording, recording('rhyme-time')],
     });
+  });
+
+  it('suggests nothing when every activity was asked and answered right', () => {
+    const all = activities.map((a) => a.id);
+    const results = checkResults(all, all, activities, CHECK_GAME);
+
+    expect(results.next).toBeNull();
+    expect(results.spoken).not.toContain(CHECK_GAME.ready.recording);
+    expect(results.spoken).toHaveLength(1 + all.length);
   });
 });

@@ -15,6 +15,7 @@ import {
   PROGRESS_STORE,
   RANDOM_SOURCE,
   type CheckChoice,
+  type CheckNextGame,
 } from '@pibbo/api';
 import {
   AnswerBar,
@@ -35,6 +36,7 @@ import {
   chooseAnswer,
   isCheckOver,
   makeQuestion,
+  nextGame,
   planCheck,
   PRACTISED_KEY,
   readActivities,
@@ -170,7 +172,12 @@ export class CheckGame {
 
   /** What the child can do, spoken and shown. */
   private finish(): void {
-    const results = checkResults(this.earned, ACTIVITY_CATALOGUE.activities, CHECK_GAME);
+    const results = checkResults(
+      this.questions.map((question) => question.activity),
+      this.earned,
+      ACTIVITY_CATALOGUE.activities,
+      CHECK_GAME,
+    );
     this.results.set(results);
     this.keep();
     void this.sayResults(results.spoken);
@@ -202,6 +209,17 @@ export class CheckGame {
     this.replay();
   }
 
+  /**
+   * Try it opens the suggested game (L2-040 #4). It counts as practised, as if opened from
+   * Home, so a later check can ask about it.
+   */
+  protected tryIt(next: CheckNextGame): void {
+    this.audio.stop();
+    const kept = this.progress.read(PRACTISED_KEY);
+    this.progress.write(PRACTISED_KEY, addActivities(kept, [next.activity.id], CHECKED_ACTIVITIES));
+    void this.router.navigate([next.activity.path]);
+  }
+
   protected leave(): void {
     this.audio.stop();
     void this.router.navigate(['/']);
@@ -214,11 +232,16 @@ export class CheckGame {
 
   private resultRecordings(): string[] {
     const asked = this.questions.map((question) => question.activity);
+    const { activities } = ACTIVITY_CATALOGUE;
+    // The game suggested is one asked or, with none missed, the one this would give.
+    const ready = nextGame(asked, asked, activities)?.activity;
     return [
       CHECK_GAME.look.recording,
       CHECK_GAME.played.recording,
-      ...ACTIVITY_CATALOGUE.activities
-        .filter((activity) => asked.includes(activity.id))
+      CHECK_GAME.practise.recording,
+      CHECK_GAME.ready.recording,
+      ...activities
+        .filter((activity) => asked.includes(activity.id) || activity === ready)
         .map((activity) => activity.recording),
     ];
   }
