@@ -1,5 +1,5 @@
 <pb-round-shell
-  title="Count and write"
+  title="Count and write to 20"
   [instruction]="instruction()"
   [mood]="mood()"
   [done]="done()"
@@ -7,13 +7,15 @@
   (replay)="replay()"
   (leave)="leave()"
 >
-  <div class="stage">
-    <pb-tenframes
-      [things]="round().things"
-      [frames]="frames()"
-      [countedAs]="round().countedAs"
+  <div class="stage" [class.stage--write]="round().phase !== 'counting'">
+    <pb-number-track
+      [target]="round().target"
+      [reached]="round().reached"
+      [shown]="shown()"
+      [complete]="round().phase === 'right' || round().phase === 'modelled'"
       [small]="round().phase !== 'counting'"
-      (touched)="countThing($event)"
+      [length]="trackLength"
+      (touched)="countNumber($event)"
     />
     @if (round().phase !== 'counting') {
       <pb-digit-pad

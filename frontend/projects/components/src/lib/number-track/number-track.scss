@@ -1,0 +1,133 @@
+:host {
+  display: flex;
+  flex: none;
+  justify-content: center;
+}
+
+// Cells are 60 px, 6 px apart: five columns on a phone (four below 22.5rem), ten from 48rem and
+// on a phone on its side, five at 80 px beside the pad from 64rem (ADR 0045).
+.track {
+  --cell: var(--target-child);
+  display: grid;
+  grid-template-columns: repeat(5, var(--cell));
+  grid-auto-rows: var(--cell);
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 22.49rem) {
+    grid-template-columns: repeat(4, var(--cell));
+  }
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(10, var(--cell));
+  }
+
+  @media (min-width: 64rem) {
+    --cell: var(--size-11);
+    grid-template-columns: repeat(5, var(--cell));
+  }
+
+  @media (max-height: 30rem) and (min-width: 40rem) {
+    grid-template-columns: repeat(10, var(--cell));
+    gap: var(--space-1);
+  }
+
+  @media (max-height: 30rem) and (min-width: 40rem) and (max-width: 43.99rem) {
+    grid-template-columns: repeat(7, var(--cell));
+  }
+}
+
+// While the child writes below 64rem the track is a strip that takes no touches.
+.track--small {
+  @media (max-width: 63.99rem) {
+    --cell: var(--size-4);
+    grid-template-columns: repeat(10, var(--cell));
+    gap: var(--space-1);
+
+    .track__cell {
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-sm);
+    }
+
+    .track__cell--target {
+      outline-width: 2px;
+      outline-offset: -2px;
+    }
+  }
+
+  @media (max-width: 63.99rem) and (max-height: 30rem) {
+    grid-template-columns: repeat(5, var(--cell));
+  }
+}
+
+.track__item {
+  display: flex;
+}
+
+.track__cell {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  color: var(--color-fg-muted);
+  font-family: var(--font-read);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  touch-action: manipulation;
+
+  @media (min-width: 64rem) {
+    font-size: var(--font-size-3xl);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.track__cell--later {
+  opacity: 0.55;
+}
+
+.track__cell--done {
+  background: var(--color-count-strong);
+  color: var(--color-fg-on-strong);
+}
+
+.track__cell--next {
+  background: var(--color-surface);
+  color: var(--color-fg);
+  box-shadow:
+    inset 0 0 0 4px var(--color-count),
+    0 var(--press-depth) 0 var(--color-depth);
+}
+
+.track__cell--target {
+  background: var(--color-surface);
+  color: var(--color-count-strong);
+  outline: 3px dashed var(--color-count-strong);
+  outline-offset: -3px;
+}
+
+.track__cell--target.track__cell--done {
+  background: var(--color-count-strong);
+  color: var(--color-fg-on-strong);
+  outline-style: solid;
+}
+
+@media (forced-colors: active) {
+  .track__cell {
+    border: 1px solid CanvasText;
+  }
+
+  .track__cell--next {
+    border: 4px double ButtonText;
+  }
+}

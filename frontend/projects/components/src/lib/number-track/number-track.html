@@ -1,0 +1,24 @@
+<ol
+  class="track"
+  [class.track--small]="small()"
+  [attr.aria-label]="'The number track, 1 to ' + length()"
+>
+  @for (cell of cells(); track cell.n) {
+    <li class="track__item">
+      <button
+        type="button"
+        class="track__cell"
+        [class.track__cell--done]="cell.state === 'done' || (cell.state === 'target' && complete())"
+        [class.track__cell--next]="cell.state === 'next'"
+        [class.track__cell--later]="cell.state === 'later'"
+        [class.track__cell--target]="cell.state === 'target'"
+        [class.track__cell--written]="cell.state === 'target' && shown() && !complete()"
+        [disabled]="cell.state !== 'next'"
+        [attr.aria-label]="cell.label"
+        (pbTap)="touched.emit(cell.n)"
+      >
+        {{ cell.text }}
+      </button>
+    </li>
+  }
+</ol>

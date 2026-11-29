@@ -1,21 +1,29 @@
 import type { Instruction } from '@pibbo/api';
-import { COUNT_THE_TOYS } from './count-the-toys-content';
 
 /**
- * The content of Count and write: data, not rules. `numbers` is the cast of the mock and of
- * L2-004 (14 and 7); which numbers Count covers, and in what order, is not decided (ADR 0009).
+ * The content of Count and write to 20: data, not rules. A round's target is one of `numbers`,
+ * 2 to 20 as in the prototype (ADR 0045); which numbers Count covers beyond that, and in what
+ * order, is not decided. Where words end in a number ("Count along! Tap 7."), the recording
+ * says the words and the number's own recording follows.
  */
 export const COUNT_AND_WRITE = {
-  numbers: [14, 7] as readonly number[],
+  numbers: Array.from({ length: 19 }, (_, i) => i + 2) as readonly number[],
   roundsPerPlay: 5,
-  toys: COUNT_THE_TOYS.toys,
-  count: COUNT_THE_TOYS.count,
-  praise: COUNT_THE_TOYS.praise,
-  hint: { text: 'Watch me write it.', recording: '/recordings/count/watch-me.wav' },
-  model: COUNT_THE_TOYS.model,
+  count: {
+    text: 'Count along! Tap',
+    recording: '/recordings/count/count-along.wav',
+    picture: 'tap',
+  } satisfies Instruction,
   write: {
-    text: 'Write how many.',
-    recording: '/recordings/count/write-how-many.wav',
+    text: 'What comes next? Write',
+    recording: '/recordings/count/what-comes-next.wav',
     picture: 'ask',
   } satisfies Instruction,
+  praise: { text: 'Lovely writing.', recording: '/recordings/count/lovely-writing.wav' },
+  retry: {
+    text: 'Try again. Follow the dots.',
+    recording: '/recordings/count/follow-the-dots.wav',
+  },
+  hint: { text: 'Watch me write it.', recording: '/recordings/count/watch-me.wav' },
+  model: { text: 'This is', recording: '/recordings/count/this-is.wav' },
 } as const;

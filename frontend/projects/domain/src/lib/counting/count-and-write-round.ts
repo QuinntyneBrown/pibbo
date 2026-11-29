@@ -1,38 +1,43 @@
-import type { RandomSource, Thing } from '@pibbo/api';
+import type { RandomSource, Stroke } from '@pibbo/api';
 import { answerOutcome, type AnswerOutcome } from '../rounds/answer-outcome';
+import { recogniseNumeral } from './recognise-numeral';
 
-/** A ten-frame holds ten things in two rows of five. */
-export const FRAME_SIZE = 10;
+/** The number track runs from 1 to 20 (L2-003, ADR 0045). */
+export const TRACK_LENGTH = 20;
 
-/** The largest number Count and write can ask: L2-003 says up to twenty. */
-export const LARGEST_WRITTEN = 20;
+/** The smallest target: there is at least one number to count along before it. */
+export const SMALLEST_TARGET = 2;
 
-/** The digit pad has two boxes: a third digit is ignored (L2-004 #4). */
+/** The number keys have two boxes: a third digit is ignored (L2-004 #5). */
 export const MAX_DIGITS = 2;
 
 /** What a Count and write round can be made from: content, not rules. */
 export interface CountAndWriteContent {
+  /** The targets a round can ask, each 2 to 20. */
   readonly numbers: readonly number[];
-  readonly toys: readonly { readonly name: string; readonly picture: string }[];
 }
 
 /**
- * Where a round is: the child counts the things, then writes the numeral with digit tiles;
- * a wrong numeral has Pibbo show the right touches (`hinting`) before the child writes again;
- * the round ends `right` or `modelled` (ADR 0009).
+ * Where a round is: the child counts along the track, then writes the target; a wrong numeral
+ * on the number keys has Pibbo show the right touches (`hinting`) before the child writes
+ * again; the round ends `right` or `modelled` (ADR 0045).
  */
 export type CountAndWritePhase = 'counting' | 'writing' | 'hinting' | 'right' | 'modelled';
+
+/** How the child writes: on the write pad, or with the number keys, the tap-only fallback. */
+export type WritingMode = 'pad' | 'keys';
 
 /** One Count and write round. Immutable: every rule returns a new value. */
 export interface CountAndWriteRound {
   readonly phase: CountAndWritePhase;
-  /** How many things there are: the numeral to write. */
-  readonly answer: number;
-  /** The things, in ten-frame order: thing `i` sits in cell `i % 10` of frame `i / 10`. */
-  readonly things: readonly Thing[];
-  /** For each thing, the number it was counted as, or null while it is not counted. */
-  readonly countedAs: readonly (number | null)[];
-  /** The digits written so far, at most as many as the answer has. */
+  /** The number to write, 2 to 20. */
+  readonly target: number;
+  /** How many numbers of the track are counted: 1 to `reached` are done. */
+  readonly reached: number;
+  readonly mode: WritingMode;
+  /** The strokes on the write pad, in write pad units. */
+  readonly strokes: readonly Stroke[];
+  /** The digits written with the number keys, at most two. */
   readonly written: readonly number[];
   /** Wrong answers so far in this round. */
   readonly wrong: number;
@@ -44,64 +49,62 @@ export interface CountAndWriteTouch {
   readonly spoken: number | null;
 }
 
-function pick<T>(random: RandomSource, from: readonly T[]): T {
-  return from[Math.min(from.length - 1, Math.floor(random.next() * from.length))]!;
-}
-
-/**
- * The ten-frames for `n` things (L2-003 #1): the indexes of the things in each frame, filled
- * in order, so 14 is one full frame and one with four.
- */
-export function tenFrames(n: number): number[][] {
-  if (n < 1 || n > LARGEST_WRITTEN) throw new RangeError(`cannot frame ${n} things`);
-  const frames: number[][] = [];
-  for (let i = 0; i < n; i++) {
-    if (i % FRAME_SIZE === 0) frames.push([]);
-    frames[frames.length - 1]!.push(i);
-  }
-  return frames;
-}
-
-/** A new round: how many from the content's numbers, which toys from the random source. */
+/** A new round: the target from the content's numbers, by the random source. */
 export function startCountAndWriteRound(
   random: RandomSource,
   content: CountAndWriteContent,
 ): CountAndWriteRound {
-  const answer = pick(random, content.numbers);
-  const things = tenFrames(answer)
-    .flat()
-    .map((cell) => {
-      const toy = pick(random, content.toys);
-      return { cell, name: toy.name, picture: toy.picture };
-    });
+  const { numbers } = content;
+  const target = numbers[Math.min(numbers.length - 1, Math.floor(random.next() * numbers.length))]!;
+  if (!Number.isInteger(target) || target < SMALLEST_TARGET || target > TRACK_LENGTH) {
+    throw new RangeError(`cannot ask for ${target}`);
+  }
   return {
     phase: 'counting',
-    answer,
-    things,
-    countedAs: things.map(() => null),
+    target,
+    reached: 0,
+    mode: 'pad',
+    strokes: [],
     written: [],
     wrong: 0,
   };
 }
 
+/** The number that takes the next touch while counting, or null once the count is done. */
+export function nextNumber(round: CountAndWriteRound): number | null {
+  return round.phase === 'counting' ? round.reached + 1 : null;
+}
+
 /**
- * One touch, one number (L2-003, as L2-001): an uncounted thing is counted as the next
- * number; a counted thing, one that does not exist, or any thing once counting is done,
- * changes nothing and speaks nothing. The last thing counted asks for the numeral.
+ * One touch, one number (L2-003 #2): only the next number counts, and it is spoken; a done
+ * number, a later one, the target, or any touch once counting is done changes nothing. The
+ * number before the target ends the counting.
  */
-export function countThing(round: CountAndWriteRound, index: number): CountAndWriteTouch {
-  if (
-    round.phase !== 'counting' ||
-    index < 0 ||
-    index >= round.things.length ||
-    round.countedAs[index] !== null
-  ) {
-    return { round, spoken: null };
-  }
-  const next = round.countedAs.filter((n) => n !== null).length + 1;
-  const countedAs = round.countedAs.map((n, i) => (i === index ? next : n));
-  const phase = next === round.things.length ? 'writing' : 'counting';
-  return { round: { ...round, countedAs, phase }, spoken: next };
+export function countNumber(round: CountAndWriteRound, n: number): CountAndWriteTouch {
+  if (n !== nextNumber(round)) return { round, spoken: null };
+  const phase = n === round.target - 1 ? 'writing' : 'counting';
+  return { round: { ...round, reached: n, phase }, spoken: n };
+}
+
+/** A stroke drawn on the pad is kept, only while writing on the pad and only if it has points. */
+export function addStroke(round: CountAndWriteRound, stroke: Stroke): CountAndWriteRound {
+  if (round.phase !== 'writing' || round.mode !== 'pad' || stroke.length === 0) return round;
+  return { ...round, strokes: [...round.strokes, stroke] };
+}
+
+/** Clear wipes the pad, only while writing. */
+export function clearStrokes(round: CountAndWriteRound): CountAndWriteRound {
+  return round.phase === 'writing' && round.strokes.length > 0 ? { ...round, strokes: [] } : round;
+}
+
+/** The number keys take the pad's place (ADR 0045 #7); what was drawn stays on the pad. */
+export function useKeys(round: CountAndWriteRound): CountAndWriteRound {
+  return round.phase === 'writing' && round.mode === 'pad' ? { ...round, mode: 'keys' } : round;
+}
+
+/** The pencil brings the pad back; what was keyed stays in the boxes. */
+export function usePad(round: CountAndWriteRound): CountAndWriteRound {
+  return round.phase === 'writing' && round.mode === 'keys' ? { ...round, mode: 'pad' } : round;
 }
 
 /** The digits of a number, most significant first: 14 is [1, 4]. */
@@ -110,12 +113,13 @@ export function digitsOf(n: number): number[] {
 }
 
 /**
- * The child touches a digit tile (L2-004 #5): it is written in the next box and spoken. Only
- * while writing, only a digit 0 to 9, and never a third (L2-004 #4).
+ * The child touches a number key (L2-004 #5): the digit is written in the next box and
+ * spoken. Only while writing with the keys, only a digit 0 to 9, and never a third.
  */
 export function writeDigit(round: CountAndWriteRound, digit: number): CountAndWriteTouch {
   if (
     round.phase !== 'writing' ||
+    round.mode !== 'keys' ||
     !Number.isInteger(digit) ||
     digit < 0 ||
     digit > 9 ||
@@ -131,6 +135,19 @@ export function clearDigits(round: CountAndWriteRound): CountAndWriteRound {
   return round.phase === 'writing' && round.written.length > 0 ? { ...round, written: [] } : round;
 }
 
+/** Whether anything is written in the way the child is writing now. */
+export function hasWriting(round: CountAndWriteRound): boolean {
+  return round.mode === 'pad' ? round.strokes.length > 0 : round.written.length > 0;
+}
+
+/**
+ * Whether the track's target shows its numeral (L2-004 #1): once something is written, and
+ * when the round is done. Until then it shows "?".
+ */
+export function targetShown(round: CountAndWriteRound): boolean {
+  return round.phase === 'right' || round.phase === 'modelled' || hasWriting(round);
+}
+
 /** What Check did: the round after it and what follows, or null when there was nothing to check. */
 export interface CountAndWriteCheck {
   readonly round: CountAndWriteRound;
@@ -138,23 +155,30 @@ export interface CountAndWriteCheck {
 }
 
 /**
- * Check the numeral written (L2-004, L2-026). Right ends the round; a wrong one clears the
- * boxes and has Pibbo show the right touches (`hinting`); the third wrong one is modelled,
- * with the answer written in the boxes. Nothing counted is taken away.
+ * Check what is written (L2-004, L2-026). On the pad the strokes are read by the forgiving
+ * `recogniseNumeral`; on the keys the digits must be the target's. Right ends the round. A
+ * wrong one is a chance to try again: on the pad the strokes clear and the child writes again,
+ * on the keys the boxes clear and Pibbo shows the right touches (`hinting`). The third wrong
+ * one is modelled. Nothing counted is taken away.
  */
 export function checkNumeral(round: CountAndWriteRound): CountAndWriteCheck {
-  if (round.phase !== 'writing' || round.written.length === 0) return { round, outcome: null };
-  const right = round.written.join('') === String(round.answer);
+  if (round.phase !== 'writing' || !hasWriting(round)) return { round, outcome: null };
+  const right =
+    round.mode === 'pad'
+      ? recogniseNumeral(round.strokes, round.target)
+      : round.written.join('') === String(round.target);
   const outcome = answerOutcome(round.wrong, right);
   if (outcome === 'right') return { round: { ...round, phase: 'right' }, outcome };
   const wrong = round.wrong + 1;
   if (outcome === 'model') {
     return {
-      round: { ...round, phase: 'modelled', wrong, written: digitsOf(round.answer) },
+      round: { ...round, phase: 'modelled', wrong, strokes: [], written: digitsOf(round.target) },
       outcome,
     };
   }
-  return { round: { ...round, phase: 'hinting', wrong, written: [] }, outcome };
+  return round.mode === 'pad'
+    ? { round: { ...round, wrong, strokes: [] }, outcome }
+    : { round: { ...round, phase: 'hinting', wrong, written: [] }, outcome };
 }
 
 /** Pibbo has shown the right touches; the child writes again. */
