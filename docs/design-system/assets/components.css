@@ -89,6 +89,14 @@ img { display: block; max-width: 100%; }
 .stars { display: flex; gap: var(--space-0-5); }
 .star--sm { width: var(--size-2); height: var(--size-2); }
 .skills__stars { justify-content: center; margin-top: var(--space-1); }
+/* Where room is short (a phone upright, or on its side), an earned picture's stars sit beside its glyph, a little smaller, so it is no taller (L2-042). */
+@media (max-width: 29.99rem), (orientation: landscape) and (min-width: 32rem) and (max-height: 30rem) {
+  .skills__picture { flex-flow: row wrap; column-gap: var(--space-1); }
+  .skills__title { flex-basis: 100%; order: 1; }
+  .skills__stars { margin-top: 0; }
+  .skills__stars .star { width: calc(var(--size-2) * 0.75); height: calc(var(--size-2) * 0.75); }
+}
+
 
 /* ---------- Activity shell: every game shares it ---------- */
 .shell { display: flex; flex-direction: column; min-height: 100vh; }

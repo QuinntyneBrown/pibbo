@@ -6,8 +6,9 @@
 // Unlit: a sunken fill with the border's outline; lit: the reward fill with a strong outline,
 // so a lit star is told by its fill and outline, not its colour alone (L2-042 #2).
 .star {
-  width: var(--size-2);
-  height: var(--size-2);
+  // A parent may make the small stars smaller still where room is short.
+  width: var(--star-size, var(--size-2));
+  height: var(--star-size, var(--size-2));
   flex: none;
   fill: var(--color-bg-sunken);
   stroke: var(--color-border);

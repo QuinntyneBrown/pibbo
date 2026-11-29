@@ -378,7 +378,8 @@ test.describe('Check game: what the child can do', () => {
     await expect(check.progress).toHaveCount(0);
     // Apart from the activities' own picture glyphs, no number, mark of a miss or score.
     expect(await check.resultsText()).not.toMatch(/%|score|wrong|miss|correct|\d+ ?(of|\/) ?\d+/i);
-    await expect(page.locator('.results [class*="star"]')).toHaveCount(0);
+    // Each earned picture carries its game's stars, which count finishes, not answers (L2-042 #5).
+    await expect(page.locator('.results .skills__stars')).toHaveCount(2);
     // The title, the next game (L2-040 #3), then each earned picture as shown.
     await expect
       .poll(async () => (await spoken.recordings()).slice(-5))

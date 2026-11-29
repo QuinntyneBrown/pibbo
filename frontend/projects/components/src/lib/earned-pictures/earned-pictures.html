@@ -35,6 +35,9 @@
               <button type="button" class="skills__picture" (pbTap)="heard.emit(picture.recording)">
                 <span class="skills__glyph" aria-hidden="true">{{ picture.glyph }}</span>
                 <span class="skills__title">{{ picture.name }}</span>
+                @if (stars(); as counts) {
+                  <pb-stars class="skills__stars" [count]="counts[picture.id] ?? 0" />
+                }
               </button>
             </li>
           }

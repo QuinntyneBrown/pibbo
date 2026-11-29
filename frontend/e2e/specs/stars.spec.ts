@@ -4,6 +4,7 @@ import { HomePage } from '../pages/home.page';
 import { CountingDancePage } from '../pages/counting-dance.page';
 import { CountTheToysPage } from '../pages/count-the-toys.page';
 import { LessonPage } from '../pages/lesson.page';
+import { CheckGamePage } from '../pages/check-game.page';
 
 const SLOW = 900;
 
@@ -207,5 +208,24 @@ test.describe('Stars in a guided lesson', () => {
       games: { 'count-the-toys': 1 },
       lessons: [],
     });
+  });
+});
+
+test.describe('Stars on the check results', () => {
+  test("Given stars kept on the device, when the check results are shown, then each earned picture shows its game's three stars, as on Home, and the check earns and takes none", async ({
+    page,
+  }) => {
+    const check = new CheckGamePage(page);
+    const kept = { version: 1, games: { 'rhyme-time': 2 }, lessons: [] };
+    await check.openWithStored('stars', JSON.stringify(kept));
+    await check.openPractised(['which-is-bigger', 'rhyme-time']);
+    await check.play();
+
+    await expect(check.earned).toHaveCount(2);
+    await expect(check.earnedStars('Rhyme time').locator('.star')).toHaveCount(3);
+    await expect(check.earnedStars('Rhyme time').locator('.star--on')).toHaveCount(2);
+    await expect(check.earnedStars('Rhyme time')).toHaveAccessibleName('2 of 3 stars');
+    await expect(check.earnedStars('Which is bigger?').locator('.star--on')).toHaveCount(0);
+    expect(await check.stored('stars')).toEqual(kept);
   });
 });

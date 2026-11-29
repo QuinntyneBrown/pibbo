@@ -40,8 +40,11 @@ import {
   nextGame,
   planCheck,
   PRACTISED_KEY,
+  LESSONS,
   readActivities,
+  readStars,
   startCheckRound,
+  STARS_KEY,
   type CheckResults,
 } from '@pibbo/domain';
 import { BrowserAssetPreloader } from '../../browser/browser-asset-preloader';
@@ -82,6 +85,12 @@ export class CheckGame {
     readActivities(this.progress.read(PRACTISED_KEY), CHECKED_ACTIVITIES),
     CHECKED_ACTIVITIES,
   ).map((activity) => makeQuestion(this.random, activity));
+  /** Each game's stars, read once: shown on the results, never earned or taken here (L2-042 #5). */
+  protected readonly stars = readStars(
+    this.progress.read(STARS_KEY),
+    ACTIVITY_CATALOGUE.activities.map((a) => a.id),
+    LESSONS.map((l) => l.id),
+  ).games;
   /** Which question is asked. */
   protected readonly at = signal(0);
   protected readonly question = computed(() => this.questions[this.at()]!);
