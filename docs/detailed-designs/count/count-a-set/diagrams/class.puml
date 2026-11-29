@@ -41,7 +41,8 @@ class countingRules <<pure>> {
   +touch(r: CountRound, id: string): TouchResult
   +choicesFor(n: number, rnd: RandomSource): number[]
   +judge(r: CountRound, numeral: number): Answer
-  +layout(n: number, area: Size): Position[]
+  +layout(n: number): number[]
+  +RUG_SPOTS: Spot[10]
 }
 class TouchResult {
   +round: CountRound
