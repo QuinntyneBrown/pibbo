@@ -14,7 +14,9 @@
     >
       <img class="picture" [src]="thing.picture" alt="" draggable="false" />
       @if (counted !== null) {
-        <span class="rug__badge" aria-hidden="true">{{ counted }}</span>
+        <span class="rug__badge" [class.rug__badge--new]="fresh() === i" aria-hidden="true">{{
+          counted
+        }}</span>
       }
     </button>
   }

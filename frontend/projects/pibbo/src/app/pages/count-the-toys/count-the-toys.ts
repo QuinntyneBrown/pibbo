@@ -60,6 +60,8 @@ export class CountTheToys {
   protected readonly praising = signal(false);
   /** The thing Pibbo lights while it counts again. */
   protected readonly lit = signal<number | null>(null);
+  /** The thing counted by the latest touch, whose badge pops in; none once the tab rests. */
+  protected readonly fresh = signal<number | null>(null);
   private endPraise: (() => void) | null = null;
 
   protected readonly counted = computed(() => countedSoFar(this.round()));
@@ -95,10 +97,13 @@ export class CountTheToys {
     // Every recording and picture a round can play or show is fetched before the first touch
     // (L2-032 #3).
     inject(ASSET_PRELOADER).preload([...contentAssets(COUNT_THE_TOYS), ...numberRecordings(0, 10)]);
-    // It rests: sound stops while the tab is hidden, and nothing resumes until a touch.
+    // It rests: sound and the badge's pop stop while the tab is hidden, and nothing resumes
+    // until a touch.
     const document = inject(DOCUMENT);
     const rest = () => {
-      if (document.visibilityState === 'hidden') this.audio.stop();
+      if (document.visibilityState !== 'hidden') return;
+      this.audio.stop();
+      this.fresh.set(null);
     };
     document.addEventListener('visibilitychange', rest);
     inject(DestroyRef).onDestroy(() => {
@@ -114,6 +119,7 @@ export class CountTheToys {
     const { round, spoken } = touchThing(this.round(), index);
     if (spoken === null) return;
     this.round.set(round);
+    this.fresh.set(index);
     const outcome = await this.audio.play(numberRecording(spoken));
     // The question follows the last number, never over it; a newer sound cancels it.
     if (round.phase === 'choosing' && outcome !== 'stopped' && this.round() === round) {
@@ -186,6 +192,7 @@ export class CountTheToys {
   private next(): void {
     this.stopPraise();
     this.lit.set(null);
+    this.fresh.set(null);
     const done = this.done() + 1;
     if (done >= COUNT_THE_TOYS.roundsPerPlay) {
       this.finish();

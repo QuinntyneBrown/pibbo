@@ -166,7 +166,7 @@ Frame `3hcKaPmwMhuDctdU1Dz5XN`. Counting.
 ### Components
 - [ ] Rug (sky-soft area) with toys scattered at fixed spots
 - [ ] Toy button: teddy, duck or ball picture (Picture)
-- [ ] Counted toy: dimmed picture with a numbered badge (1, 2, 3…) that pops in
+- [x] Counted toy: dimmed picture with a numbered badge (1, 2, 3…) that pops in
 - [ ] Counted toy is disabled (one touch, one number)
 - [ ] Count panel "Counted" with the running numeral
 - [ ] "How many?" with three numeral choices (total −1, total, total +1)

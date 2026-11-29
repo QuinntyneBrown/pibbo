@@ -82,6 +82,25 @@
   }
 }
 
+// The number just counted pops in once; reduced motion shows it still.
+@media (prefers-reduced-motion: no-preference) {
+  .rug__badge--new {
+    animation: count-stamp 180ms var(--ease-out-quint);
+  }
+}
+
+@keyframes count-stamp {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
 $columns: (12.5%, 37.5%, 62.5%, 87.5%);
 $rows: (16.7%, 50%, 83.3%);
 @for $cell from 0 through 11 {
