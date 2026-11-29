@@ -2,11 +2,12 @@
 
 ## Overview
 
-The *check game* presents 5 to 8 mixed *check questions* from what the child has practised and ends with *earned pictures* of what they can do. It shows no score, percentage, red mark, count of misses or name (ADR 0027).
+The *check game* presents 5 to 8 mixed *check questions* from what the child has practised and ends with *earned pictures* of what they can do and one *next game* to try. It shows no score, percentage, red mark, count of misses or name (ADR 0027).
 
 - **check question** — one instruction, something shown, three choices and Check
 - **practised** — an activity the child has opened from Home
 - **earned picture** — an activity's picture, standing for a question answered right
+- **next game** — the one activity the results suggest, opened by Try it
 
 With nothing practised the questions come from the first lesson's activities. Each question takes one answer: a wrong one is praised for effort, “Good try! On to the next one.”, and the check moves on (ADR 0039).
 
@@ -16,15 +17,17 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 
 - **`CheckGame`** — lazy route `/check` that plays the questions and then shows the results. It provides the asset preloader, fetches this question's and the next question's pictures and recordings, and stops sound and timers when it is destroyed or hidden.
 - **`CheckQuestionView`** (`pb-check-question`) — presentation of what is shown and the three choices (`.stage--question`, `.show`, `.pick`).
-- **`EarnedPictures`** (`pb-earned-pictures`) — presentation of the results: earned pictures grouped as Reading and Counting, each a button, and Home (`.results`, `.skills`).
+- **`EarnedPictures`** (`pb-earned-pictures`) — presentation of the results: earned pictures grouped as Reading and Counting, each a button; the next game's line under the title (`.results__next`, `.results__game`); Try it (`.results__try`, Chunky ink with an arrow, output `tryIt`) and Home (`.results__home`) (`.results`, `.skills`).
 - **`CheckCard`** (`pb-check-card`) — the check game's picture on Home (`.check-card--home`).
 - **`ProgressBar`** (`pb-progress-bar`) — the shell's progress bar, also for 6 to 8 rounds.
 - **`planCheck`**, **`makeQuestion`** — pure functions in `@pibbo/domain/rounds`: which activities are asked, and one question for each, from the activities' own content and the injected random source.
 - **`CheckRound`** — pure state machine: `choosing`, then `right` or `wrong`, each over (ADR 0039). `checkQuestionRound` checks the choice. Either way the choice stays pressed, every choice is locked and Next goes on; no answer is ticked. A right answer gives brief praise ("Yes!", `L2-026` #3); a wrong one says and shows "Good try! On to the next one." in the lilac answer bar (`model` kind) while Pibbo looks puzzled (`oh`).
 - **`checkResults`** — what the child sees and hears at the end: the activities answered right (`earnedActivities`: once each, in Home's order), grouped as Reading then Counting, with the title and the recordings to say. It is given no score, count or miss.
+- **`nextGame`** — pure rule (`L2-040`, ADR 0040), given the ids asked and the ids answered right: the first missed activity in Home's order ("Let's practise"), else the first activity not asked in Home's order ("You're ready for"), else none. `checkResults` puts it in `next` and its lead and the activity's name recording after the title in `spoken`. Home's order is a stand-in until a lesson order is decided.
+- **Try it** — `CheckGame` stops the sound, adds the suggested id to `pibbo:practised` as Home does, and navigates to its path; the activity's own leave returns Home.
 - **Practice and results** (`@pibbo/domain/storage`) — `readActivities` checks a stored value (version 1, known ids, no repeats); `addActivities` adds without duplicates.
 - **`ProgressStore`** — contract `PROGRESS_STORE` in `@pibbo/api`; `BrowserProgressStore` keeps JSON in `localStorage` under `pibbo:`, never throws, and `clearAll` removes every `pibbo:` key. Home records `pibbo:practised` when an activity is opened; the check game writes `pibbo:earned` when its results are shown.
-- **`CHECK_GAME`** — content in `check-game-content.json`: the number of rounds, the first lesson's activities (a stand-in until journey 22), each question's instruction, the praise and "Good try! On to the next one." (`goodTry`), and the result lines. The content check fails the build when a recording is missing.
+- **`CHECK_GAME`** — content in `check-game-content.json`: the number of rounds, the first lesson's activities (a stand-in until journey 22), each question's instruction, the praise and "Good try! On to the next one." (`goodTry`), the result lines and the next game's leads (`practise`, `ready`). The content check fails the build when a recording is missing.
 
 ### Questions
 
@@ -67,6 +70,17 @@ Acceptance criteria of `L2-023` (Check game), in short:
 6. Each question is spoken and shown, offers three choices, and Check takes no touch until one is chosen.
 7. Home's check game picture says "What do I know?" and opens the game.
 
+| `L2-040` | `L1-021` | Next game from the check. The results suggest one next game, spoken and shown, and Try it opens it. |
+|---|---|---|
+
+Acceptance criteria of `L2-040`, in short:
+
+1. With something missed, the first missed activity in Home's order: "Let's practise" and its name.
+2. With nothing missed, the first activity not asked in Home's order: "You're ready for" and its name; with none, only Home.
+3. Spoken in the order shown: the title, the suggestion, then each earned picture; the rule is pure and takes no score.
+4. Try it (Chunky ink, arrow, 60 px, 16 px from Home) opens the game at its route and counts it as practised; its leave returns Home.
+5. Home's order is a stand-in until a lesson order is decided.
+
 ## Diagrams
 
 ### System context
@@ -104,7 +118,16 @@ Selection falls back to the first lesson; results show earned pictures and are s
 - A wrong answer moves on (ADR 0039, amending ADR 0027 #1): `CheckPhase` is `choosing | right | wrong`, `tryCheckAgain` and the count of misses go, and `CheckQuestion` loses `hint` and `answerSpoken`. `pb-check-question` loses its `right` input and tick. The check game's hint lines, "Here is the answer." and their recordings go from the content; `goodTry` and `check/good-try.wav` come in.
 - Next after a wrong answer is the same control and step as after a right one, so the results follow the last question whichever way it was answered.
 
+## Decisions (issue #276)
+
+- The results suggest a game, not a sound (ADR 0040): "vowel teams, like oa in boat" would decide an order of sounds, which `AGENTS.md` leaves open. `nextGame` uses Home's order as a stand-in.
+- Issue #276 says a wrong answer stays as `retry.html` drew it with Try again; ADR 0039 (issue #281) replaced that with "Good try! On to the next one." and is kept.
+- Try it counts as practised (amends ADR 0027 #6), so a game first played from the results can be asked about in the next check.
+- The class and sequence diagrams' `.puml` sources changed; their PNGs need re-rendering (no PlantUML renderer was available).
+
 ## Open questions
+
+- Which game comes next once a lesson order exists (ADR 0040 #3).
 
 - Whether Pibbo remembers what a child has practised is for the repository owner to confirm (ADR 0027 #5).
 - The first lesson's activities are a stand-in until journey 22 (ADR 0027 #4).

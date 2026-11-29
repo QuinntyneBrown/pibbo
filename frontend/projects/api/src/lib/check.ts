@@ -49,3 +49,10 @@ export interface CheckResultSection {
   readonly heading: string;
   readonly pictures: readonly Pick<Activity, 'id' | 'name' | 'glyph' | 'recording'>[];
 }
+
+/** The one next game the results suggest (L2-040): a lead line, then the game's name. */
+export interface CheckNextGame {
+  /** "Let's practise" or "You're ready for". */
+  readonly lead: string;
+  readonly activity: Pick<Activity, 'id' | 'name' | 'recording' | 'path'>;
+}

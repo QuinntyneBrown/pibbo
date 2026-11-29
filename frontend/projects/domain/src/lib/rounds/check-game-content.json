@@ -45,5 +45,7 @@
   "goodTry": {
     "text": "Good try! On to the next one.",
     "recording": "/recordings/check/good-try.wav"
-  }
+  },
+  "practise": { "text": "Let’s practise", "recording": "/recordings/check/lets-practise.wav" },
+  "ready": { "text": "You’re ready for", "recording": "/recordings/check/youre-ready-for.wav" }
 }

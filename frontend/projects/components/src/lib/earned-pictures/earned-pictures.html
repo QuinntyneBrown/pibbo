@@ -1,9 +1,26 @@
 <main class="results" aria-labelledby="results-title">
   <header class="results__hero">
     <pb-pibbo size="lg" mood="cheer" />
-    <h1 id="results-title" class="results__title">{{ title() }}</h1>
+    <div class="results__copy">
+      <h1 id="results-title" class="results__title">{{ title() }}</h1>
+      @if (next(); as game) {
+        <p class="results__next">
+          {{ game.lead }} <span class="results__game">{{ game.activity.name }}</span>
+        </p>
+      }
+    </div>
     <div class="results__actions">
-      <button type="button" class="chunky chunky--white" (pbTap)="home.emit()">Home</button>
+      @if (next(); as game) {
+        <button type="button" class="chunky chunky--ink results__try" (pbTap)="tryIt.emit(game)">
+          Try it
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+      }
+      <button type="button" class="chunky chunky--white results__home" (pbTap)="home.emit()">
+        Home
+      </button>
     </div>
   </header>
   <div class="results__lists">

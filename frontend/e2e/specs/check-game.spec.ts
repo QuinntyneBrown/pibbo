@@ -1,6 +1,7 @@
-// Traces to: L2-023, L2-024, L2-025, L2-026
+// Traces to: L2-023, L2-024, L2-025, L2-026, L2-040
 import { test, expect } from '../fixtures/test';
 import { CheckGamePage } from '../pages/check-game.page';
+import { CountTheToysPage } from '../pages/count-the-toys.page';
 import { HomePage } from '../pages/home.page';
 
 const CARD = '/recordings/home/check-game.wav';
@@ -358,6 +359,8 @@ for (const size of [
 
 const LOOK = '/recordings/check/look-what-you-can-do.wav';
 const PLAYED = '/recordings/check/you-played-the-check-game.wav';
+const READY = '/recordings/check/youre-ready-for.wav';
+const PRACTISE = '/recordings/check/lets-practise.wav';
 const home = (id: string) => `/recordings/home/${id}.wav`;
 
 test.describe('Check game: what the child can do', () => {
@@ -376,9 +379,10 @@ test.describe('Check game: what the child can do', () => {
     // Apart from the activities' own picture glyphs, no number, mark of a miss or score.
     expect(await check.resultsText()).not.toMatch(/%|score|wrong|miss|correct|\d+ ?(of|\/) ?\d+/i);
     await expect(page.locator('.results [class*="star"]')).toHaveCount(0);
+    // The title, the next game (L2-040 #3), then each earned picture as shown.
     await expect
-      .poll(async () => (await spoken.recordings()).slice(-3))
-      .toEqual([LOOK, home('rhyme-time'), home('which-is-bigger')]);
+      .poll(async () => (await spoken.recordings()).slice(-5))
+      .toEqual([LOOK, READY, home('count-the-toys'), home('rhyme-time'), home('which-is-bigger')]);
   });
 
   test('Given the results, when an earned picture is touched, then it says its name', async ({
@@ -420,7 +424,9 @@ test.describe('Check game: what the child can do', () => {
     await expect(check.resultsTitle).toHaveText('You played the check game!');
     await expect(check.earnedLists).toHaveCount(0);
     await expect(check.earned).toHaveCount(0);
-    await expect.poll(async () => (await spoken.recordings()).at(-1)).toBe(PLAYED);
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-3))
+      .toEqual([PLAYED, PRACTISE, home('which-is-bigger')]);
     await expect(check.home).toHaveText('Home');
     const box = (await check.home.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(60);
@@ -429,6 +435,91 @@ test.describe('Check game: what the child can do', () => {
     await check.touch(check.home);
 
     await expect(check.card()).toBeVisible();
+  });
+});
+
+test.describe('Check game: the next game', () => {
+  test('Given every question answered right, when the results are shown, then “You’re ready for” the first game not asked is said after the title and shown under it', async ({
+    page,
+    spoken,
+  }) => {
+    const check = new CheckGamePage(page);
+    await check.openPractised(['which-is-bigger', 'rhyme-time']);
+    await check.play();
+
+    await expect(check.next).toHaveText('You’re ready for Count the toys');
+    await expect(check.nextGame).toHaveText('Count the toys');
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-5, -2))
+      .toEqual([LOOK, READY, home('count-the-toys')]);
+  });
+
+  test('Given a question missed, when the results are shown, then “Let’s practise” the game missed is said and shown, and nothing marks the miss', async ({
+    page,
+    spoken,
+  }) => {
+    const check = new CheckGamePage(page);
+    await check.openPractised(['which-is-bigger', 'rhyme-time']);
+    await check.play((asked) => (asked.startsWith('Which number') ? 'miss' : 'earn'));
+
+    await expect(check.next).toHaveText('Let’s practise Which is bigger?');
+    expect(await check.earnedNames()).toEqual(['Rhyme time']);
+    await expect
+      .poll(async () => (await spoken.recordings()).slice(-4))
+      .toEqual([LOOK, PRACTISE, home('which-is-bigger'), home('rhyme-time')]);
+    expect(await check.resultsText()).not.toMatch(/wrong|miss|score/i);
+  });
+
+  test('@critical Given the results, when the child touches Try it, then the suggested game opens, counts as practised, and its leave returns Home', async ({
+    page,
+  }) => {
+    const check = new CheckGamePage(page);
+    await check.openPractised(['which-is-bigger', 'rhyme-time']);
+    await check.play();
+    await expect(check.nextGame).toHaveText('Count the toys');
+    await expect(check.tryIt).toHaveText('Try it');
+    await expect(check.tryIt.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+
+    await check.touch(check.tryIt);
+
+    const toys = new CountTheToysPage(page);
+    await expect(toys.root).toBeVisible();
+    await expect(page).toHaveURL(/\/count\/toys$/);
+    expect(await check.stored('practised')).toEqual({
+      version: 1,
+      activities: ['count-the-toys', 'which-is-bigger', 'rhyme-time'],
+    });
+
+    await toys.touch(toys.leave);
+
+    await expect(check.card()).toBeVisible();
+  });
+
+  test('Given the results, when the child touches Home, then Home returns and nothing new is practised', async ({
+    page,
+  }) => {
+    const check = new CheckGamePage(page);
+    await check.openPractised(['which-is-bigger']);
+    await check.play();
+
+    await check.touch(check.home);
+
+    await expect(check.card()).toBeVisible();
+    expect(await check.stored('practised')).toEqual({
+      version: 1,
+      activities: ['which-is-bigger'],
+    });
+  });
+
+  test('Given nothing answered right, when the results are shown, then the first game asked in Home’s order is suggested to practise', async ({
+    page,
+  }) => {
+    const check = new CheckGamePage(page);
+    await check.openPractised(['rhyme-time', 'count-and-write']);
+    await check.play(() => 'miss');
+
+    await expect(check.resultsTitle).toHaveText('You played the check game!');
+    await expect(check.next).toHaveText('Let’s practise Count and write');
   });
 });
 
@@ -441,7 +532,7 @@ for (const size of [
   test.describe(`Check game: eight earned pictures at ${size.width} x ${size.height}`, () => {
     test.use({ viewport: size });
 
-    test('Given eight activities earned, when the results are shown, then every picture and Home is at least 60 x 60 px, in view, and nothing scrolls', async ({
+    test('Given eight activities earned, when the results are shown, then every picture, Try it and Home is at least 60 x 60 px, in view, and nothing scrolls', async ({
       page,
     }) => {
       const check = new CheckGamePage(page);
@@ -450,7 +541,7 @@ for (const size of [
       await check.play();
 
       await expect(check.earned).toHaveCount(8);
-      for (const target of [...(await check.earned.all()), check.home]) {
+      for (const target of [...(await check.earned.all()), check.tryIt, check.home]) {
         const box = (await target.boundingBox())!;
         expect(box.width).toBeGreaterThanOrEqual(60);
         expect(box.height).toBeGreaterThanOrEqual(60);
@@ -458,6 +549,11 @@ for (const size of [
         expect(box.x + box.width).toBeLessThanOrEqual(size.width);
         expect(box.y + box.height).toBeLessThanOrEqual(size.height);
       }
+      // Try it and Home are well apart (L2-040 #4).
+      const a = (await check.tryIt.boundingBox())!;
+      const b = (await check.home.boundingBox())!;
+      const apart = Math.max(b.x - (a.x + a.width), b.y - (a.y + a.height));
+      expect(apart).toBeGreaterThanOrEqual(16);
       expect(await check.scrolls()).toBe(false);
     });
   });

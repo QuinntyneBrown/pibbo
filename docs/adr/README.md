@@ -41,3 +41,4 @@
 | [0037](0037-rocket-countdown-starts-from-3-and-stacks-below-768.md) | Rocket countdown starts from 3 to 20, and stacks below 768 px | Accepted; amends 0011 |
 | [0038](0038-count-the-toys-scattered-spots-and-count-again.md) | Count the toys: scattered spots, and "count them again" starts the count afresh | Accepted; amends 0007 |
 | [0039](0039-check-game-moves-on-after-a-wrong-answer.md) | The check game moves on after a wrong answer: "Good try! On to the next one." | Accepted; amends 0027 |
+| [0040](0040-check-game-suggests-a-next-game.md) | The check game's results suggest a next game, and Try it opens it | Accepted; amends 0027 |

@@ -480,7 +480,8 @@
       "requirements": [
         "L2-023",
         "L2-025",
-        "L2-026"
+        "L2-026",
+        "L2-040"
       ],
       "states": [
         "default",
@@ -493,6 +494,7 @@
         "letter-question",
         "adding-question",
         "results",
+        "results-practise",
         "results-none"
       ],
       "prototype_frame": "uqsXti2BwppQA9k9zEtnFN",

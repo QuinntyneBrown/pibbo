@@ -16,9 +16,13 @@
   color: var(--color-on-reward);
 }
 
-.results__title {
+.results__copy {
   min-width: 0;
-  flex: 1;
+  // At least 12rem, so on a narrow phone Try it and Home wrap below it.
+  flex: 1 1 12rem;
+}
+
+.results__title {
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
@@ -28,27 +32,65 @@
   }
 }
 
+.results__next {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+}
+
+.results__game {
+  font-weight: var(--font-weight-bold);
+}
+
 .results__actions {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
+  gap: var(--gap-targets);
   margin-left: auto;
 }
 
 .chunky {
+  display: inline-flex;
   min-width: var(--target-child);
   min-height: var(--target-child);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   padding: 0 var(--space-8);
   border: 0;
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-fg);
   font-family: var(--font-display);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.chunky--white {
+  background: var(--color-surface);
+  color: var(--color-fg);
   box-shadow:
     inset 0 0 0 2px var(--color-border),
     0 var(--press-depth) 0 var(--color-depth);
-  touch-action: manipulation;
+}
+
+.chunky--ink {
+  background: var(--color-ink-button);
+  color: var(--color-fg-on-strong);
+  box-shadow: 0 var(--press-depth) 0 var(--color-ink-button-depth);
+}
+
+.icon {
+  width: var(--size-4);
+  height: var(--size-4);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .results__lists {
@@ -126,6 +168,19 @@
     padding-block: var(--space-2);
   }
 
+  .results__title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .results__next {
+    margin-top: 0;
+    font-size: var(--font-size-md);
+  }
+
+  .chunky {
+    padding-inline: var(--space-4);
+  }
+
   .results__lists {
     gap: var(--space-2);
     padding-block: var(--space-2);
@@ -148,12 +203,24 @@
 // A narrow phone: a shorter header, so eight earned pictures stay in view.
 @media (max-width: 29.99rem) {
   .results__hero {
-    gap: var(--space-2);
+    gap: var(--space-1) var(--space-2);
     padding-block: var(--space-2);
+  }
+
+  // The words take the first row; Pibbo sits beside Try it and Home below them.
+  .results__copy {
+    flex-basis: 100%;
+    order: -1;
   }
 
   .results__title {
     font-size: var(--font-size-xl);
+  }
+
+  .results__next {
+    margin-top: 0;
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-tight);
   }
 
   .chunky {
@@ -161,7 +228,11 @@
   }
 
   .results__lists {
-    gap: var(--space-3);
+    gap: var(--space-2);
     padding-block: var(--space-2);
+  }
+
+  .skills {
+    margin-top: var(--space-1);
   }
 }

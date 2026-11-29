@@ -32,9 +32,16 @@ loop 5-8 questions
   end
   actor -> page : Next
 end
-page -> rules : checkResults(right, activities, content)
-page --> res : earned pictures only [L2-023 #1]
+page -> rules : checkResults(asked, right, activities, content)
+rules -> rules : nextGame(asked, right, activities) [L2-040 #1, #2]
+page --> res : earned pictures and the next game [L2-023 #1, L2-040 #3]
 page -> store : read("earned")
 page -> rules : addActivities(value, right, askable)
 page -> store : write("earned", ids) [L2-023 #3]
+opt Try it
+  actor -> res : Try it [L2-040 #4]
+  res -> page : tryIt
+  page -> store : write("practised", ids + suggested)
+  page -> page : navigate(suggested.path)
+end
 @enduml

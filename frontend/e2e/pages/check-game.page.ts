@@ -20,6 +20,9 @@ export class CheckGamePage {
   readonly earnedLists: Locator;
   readonly earned: Locator;
   readonly home: Locator;
+  readonly next: Locator;
+  readonly nextGame: Locator;
+  readonly tryIt: Locator;
 
   constructor(private readonly page: Page) {
     this.root = page.locator('.shell');
@@ -38,7 +41,10 @@ export class CheckGamePage {
     this.resultsTitle = page.locator('.results__title');
     this.earnedLists = page.locator('.results__lists section');
     this.earned = page.locator('.skills__picture');
-    this.home = page.locator('.results__actions .chunky');
+    this.home = page.locator('.results__actions .results__home');
+    this.next = page.locator('.results__next');
+    this.nextGame = page.locator('.results__game');
+    this.tryIt = page.locator('.results__actions .results__try');
   }
 
   /** The check game's picture on Home. */

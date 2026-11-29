@@ -40,6 +40,9 @@ export interface CheckGameContent {
   readonly praise: CheckLine;
   /** Praise for the effort after a wrong answer, before the next question (ADR 0039). */
   readonly goodTry: CheckLine;
+  /** The results' next game, said before its name: a game missed, or one not asked (ADR 0040). */
+  readonly practise: CheckLine;
+  readonly ready: CheckLine;
 }
 
 export const CHECK_GAME: CheckGameContent = data;
