@@ -11,6 +11,7 @@ const steps = [
   ["format", "npm run format:check", frontend],
   ["lint", "npm run lint", frontend],
   ["build", "npm run build", frontend],
+  ["content parity", "node ../tools/content/parity.mjs", frontend],
   ["unit tests", "npm test", frontend],
   ["behaviour e2e", "npx playwright test", frontend],
   ["backend format", "dotnet format --verify-no-changes", backend],
