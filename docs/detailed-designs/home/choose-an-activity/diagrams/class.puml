@@ -18,6 +18,7 @@ enum GroupId {
 class ActivityEntry {
   +id: string
   +group: GroupId
+  +heading: string
   +pictureId: string
   +nameRecordingId: string
   +nameText: string
@@ -26,20 +27,57 @@ class ActivityEntry {
 class ActivityCatalogue {
   +groups(): GroupEntry[]
   +activitiesIn(g: GroupId): ActivityEntry[]
-  +lessonEntry: ActivityEntry
   +checkGameEntry: ActivityEntry
 }
 class GroupEntry {
   +id: GroupId
+  +name: "Counting" | "Reading"
   +pictureId: string
   +nameRecordingId: string
 }
+class HeadingEntry {
+  +id: string
+  +group: GroupId
+  +name: string
+  +glyph: string
+  +recording: string
+}
+class HeadingRules <<pure>> {
+  +headingsFor(catalogue, group): HeadingEntry[]
+  +headingById(catalogue, group, id): HeadingEntry | null
+  +headingOf(catalogue, path): HeadingEntry | null
+  +activitiesUnder(catalogue, heading): ActivityEntry[]
+}
+class LessonProgress <<pure, domain/lessons>> {
+  +lessonProgress(stored, steps): { done, total }
+}
+class LessonCard <<pb-lesson-card>> {
+  +group: GroupId
+  +greeting: string
+  +title: string
+  +done: number
+  +total: number
+  +action: string
+  heard(): void
+  started(): void
+}
+class HeadingSwitch <<pb-heading-switch>> {
+  +headings: HeadingEntry[]
+  +chosen: string
+  touched(h): void
+}
 class HomePage {
   -chosenGroup: Signal<GroupId | null>
+  -chosenHeading: Signal<HeadingEntry | null>
+  +group: GroupId (route query)
+  +heading: string (route query)
   -stars: Signal<Stars>
   +finished: string (route path)
   +onGroup(g: GroupId): void
+  +onHeading(h: HeadingEntry): void
   +onActivity(a: ActivityEntry): void
+  +hearLesson(): void
+  +openLesson(): void
 }
 class Stars <<@pibbo/domain/storage>> {
   +games: Record<id, 0..3>
@@ -60,6 +98,11 @@ class StarPill <<pb-star-pill>> {
 }
 ActivityCatalogue "1" *-- "*" ActivityEntry
 ActivityCatalogue "1" *-- "2" GroupEntry
+ActivityCatalogue "1" *-- "*" HeadingEntry
+HomePage ..> HeadingRules : headings and their games
+HomePage ..> LessonProgress : steps done
+HomePage ..> LessonCard : chosen group's lesson
+HomePage ..> HeadingSwitch : chosen group's headings
 HomePage ..> ActivityCatalogue : reads
 HomePage ..> StarRules : reads and earns via PROGRESS_STORE
 StarRules ..> Stars
