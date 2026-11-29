@@ -9,6 +9,12 @@ const sound = (s: string) => `/recordings/sounds/${s}.wav`;
 const PRAISE = '/recordings/read/every-letter-found-its-partner.wav';
 /** The cast of the mock: each big letter and its small letter. */
 const PAIRS: Record<string, string> = { A: 'a', B: 'b', D: 'd', G: 'g' };
+/** Seeds whose first round is each letter set (ADR 0035): the cast of the mocks, not a rule. */
+const SET_ABDG = 7;
+const SET_MNHR = 6;
+const SET_EFQT = 2;
+
+test.use({ seed: SET_ABDG });
 
 test.describe('Big and small letters: a round', () => {
   test('Given the child chooses Big and small letters, when the round is shown, then four big letters and their four small letters are shown in a different order under Big and Small, in the house letterforms, and the instruction is spoken and shown', async ({
@@ -164,7 +170,7 @@ test.describe('Big and small letters: matching', () => {
     await letters.openFromHome();
 
     for (let round = 0; round < 5; round++) {
-      for (const [big, small] of Object.entries(PAIRS)) await letters.match(big, small);
+      await letters.matchEvery();
       await letters.touch(letters.action);
     }
 
@@ -201,5 +207,45 @@ test.describe('Big and small letters: reduced motion', () => {
 
     await expect(letters.smallLetter('b')).toHaveCSS('animation-name', 'none');
     await expect(letters.bigLetter('D')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+test.describe('Big and small letters: the letter sets', () => {
+  test.describe('M N H R', () => {
+    test.use({ seed: SET_MNHR });
+
+    test("Given the random source chooses the set M N H R, when the round is shown, then M, N, H and R and their small letters are shown, and H and h match on h's sound", async ({
+      page,
+      spoken,
+    }) => {
+      const letters = new BigAndSmallLettersPage(page);
+      await letters.openFromHome();
+
+      expect(await letters.bigTexts()).toEqual(['M', 'N', 'H', 'R']);
+      expect([...(await letters.smallTexts())].sort()).toEqual(['h', 'm', 'n', 'r']);
+      await letters.match('H', 'h');
+
+      await expect(letters.bigLetter('H')).toHaveClass(/pair--found-1/);
+      await expect(letters.smallLetter('h')).toHaveAttribute('aria-label', 'Small h, matched');
+      await expect.poll(() => spoken.recordings()).toEqual([...HOME, FIND, sound('h'), sound('h')]);
+    });
+  });
+
+  test.describe('E F Q T', () => {
+    test.use({ seed: SET_EFQT });
+
+    test('Given the random source chooses the set E F Q T, when every pair is matched, then the round is right and praise is shown', async ({
+      page,
+    }) => {
+      const letters = new BigAndSmallLettersPage(page);
+      await letters.openFromHome();
+
+      expect(await letters.bigTexts()).toEqual(['E', 'F', 'Q', 'T']);
+      expect([...(await letters.smallTexts())].sort()).toEqual(['e', 'f', 'q', 't']);
+      await letters.matchEvery();
+
+      await expect(letters.matched).toHaveCount(8);
+      await expect(letters.message).toHaveText('Every letter found its partner!');
+    });
   });
 });

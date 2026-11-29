@@ -54,7 +54,7 @@ export class BigAndSmallLetters {
   private readonly preloader = inject(ASSET_PRELOADER);
 
   protected readonly content = LETTER_FORMS;
-  protected readonly round = signal(startLetterFormsRound(this.random, LETTER_FORMS.pairs));
+  protected readonly round = signal(startLetterFormsRound(this.random, LETTER_FORMS.sets));
   /** The next round, chosen now so its assets are fetched while the child plays this one. */
   private upcoming: LetterSoundsRound<FormPair>;
   /** Rounds finished in this play. */
@@ -155,7 +155,7 @@ export class BigAndSmallLetters {
 
   /** Chooses the next round and fetches its assets while this one is played. */
   private prepareNext(): LetterSoundsRound<FormPair> {
-    const next = startLetterFormsRound(this.random, LETTER_FORMS.pairs);
+    const next = startLetterFormsRound(this.random, LETTER_FORMS.sets);
     this.preloader.preload(letterFormsAssets(next));
     return next;
   }

@@ -1,6 +1,6 @@
 // Checks the Sound Out content before every build (ADR 0008, 0015, 0017, 0019, 0020, 0021, 0022, 0023, 0024, 0025, 0026): every word has a picture and a
 // Checks the Sound Out content before every build (ADR 0008, 0015, 0017, 0019, 0020, 0021, 0022, 0023, 0024, 0026): every word has a picture and a
-// Checks the Sound Out content before every build (ADR 0008, 0015, 0017, 0019, 0020, 0021, 0022, 0023, 0024, 0027): every word has a picture and a
+// Checks the Sound Out content before every build (ADR 0008, 0015, 0017, 0019, 0020, 0021, 0022, 0023, 0024, 0027, 0035): every word has a picture and a
 // recording, every sound it uses has a recording, and every file named exists in public/.
 // Run from anywhere: node tools/content/check-content.mjs
 import { existsSync, readFileSync } from "node:fs";
@@ -160,22 +160,28 @@ else {
 const letterForms = content.letterForms;
 if (!letterForms) problems.push("letterForms: missing");
 else {
-  if (!Array.isArray(letterForms.pairs) || letterForms.pairs.length < 2)
-    problems.push("letterForms: fewer than 2 pairs");
-  const seen = new Set();
-  for (const pair of letterForms.pairs ?? []) {
-    const name = pair.big ?? "(a pair with no big letter)";
-    if (typeof pair.big !== "string" || pair.big.length === 0)
-      problems.push(`letter forms pair "${name}": no big letter`);
-    const entry = content.sounds?.[pair.sound];
-    if (!entry)
-      problems.push(
-        `letter forms pair "${name}": sound "${pair.sound}" is not in the sounds`,
-      );
-    else fileExists(entry.recording, `sound "${pair.sound}" recording`);
-    if (seen.has(pair.sound))
-      problems.push(`letter forms: sound "${pair.sound}" is paired twice`);
-    seen.add(pair.sound);
+  // ADR 0035: the content holds letter sets; a round shows one set of two to four pairs.
+  if (!Array.isArray(letterForms.sets) || letterForms.sets.length === 0)
+    problems.push("letterForms: no letter set");
+  for (const [index, set] of (letterForms.sets ?? []).entries()) {
+    const label = `letter forms set ${index + 1}`;
+    if (!Array.isArray(set) || set.length < 2 || set.length > 4)
+      problems.push(`${label}: not two to four pairs`);
+    const seen = new Set();
+    for (const pair of Array.isArray(set) ? set : []) {
+      const name = pair.big ?? "(a pair with no big letter)";
+      if (typeof pair.big !== "string" || pair.big.length === 0)
+        problems.push(`${label} pair "${name}": no big letter`);
+      const entry = content.sounds?.[pair.sound];
+      if (!entry)
+        problems.push(
+          `${label} pair "${name}": sound "${pair.sound}" is not in the sounds`,
+        );
+      else fileExists(entry.recording, `sound "${pair.sound}" recording`);
+      if (seen.has(pair.sound))
+        problems.push(`${label}: sound "${pair.sound}" is paired twice`);
+      seen.add(pair.sound);
+    }
   }
   fileExists(
     letterForms.instruction?.recording,

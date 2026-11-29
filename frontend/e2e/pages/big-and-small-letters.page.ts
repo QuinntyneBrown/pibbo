@@ -77,6 +77,12 @@ export class BigAndSmallLettersPage {
     await this.touch(this.smallLetter(small));
   }
 
+  /** Matches every big letter shown with its small letter, whichever set the round shows. */
+  async matchEvery(): Promise<void> {
+    await expect(this.matched).toHaveCount(0);
+    for (const big of await this.bigTexts()) await this.match(big, big.toLowerCase());
+  }
+
   /** The font a letter is drawn in. */
   async letterFont(target: Locator): Promise<string> {
     return target.locator('.pair__letter').evaluate((el) => getComputedStyle(el).fontFamily);

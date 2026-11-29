@@ -264,7 +264,9 @@ function letterSound(random: RandomSource): Asked {
 }
 
 function letterForm(random: RandomSource): Asked {
-  const pair = pickOne(random, LETTER_FORMS.pairs);
+  // One letter set, then a pair in it; the other choices come from the same set (ADR 0035).
+  const set = pickOne(random, LETTER_FORMS.sets);
+  const pair = pickOne(random, set);
   return {
     text: CHECK_GAME.smallForBig.text,
     spoken: [CHECK_GAME.smallForBig.recording],
@@ -272,7 +274,7 @@ function letterForm(random: RandomSource): Asked {
     choices: letters(
       random,
       pair.sound,
-      LETTER_FORMS.pairs.map((p) => p.sound),
+      set.map((p) => p.sound),
     ),
     answer: pair.sound.letters,
     hint: hint(CHECK_GAME.hints.shape),
