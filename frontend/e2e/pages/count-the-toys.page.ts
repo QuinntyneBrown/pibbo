@@ -87,6 +87,16 @@ export class CountTheToysPage {
     return this.toys.nth(index).locator('.rug__badge');
   }
 
+  /** The badges stamped by the latest touch, drawn popping in (`rug__badge--new`). */
+  newBadges(): Locator {
+    return this.rug.locator('.rug__badge--new');
+  }
+
+  /** The animation a toy's badge runs, or 'none'. */
+  async badgeAnimation(index: number): Promise<string> {
+    return this.badge(index).evaluate((el) => getComputedStyle(el).animationName);
+  }
+
   numeral(n: number): Locator {
     return this.numerals.filter({ hasText: new RegExp(`^\\s*${n}\\s*$`) });
   }

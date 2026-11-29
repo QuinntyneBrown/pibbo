@@ -402,3 +402,54 @@ test.describe('Count the toys: counted and right, drawn as its mock', () => {
     expect(await count.answerLook()).toEqual({ colour: 'rgb(34, 48, 159)', oneRow: true });
   });
 });
+
+test.describe('Count the toys: the badge pops in, as its mock draws it', () => {
+  test('Given motion is allowed, when the child counts a toy, then only its new badge pops in, once', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const count = new CountTheToysPage(page);
+    await count.openFromHome();
+
+    await count.touch(count.toy(0));
+
+    await expect(count.badge(0)).toHaveClass(/rug__badge--new/);
+    expect(await count.badgeAnimation(0)).toContain('count-stamp');
+
+    await count.touch(count.toy(1));
+
+    await expect(count.badge(1)).toHaveClass(/rug__badge--new/);
+    await expect(count.badge(0)).not.toHaveClass(/rug__badge--new/);
+    expect(await count.badgeAnimation(0)).toBe('none');
+    await expect(count.newBadges()).toHaveCount(1);
+  });
+
+  test('Given reduced motion, when the child counts a toy, then its badge is shown at once with no animation', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const count = new CountTheToysPage(page);
+    await count.openFromHome();
+
+    await count.touch(count.toy(0));
+
+    await expect(count.badge(0)).toHaveText('1');
+    expect(await count.badgeAnimation(0)).toBe('none');
+  });
+
+  test('Given a badge has just popped in, when the tab is hidden, then nothing is left to animate on return', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const count = new CountTheToysPage(page);
+    await count.openFromHome();
+    await count.touch(count.toy(0));
+    await expect(count.newBadges()).toHaveCount(1);
+
+    await count.hideTab();
+    await count.showTab();
+
+    await expect(count.newBadges()).toHaveCount(0);
+    await expect(count.badge(0)).toHaveText('1');
+  });
+});

@@ -85,6 +85,7 @@ Each touch on an uncounted thing speaks the next number; a counted thing ignores
 - Five rounds make a play, as the progress bar draws; after the fifth, Next returns to Home with Count chosen.
 - When the count completes, "How many toys are there?" is spoken after the last number ends, never over it.
 - Sound stops when the tab is hidden and nothing resumes on return.
+- The newest badge pops in as the mock draws (`rug__badge--new`, `count-stamp`, issue #286): `CountSet` takes a `fresh` input, the toy counted by the latest touch, and the page sets it on each touch and clears it on the next round and when the tab is hidden, so the pop plays once and never replays on return. The keyframes sit inside `prefers-reduced-motion: no-preference`, so reduced motion shows the badge still (`L2-001` #5). It is presentation state, not a rule, so it stays out of `@pibbo/domain`.
 - The design's `RoundFeedback` service was not needed: `answerOutcome` in `@pibbo/domain/rounds` and the page's praise timer cover it.
 
 ## Open questions
