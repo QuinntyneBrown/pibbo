@@ -1,0 +1,229 @@
+// Today's lesson (docs/mocks/pages/home, docs/design-system/components/lesson-card.html).
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.lesson-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--gap-targets);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-2xl);
+  color: var(--color-fg-on-strong);
+
+  @media (min-width: 48rem) {
+    gap: var(--space-4);
+    overflow: hidden;
+    // Room at the end for Pibbo.
+    padding: var(--space-6) calc(150px + var(--space-8)) var(--space-6) var(--space-7);
+  }
+}
+
+.lesson-card--read {
+  background: var(--color-read-strong);
+}
+
+.lesson-card--count {
+  background: var(--color-count-strong);
+}
+
+// The greeting and title: one target that speaks them.
+.lesson-card__hear {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-self: start;
+  max-width: 100%;
+  min-height: var(--target-child);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.lesson-card__hello {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+
+.lesson-card__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+
+  @media (min-width: 48rem) {
+    font-size: var(--font-size-3xl);
+  }
+
+  @media (min-width: 64rem) {
+    font-size: var(--font-size-4xl);
+  }
+}
+
+.lesson-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--gap-targets);
+
+  @media (min-width: 48rem) {
+    justify-content: flex-start;
+    gap: var(--space-6);
+  }
+}
+
+// Done is long and lit, now long and white, later short and faint: shape as well as colour.
+.lesson-card__dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dot {
+  width: var(--size-2);
+  height: var(--size-2);
+  border-radius: var(--radius-full);
+  background: var(--color-on-strong-dim);
+}
+
+.dot--done,
+.dot--now {
+  width: var(--size-4);
+
+  @media (min-width: 48rem) {
+    width: var(--size-6);
+  }
+}
+
+.dot--done {
+  background: var(--color-reward);
+}
+
+.dot--now {
+  background: var(--color-art-light);
+}
+
+// Chunky, in the reward colour, with an arrow.
+.lesson-card__start {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--target-child);
+  min-height: var(--target-child);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-reward);
+  color: var(--color-on-reward);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  box-shadow: 0 var(--press-depth) 0 var(--color-reward-depth);
+  touch-action: manipulation;
+
+  &:active {
+    transform: translateY(var(--press-travel));
+    box-shadow: 0 var(--press-depth-down) 0 var(--color-reward-depth);
+  }
+
+  @media (min-width: 48rem) {
+    padding: 0 var(--space-8);
+  }
+}
+
+.lesson-card__arrow {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// A happy Pibbo, 150 px, where there is room; hidden on a phone.
+.lesson-card__pibbo {
+  --pibbo-size: 150px;
+  position: absolute;
+  right: var(--space-6);
+  bottom: calc(-1 * var(--space-2));
+  display: none;
+  pointer-events: none;
+
+  @media (min-width: 48rem) {
+    display: block;
+  }
+}
+
+// Shorter phones upright: Start stays beside the dots.
+@media (max-width: 47.99rem) and (orientation: portrait) and (max-height: 52rem) {
+  .lesson-card__start {
+    padding: 0 var(--space-4);
+  }
+
+  .lesson-card__dots {
+    gap: var(--space-1-5);
+  }
+
+  .dot--done,
+  .dot--now {
+    width: var(--size-3);
+  }
+}
+
+// A phone on its side: smaller, in a column beside the games; no Pibbo.
+@media (orientation: landscape) and (max-height: 30rem) {
+  .lesson-card {
+    padding: var(--space-4);
+  }
+
+  .lesson-card__title {
+    font-size: var(--font-size-xl);
+  }
+
+  .lesson-card__pibbo {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 30rem) and (max-width: 47.99rem) {
+  .lesson-card {
+    gap: var(--space-4);
+    padding: var(--space-3);
+  }
+
+  .lesson-card__hello {
+    font-size: var(--font-size-md);
+  }
+
+  .lesson-card__title {
+    font-size: var(--font-size-lg);
+  }
+}
+
+@media (forced-colors: active) {
+  .lesson-card__start {
+    border: 2px solid ButtonText;
+  }
+
+  .dot {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .dot--done,
+  .dot--now {
+    background: CanvasText;
+  }
+}

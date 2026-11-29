@@ -2,7 +2,11 @@
 import { test, expect } from '../fixtures/test';
 import { WhichIsBiggerPage } from '../pages/which-is-bigger.page';
 
-const HOME = ['/recordings/home/count.wav', '/recordings/home/which-is-bigger.wav'];
+const HOME = [
+  '/recordings/home/count.wav',
+  '/recordings/home/headings/numbers.wav',
+  '/recordings/home/which-is-bigger.wav',
+];
 const ASK = '/recordings/count/which-is-bigger.wav';
 const BIGGER_THAN = '/recordings/count/is-bigger-than.wav';
 const YES = '/recordings/count/yes.wav';

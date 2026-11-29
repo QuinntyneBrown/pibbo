@@ -3,7 +3,11 @@ import { test, expect } from '../fixtures/test';
 import { HomePage } from '../pages/home.page';
 import { SoundItOutPage } from '../pages/sound-it-out.page';
 
-const HOME = ['/recordings/home/read.wav', '/recordings/home/sound-it-out.wav'];
+const HOME = [
+  '/recordings/home/read.wav',
+  '/recordings/home/headings/sounds-into-words.wav',
+  '/recordings/home/sound-it-out.wav',
+];
 const TAP_EACH = '/recordings/read/tap-each-letter.wav';
 const SAY_FAST = '/recordings/read/say-them-fast.wav';
 const YOU_READ = '/recordings/read/you-read.wav';

@@ -43,3 +43,5 @@ export * from './lib/name-field/name-field';
 export * from './lib/child-pill/child-pill';
 export * from './lib/stars/stars';
 export * from './lib/star-pill/star-pill';
+export * from './lib/lesson-card/lesson-card';
+export * from './lib/heading-switch/heading-switch';

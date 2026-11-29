@@ -6,6 +6,7 @@ import {
   lessonById,
   lessonKey,
   lessonPlace,
+  lessonProgress,
   lessonSteps,
   readLessonPlace,
 } from './lesson-rules';
@@ -13,6 +14,7 @@ import {
 const activity = (id: string): Activity => ({
   id,
   group: 'count',
+  heading: 'counting',
   name: id,
   glyph: id,
   recording: `/recordings/home/${id}.wav`,
@@ -21,6 +23,7 @@ const activity = (id: string): Activity => ({
 
 const catalogue: ActivityCatalogue = {
   groups: ACTIVITY_CATALOGUE.groups,
+  headings: ACTIVITY_CATALOGUE.headings,
   activities: [activity('a'), activity('b'), activity('c')],
 };
 
@@ -100,5 +103,25 @@ describe('finishStep', () => {
     expect(finishStep(3, undefined, steps)).toBe(3);
     expect(finishStep(3, 'x', steps)).toBe(3);
     expect(finishStep(4, 4, steps)).toBe(4);
+  });
+});
+
+describe('lessonProgress', () => {
+  it('counts none done with no place, a damaged one, or one that no longer matches the path', () => {
+    for (const stored of [
+      undefined,
+      null,
+      'x',
+      { v: 1, step: 9, at: 'a' },
+      { v: 1, step: 2, at: 'c' },
+    ]) {
+      expect(lessonProgress(stored, steps)).toEqual({ done: 0, total: 3 });
+    }
+  });
+
+  it('counts the steps before the current one, and all of them once the lesson is done', () => {
+    expect(lessonProgress(lessonPlace(1, steps), steps)).toEqual({ done: 0, total: 3 });
+    expect(lessonProgress(lessonPlace(3, steps), steps)).toEqual({ done: 2, total: 3 });
+    expect(lessonProgress(lessonPlace(4, steps), steps)).toEqual({ done: 3, total: 3 });
   });
 });

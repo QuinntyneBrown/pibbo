@@ -5,30 +5,28 @@ import { HomePage, type GroupName } from './home.page';
 export interface Listed {
   readonly group: GroupName;
   readonly name: string;
-  /** How many times More is touched before it shows. */
-  readonly screen: number;
+  /** The heading it is under, touched before it shows (L2-043 #5). */
+  readonly heading: string;
 }
 
-/** Every activity Home lists, screen by screen, read from Home itself (L2-024). */
+/** Every activity Home lists, heading by heading, read from Home itself (L2-024, L2-043). */
 export async function everyActivity(page: Page): Promise<Listed[]> {
   const home = new HomePage(page);
   const listed: Listed[] = [];
   for (const group of ['Count', 'Read'] as const) {
     await home.open();
     await home.touch(home.group(group));
-    await expect(home.activityGroupTitle).toHaveText(group);
-    for (let screen = 0; screen < 5; screen++) {
+    await expect(home.headings.first()).toBeVisible();
+    const headings = (await home.headings.allTextContents()).map((h) => h.replace(/\s+/g, ' '));
+    for (const [i, heading] of (await home.headings.all()).entries()) {
+      await home.touch(heading);
+      await expect(heading).toHaveAttribute('aria-pressed', 'true');
+      const name = (await home.activityGroupTitle.textContent())?.trim() ?? headings[i]!;
       await expect(home.activities.first()).toBeVisible();
       const names = (await home.activities.locator('.game-card__title').allTextContents()).map(
         (n) => n.trim(),
       );
-      if (names.some((name) => listed.some((l) => l.group === group && l.name === name))) break;
-      for (const name of names) listed.push({ group, name, screen });
-      if ((await home.more.count()) === 0) break;
-      await home.touch(home.more);
-      // Wait for the next screen before reading it. The title, not the whole card: the card's
-      // text is more than its name, so the card never matches it and the wait would not wait.
-      await expect(home.activities.first().locator('.game-card__title')).not.toHaveText(names[0]!);
+      for (const activity of names) listed.push({ group, name: activity, heading: name });
     }
   }
   return listed;
@@ -39,7 +37,7 @@ export async function openFromHome(page: Page, activity: Listed): Promise<void> 
   const home = new HomePage(page);
   await home.open();
   await home.touch(home.group(activity.group));
-  for (let i = 0; i < activity.screen; i++) await home.touch(home.more);
+  await home.touch(home.heading(activity.heading));
   await home.touch(home.activity(activity.name));
   await expect(home.root).toHaveCount(0);
 }

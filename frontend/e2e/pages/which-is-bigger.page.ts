@@ -42,6 +42,7 @@ export class WhichIsBiggerPage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Count'));
+    await home.showActivity('Which is bigger?');
     await home.touch(home.activity('Which is bigger?'));
     await expect(this.root).toBeVisible();
   }

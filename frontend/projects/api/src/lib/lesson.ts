@@ -23,11 +23,22 @@ export interface LessonStep {
   readonly activity: Activity;
 }
 
-/** What the path says: "Up next", the lesson done, and the Home picture's name. */
+/** A line shown and said: its words and the recording that says them. */
+export interface LessonLine {
+  readonly text: string;
+  readonly recording: string;
+}
+
+/**
+ * What the path says ("Up next", the lesson done) and what Home's lesson card says: its
+ * greeting, "Start" and "Keep going" (L2-043, ADR 0044).
+ */
 export interface LessonLines {
-  readonly upNext: { readonly text: string; readonly recording: string };
-  readonly done: { readonly text: string; readonly recording: string };
-  readonly picture: { readonly text: string; readonly recording: string };
+  readonly upNext: LessonLine;
+  readonly done: LessonLine;
+  readonly today: LessonLine;
+  readonly start: LessonLine;
+  readonly keepGoing: LessonLine;
 }
 
 /**

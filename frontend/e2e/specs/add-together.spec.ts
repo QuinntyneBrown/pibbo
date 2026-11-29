@@ -4,7 +4,7 @@ import { AddTogetherPage } from '../pages/add-together.page';
 
 const HOME = [
   '/recordings/home/count.wav',
-  '/recordings/home/more.wav',
+  '/recordings/home/headings/numbers.wav',
   '/recordings/home/add-together.wav',
 ];
 const rec = (name: string) => `/recordings/count/${name}.wav`;

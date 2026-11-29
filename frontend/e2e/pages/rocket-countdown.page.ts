@@ -38,6 +38,7 @@ export class RocketCountdownPage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Count'));
+    await home.showActivity('Rocket countdown');
     await home.touch(home.activity('Rocket countdown'));
     await expect(this.root).toBeVisible();
   }

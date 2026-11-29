@@ -1,0 +1,33 @@
+<section
+  class="lesson-card"
+  [class.lesson-card--read]="group() === 'read'"
+  [class.lesson-card--count]="group() === 'count'"
+  [attr.aria-label]="title()"
+>
+  <button type="button" class="lesson-card__hear" (pbTap)="heard.emit()">
+    <span class="lesson-card__hello">{{ greeting() }}</span>
+    <span class="lesson-card__title">{{ title() }}</span>
+  </button>
+  <div class="lesson-card__foot">
+    <span
+      class="lesson-card__dots"
+      role="img"
+      [attr.aria-label]="done() + ' of ' + total() + ' games done'"
+    >
+      @for (dot of dots(); track $index) {
+        <span
+          class="dot"
+          [class.dot--done]="dot === 'done'"
+          [class.dot--now]="dot === 'now'"
+        ></span>
+      }
+    </span>
+    <button type="button" class="chunky chunky--reward lesson-card__start" (pbTap)="started.emit()">
+      {{ action() }}
+      <svg class="lesson-card__arrow" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12h14M12 5l7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+  <div class="lesson-card__pibbo" aria-hidden="true"><pb-pibbo /></div>
+</section>

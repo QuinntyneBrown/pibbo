@@ -5,7 +5,7 @@ import { SpotTheWordPage } from '../pages/spot-the-word.page';
 
 const HOME = [
   '/recordings/home/read.wav',
-  '/recordings/home/more.wav',
+  '/recordings/home/headings/words-and-sentences.wav',
   '/recordings/home/spot-the-word.wav',
 ];
 const FIND = '/recordings/read/find-every.wav';
@@ -61,7 +61,8 @@ test.describe('Spot the word: a round', () => {
     await spot.touch(spot.leave);
 
     await expect(home.group('Read')).toHaveAttribute('aria-pressed', 'true');
-    await expect(home.more).toBeVisible();
+    await expect(home.heading('Words and sentences')).toHaveAttribute('aria-pressed', 'true');
+    await expect(home.activity('Spot the word')).toBeVisible();
   });
 });
 

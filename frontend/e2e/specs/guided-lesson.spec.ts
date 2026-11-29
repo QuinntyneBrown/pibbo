@@ -1,4 +1,4 @@
-// Traces to: L2-022, L2-024
+// Traces to: L2-022, L2-024, L2-043
 import { test, expect } from '../fixtures/test';
 import { CountTheToysPage } from '../pages/count-the-toys.page';
 import { HomePage } from '../pages/home.page';
@@ -7,7 +7,10 @@ import { LessonPage } from '../pages/lesson.page';
 const COUNT_TITLE = '/recordings/lessons/count.wav';
 const UP_NEXT = '/recordings/lessons/up-next.wav';
 const DONE = '/recordings/lessons/done-star.wav';
-const LESSON = '/recordings/home/lesson.wav';
+const TODAY = '/recordings/home/todays-lesson.wav';
+const START = '/recordings/home/start.wav';
+const KEEP_GOING = '/recordings/home/keep-going.wav';
+const READ_TITLE = '/recordings/lessons/read.wav';
 const YES = '/recordings/count/yes.wav';
 const name = (id: string) => `/recordings/home/${id}.wav`;
 
@@ -225,17 +228,68 @@ test.describe('Guided lesson: an activity that does not exist yet', () => {
   });
 });
 
-test.describe('Guided lesson: its picture on Home', () => {
-  test('Given Home has just opened, when nothing is chosen, then no lesson picture is shown', async ({
+test.describe('Guided lesson: its card on Home', () => {
+  test('Given Home has just opened, when nothing is chosen, then no lesson card is shown', async ({
     page,
   }) => {
     const home = new HomePage(page);
     await home.open();
 
-    await expect(home.lesson).toHaveCount(0);
+    await expect(home.lessonCard).toHaveCount(0);
   });
 
-  test('Given a group is chosen on Home, when the child touches its Lesson picture, then "Lesson" is spoken and the lesson opens where the child left off', async ({
+  test('Given two reading games done, when Reading is chosen, then the card says "Today\'s lesson" over its title, two dots done, one current and two later, and "Keep going"', async ({
+    page,
+  }) => {
+    const home = new HomePage(page);
+    const lesson = new LessonPage(page);
+    await lesson.storeBeforeLoad('read', '{"v":1,"step":3,"at":"spell-by-sound"}');
+    await home.open();
+    await home.touch(home.group('Read'));
+
+    await expect(home.lessonGreeting).toHaveText('Today’s lesson');
+    await expect(home.lessonTitle).toHaveText('Sounds that team up');
+    expect(await home.dotStates()).toEqual(['done', 'done', 'now', 'later', 'later']);
+    await expect(home.lessonDots).toHaveAccessibleName('2 of 5 games done');
+    await expect(home.lesson).toHaveText(/Keep going/);
+    await expect(home.lessonCard).toHaveClass(/lesson-card--read/);
+  });
+
+  for (const [what, stored] of [
+    ['missing', null],
+    ['damaged', '{"v":1,"step":9'],
+  ] as const) {
+    test(`Given the counting lesson's place is ${what}, when Counting is chosen, then no dot is done, the first is current and the card says "Start"`, async ({
+      page,
+    }) => {
+      const home = new HomePage(page);
+      const lesson = new LessonPage(page);
+      if (stored) await lesson.storeBeforeLoad('count', stored);
+      await home.open();
+      await home.touch(home.group('Count'));
+
+      expect(await home.dotStates()).toEqual(['now', 'later', 'later', 'later', 'later']);
+      await expect(home.lessonDots).toHaveAccessibleName('0 of 5 games done');
+      await expect(home.lesson).toHaveText(/Start/);
+      await expect(home.lessonCard).toHaveClass(/lesson-card--count/);
+    });
+  }
+
+  test('Given the counting lesson done, when Counting is chosen, then every dot is done and the card says "Keep going"', async ({
+    page,
+  }) => {
+    const home = new HomePage(page);
+    const lesson = new LessonPage(page);
+    await lesson.storeBeforeLoad('count', '{"v":1,"step":6,"at":"done"}');
+    await home.open();
+    await home.touch(home.group('Count'));
+
+    expect(await home.dotStates()).toEqual(['done', 'done', 'done', 'done', 'done']);
+    await expect(home.lessonDots).toHaveAccessibleName('5 of 5 games done');
+    await expect(home.lesson).toHaveText(/Keep going/);
+  });
+
+  test('Given a group is chosen on Home, when the child touches Keep going, then "Keep going" is spoken and the lesson opens where the child left off', async ({
     page,
     spoken,
   }) => {
@@ -244,7 +298,6 @@ test.describe('Guided lesson: its picture on Home', () => {
     await lesson.storeBeforeLoad('read', '{"v":1,"step":2,"at":"sound-it-out"}');
     await home.open();
     await home.touch(home.group('Read'));
-    await expect(home.lesson).toHaveText('Lesson');
 
     await home.touch(home.lesson);
 
@@ -254,31 +307,67 @@ test.describe('Guided lesson: its picture on Home', () => {
       .poll(() => spoken.recordings())
       .toEqual([
         '/recordings/home/read.wav',
-        LESSON,
-        '/recordings/lessons/read.wav',
+        KEEP_GOING,
+        READ_TITLE,
         UP_NEXT,
         name('sound-it-out'),
       ]);
   });
 
-  test('Given Count is chosen on Home, when shown, then the Lesson picture is at least 60 px, 16 px from every other target, and nothing scrolls', async ({
+  test('Given nothing done in the counting lesson, when the child touches Start, then "Start" is spoken and the lesson opens at step 1', async ({
     page,
+    spoken,
+  }) => {
+    const home = new HomePage(page);
+    const lesson = new LessonPage(page);
+    await home.open();
+    await home.touch(home.group('Count'));
+
+    await home.touch(home.lesson);
+
+    await expect(lesson.node(1)).toHaveAttribute('aria-current', 'step');
+    expect((await spoken.recordings()).slice(0, 2)).toEqual(['/recordings/home/count.wav', START]);
+  });
+
+  test('Given the lesson card, when the child touches its greeting and title, then "Today\'s lesson" and the title are spoken and nothing opens', async ({
+    page,
+    spoken,
   }) => {
     const home = new HomePage(page);
     await home.open();
+    await home.touch(home.group('Read'));
+
+    await home.touch(home.lessonHear);
+
+    await expect
+      .poll(() => spoken.recordings())
+      .toEqual(['/recordings/home/read.wav', TODAY, READ_TITLE]);
+    await expect(home.root).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+
+  test("Given Counting is chosen on Home, when shown, then the card's two targets are at least 60 px, 16 px from every other target, nothing scrolls, and Pibbo shows only from 48rem", async ({
+    page,
+  }, testInfo) => {
+    const home = new HomePage(page);
+    await home.open();
     await home.touch(home.group('Count'));
-    await expect(home.lesson).toBeVisible();
+    await expect(home.lessonCard).toBeVisible();
 
     const boxes = await home.targetBoxes();
-    const picture = (await home.lesson.boundingBox())!;
-    expect(picture.width).toBeGreaterThanOrEqual(60);
-    expect(picture.height).toBeGreaterThanOrEqual(60);
-    for (const b of boxes) {
-      if (b.x === picture.x && b.y === picture.y) continue;
-      const dx = Math.max(b.x - (picture.x + picture.width), picture.x - (b.x + b.width), 0);
-      const dy = Math.max(b.y - (picture.y + picture.height), picture.y - (b.y + b.height), 0);
-      expect(Math.max(dx, dy)).toBeGreaterThanOrEqual(16);
+    for (const target of [home.lesson, home.lessonHear]) {
+      const box = (await target.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(60);
+      expect(box.height).toBeGreaterThanOrEqual(60);
+      for (const b of boxes) {
+        if (b.x === box.x && b.y === box.y) continue;
+        const dx = Math.max(b.x - (box.x + box.width), box.x - (b.x + b.width), 0);
+        const dy = Math.max(b.y - (box.y + box.height), box.y - (b.y + b.height), 0);
+        expect(Math.max(dx, dy)).toBeGreaterThanOrEqual(16);
+      }
     }
     expect(await home.scrolls()).toBe(false);
+    if (testInfo.project.name === 'chromium-desktop') await expect(home.lessonPibbo).toBeVisible();
+    else await expect(home.lessonPibbo).toBeHidden();
   });
 });

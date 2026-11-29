@@ -18,6 +18,7 @@ import {
   PROGRESS_STORE,
   type Activity,
   type ActivityGroup,
+  type ActivityHeading,
   type Lesson,
 } from '@pibbo/api';
 import {
@@ -26,21 +27,27 @@ import {
   ChildPill,
   GroupSwitch,
   GrownUpEntry,
+  HeadingSwitch,
+  LessonCard,
   StarPill,
-  Tap,
   Wordmark,
 } from '@pibbo/components';
 import {
   ACTIVITY_CATALOGUE,
-  activityScreen,
+  activitiesUnder,
   addActivities,
   CHECK_GAME_CARD,
   earnGameStar,
   groupById,
+  headingById,
+  headingOf,
+  headingsFor,
   LESSON_LINES,
   LESSONS,
   lessonById,
-  moreFor,
+  lessonKey,
+  lessonProgress,
+  lessonSteps,
   nameInitial,
   PRACTISED_KEY,
   readStars,
@@ -49,13 +56,24 @@ import {
 } from '@pibbo/domain';
 
 /**
- * Home (docs/mocks/pages/home): the child chooses a group, Count or Read, then an activity.
- * Each touch speaks its choice; the first touch is what unlocks sound in the browser.
- * The chosen group is kept in the URL (`?group=`) so coming back from an activity finds it.
+ * Home (docs/mocks/pages/home, L2-024, L2-043): the child chooses a group, Counting or Reading,
+ * then a heading and an activity, or the group's lesson. Each touch speaks its choice; the first
+ * touch is what unlocks sound in the browser. The chosen group and heading are kept in the URL
+ * (`?group=&heading=`); coming back from an activity presses the heading that holds it.
  */
 @Component({
   selector: 'pb-home',
-  imports: [Wordmark, ChildPill, StarPill, CheckCard, GroupSwitch, ActivityGrid, Tap, GrownUpEntry],
+  imports: [
+    Wordmark,
+    ChildPill,
+    StarPill,
+    CheckCard,
+    GroupSwitch,
+    LessonCard,
+    HeadingSwitch,
+    ActivityGrid,
+    GrownUpEntry,
+  ],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +87,8 @@ export class Home implements OnInit {
 
   /** The `group` query parameter; anything that is not a group means none is chosen. */
   readonly group = input<unknown>();
+  /** The `heading` query parameter; anything that is not one of the group's means its first. */
+  readonly heading = input<unknown>();
   /** `?finished=<path>`: the activity at that path has just ended its last round (L2-042 #1). */
   readonly finished = input<unknown>();
 
@@ -84,19 +104,42 @@ export class Home implements OnInit {
   /** The stars kept on this device, checked: a damaged value is none (L2-042 #7). */
   protected readonly stars = signal(this.readStars());
   protected readonly starTotal = computed(() => starTotal(this.stars()));
-  /** The chosen group's guided lesson, shown as its own picture (L2-024 #4, ADR 0026). */
+  /** The chosen group's guided lesson, shown as its lesson card (L2-043, ADR 0044). */
   protected readonly lesson = computed(() => lessonById(LESSONS, this.chosen()?.id));
-  protected readonly lessonLine = LESSON_LINES.picture;
-  protected readonly chosen = linkedSignal(() => groupById(this.catalogue, this.group()));
-  /** Which screen of the chosen group's activities is shown; a new group starts at the first. */
-  protected readonly at = linkedSignal({ source: this.chosen, computation: () => 0 });
-  protected readonly screen = computed(() =>
-    activityScreen(this.catalogue, this.chosen()?.id ?? null, this.at()),
-  );
-  protected readonly more = computed(() => {
-    const group = this.chosen();
-    return group && this.screen().more ? moreFor(group.id) : null;
+  /** What the lesson card shows: its greeting, steps done and Start or Keep going. */
+  protected readonly lessonCard = computed(() => {
+    const lesson = this.lesson();
+    if (!lesson) return null;
+    const { steps } = lessonSteps(lesson, this.catalogue);
+    const { done, total } = lessonProgress(this.progress.read(lessonKey(lesson)), steps);
+    const today = LESSON_LINES.today.text;
+    return {
+      lesson,
+      greeting: this.child ? `Hi ${this.child.name}! ${today}` : today,
+      done,
+      total,
+      action: done === 0 ? LESSON_LINES.start : LESSON_LINES.keepGoing,
+    };
   });
+  protected readonly chosen = linkedSignal(() => groupById(this.catalogue, this.group()));
+  protected readonly headings = computed(() =>
+    headingsFor(this.catalogue, this.chosen()?.id ?? null),
+  );
+  /**
+   * The pressed heading (L2-043 #5, #6): the one named in the address, else the one holding the
+   * activity the child has just come back from, else the group's first.
+   */
+  protected readonly chosenHeading = linkedSignal<ActivityHeading | null>(() => {
+    const group = this.chosen()?.id ?? null;
+    const back = headingOf(this.catalogue, this.finished() ?? this.cameFrom);
+    return (
+      headingById(this.catalogue, group, this.heading()) ??
+      (back?.group === group ? back : null) ??
+      this.headings()[0] ??
+      null
+    );
+  });
+  protected readonly shown = computed(() => activitiesUnder(this.catalogue, this.chosenHeading()));
 
   /**
    * Activities whose code could not load (offline, never opened): greyed until the device is
@@ -106,6 +149,12 @@ export class Home implements OnInit {
 
   /** Once an activity is opening, every further touch is ignored (L2-035). */
   private opening = false;
+
+  /**
+   * Where the router was before Home: the activity the child has just left, if any. Home is made
+   * while its own navigation is under way, so the last one that succeeded is the one before.
+   */
+  private readonly cameFrom = this.router.lastSuccessfulNavigation()?.finalUrl?.toString();
 
   constructor() {
     const window = inject(DOCUMENT).defaultView;
@@ -148,16 +197,19 @@ export class Home implements OnInit {
     if (this.opening) return;
     void this.audio.play(group.recording);
     this.chosen.set(group);
+    this.chosenHeading.set(this.headings()[0] ?? null);
     void this.router.navigate([], { queryParams: { group: group.id }, replaceUrl: true });
   }
 
-  /** More: "More" is spoken and the next screen shown; the last one's leads to the first. */
-  protected showMore(): void {
+  /** A heading: its name is spoken and its games shown (L2-043 #5). */
+  protected chooseHeading(heading: ActivityHeading): void {
     if (this.opening) return;
-    const more = this.more();
-    if (!more) return;
-    void this.audio.play(more.recording);
-    this.at.update((at) => at + 1);
+    void this.audio.play(heading.recording);
+    this.chosenHeading.set(heading);
+    void this.router.navigate([], {
+      queryParams: { group: heading.group, heading: heading.id },
+      replaceUrl: true,
+    });
   }
 
   protected openActivity(activity: Activity): void {
@@ -166,11 +218,18 @@ export class Home implements OnInit {
     this.open(activity, () => this.unavailable.update((ids) => new Set([...ids, activity.id])));
   }
 
-  /** The Lesson picture: "Lesson" is spoken and the lesson opens where the child left off. */
-  protected openLesson(lesson: Lesson): void {
+  /** The greeting and title: "Today's lesson", then the title; the name is never said. */
+  protected async hearLesson(lesson: Lesson): Promise<void> {
+    if (this.opening) return;
+    if ((await this.audio.play(LESSON_LINES.today.recording)) === 'stopped') return;
+    if (!this.opening) void this.audio.play(lesson.recording);
+  }
+
+  /** Start or Keep going: its word is spoken and the lesson opens where the child left off. */
+  protected openLesson(lesson: Lesson, line: { recording: string }): void {
     if (this.opening) return;
     this.opening = true;
-    void this.audio.play(LESSON_LINES.picture.recording);
+    void this.audio.play(line.recording);
     void this.router.navigate(['/lesson', lesson.id]).then(
       (opened) => (this.opening = opened),
       () => (this.opening = false),

@@ -107,6 +107,7 @@ export class CountTheToysPage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Count'));
+    await home.showActivity('Count the toys');
     await home.touch(home.activity('Count the toys'));
     await expect(this.root).toBeVisible();
   }

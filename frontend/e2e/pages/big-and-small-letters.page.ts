@@ -52,6 +52,7 @@ export class BigAndSmallLettersPage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Read'));
+    await home.showActivity('Big and small letters');
     await home.touch(home.activity('Big and small letters'));
     await expect(this.root).toBeVisible();
   }

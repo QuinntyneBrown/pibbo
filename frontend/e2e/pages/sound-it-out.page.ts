@@ -74,6 +74,7 @@ export class SoundItOutPage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Read'));
+    await home.showActivity('Sound it out');
     await home.touch(home.activity('Sound it out'));
     await expect(this.root).toBeVisible();
   }

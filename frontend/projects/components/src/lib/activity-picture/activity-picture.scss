@@ -4,6 +4,8 @@
 
 .game-card {
   --depth: var(--color-depth);
+  // The glyph band's height: lower on a phone and on its side, so Home never scrolls (ADR 0044).
+  --glyph-band: var(--size-12);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -29,22 +31,12 @@
 
 .game-card__glyph {
   display: flex;
-  height: var(--size-12);
+  height: var(--glyph-band);
   align-items: center;
   justify-content: center;
   font-family: var(--font-read);
   font-size: var(--font-size-4xl);
   font-weight: var(--font-weight-bold);
-}
-
-.game-card__arrow {
-  width: var(--size-7);
-  height: var(--size-7);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .game-card--read .game-card__glyph {
@@ -73,7 +65,7 @@
 // reader hears "Count the toys, 2 of 3 stars" (L2-042 #2).
 .game-card__stars {
   position: absolute;
-  inset-block-start: calc(var(--size-12) - var(--space-2) - var(--size-2));
+  inset-block-start: calc(var(--glyph-band) - var(--space-2) - var(--size-2));
   inset-inline-start: 50%;
   transform: translateX(-50%);
 }
@@ -106,5 +98,63 @@
   circle {
     fill: currentColor;
     stroke: none;
+  }
+}
+
+// A phone upright: a lower glyph band; shorter phones lower still (docs/mocks/pages/home).
+@media (max-width: 47.99rem) {
+  .game-card {
+    --glyph-band: var(--size-11);
+  }
+
+  .game-card__glyph {
+    font-size: var(--font-size-3xl);
+  }
+
+  .game-card__body {
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+}
+
+@media (max-width: 47.99rem) and (orientation: portrait) and (max-height: 52rem) {
+  .game-card {
+    --glyph-band: var(--size-9);
+  }
+
+  .game-card__glyph {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+// A phone on its side: four small games a row beside the lesson card.
+@media (orientation: landscape) and (max-height: 30rem) {
+  .game-card {
+    --glyph-band: var(--size-10);
+  }
+
+  .game-card__glyph {
+    font-size: var(--font-size-2xl);
+  }
+
+  .game-card__body {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .game-card__title {
+    font-size: var(--font-size-md);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 30rem) and (max-width: 47.99rem) {
+  .game-card {
+    --glyph-band: var(--size-9);
+  }
+
+  .game-card__body {
+    padding: var(--space-1) var(--space-2) var(--space-2);
+  }
+
+  .game-card__title {
+    font-size: var(--font-size-sm);
   }
 }

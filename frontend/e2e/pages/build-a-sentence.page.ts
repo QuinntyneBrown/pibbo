@@ -34,13 +34,12 @@ export class BuildASentencePage {
     return this.tiles.filter({ hasText: new RegExp(`^\\s*${text.replace('.', '\\.')}\\s*$`) });
   }
 
-  /** Opens Build a sentence the way a child does: Read, More, then the activity on Home. */
+  /** Opens Build a sentence the way a child does: Reading, its heading, then the activity on Home. */
   async openFromHome(): Promise<void> {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Read'));
-    // Read has more than 6 activities: Build a sentence is on the second screen (L2-024 #7).
-    await home.touch(home.more);
+    await home.showActivity('Build a sentence');
     await home.touch(home.activity('Build a sentence'));
     await expect(this.root).toBeVisible();
     await expect(this.tiles.first()).toBeVisible();

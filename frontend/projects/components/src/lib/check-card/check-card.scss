@@ -1,4 +1,5 @@
-// The button fills the place Home gives it, beside the group pictures.
+// The button fills the place Home gives it: beside the tabs on a phone, beside the lesson card
+// from 48rem, under it on a phone on its side (docs/mocks/pages/home, ADR 0044).
 :host {
   display: grid;
   min-width: 0;
@@ -45,4 +46,53 @@
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
+}
+
+@media (max-width: 47.99rem) {
+  .check-card {
+    width: 6rem;
+    padding: var(--space-1);
+  }
+}
+
+@media (max-width: 47.99rem) and (orientation: portrait) and (max-height: 52rem) {
+  .check-card__glyph {
+    width: 2rem;
+    height: 2rem;
+    font-size: var(--font-size-lg);
+  }
+}
+
+@media (min-width: 48rem) {
+  .check-card {
+    gap: var(--space-2);
+  }
+
+  .check-card__glyph {
+    width: var(--size-12);
+    height: var(--size-12);
+    font-size: var(--font-size-3xl);
+  }
+
+  .check-card__title {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+  .check-card {
+    width: auto;
+    flex-direction: row;
+    gap: var(--space-2);
+  }
+
+  .check-card__glyph {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: var(--font-size-xl);
+  }
+
+  .check-card__title {
+    font-size: var(--font-size-md);
+  }
 }

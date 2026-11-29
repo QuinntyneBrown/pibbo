@@ -39,7 +39,7 @@ export class CountingDancePage {
     return this.speeds.filter({ hasText: name });
   }
 
-  /** Opens Counting dance the way a child does: Count, More, then Counting dance on Home. */
+  /** Opens Counting dance the way a child does: Counting, then Counting dance on Home. */
   /** The colours of the speed switch: its tray and each option, in order. */
   async switchSurfaces(): Promise<{ tray: string; options: string[] }> {
     const background = (el: Element) => getComputedStyle(el).backgroundColor;
@@ -55,7 +55,7 @@ export class CountingDancePage {
     const home = new HomePage(this.page);
     await home.open();
     await home.touch(home.group('Count'));
-    await home.touch(home.more);
+    await home.showActivity('Counting dance');
     await home.touch(home.activity('Counting dance'));
     await expect(this.root).toBeVisible();
   }
