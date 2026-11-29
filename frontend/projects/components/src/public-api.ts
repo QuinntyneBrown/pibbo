@@ -42,6 +42,7 @@ export * from './lib/confirm/confirm';
 export * from './lib/sentence-builder/sentence-builder';
 export * from './lib/name-field/name-field';
 export * from './lib/mood-cards/mood-cards';
+export * from './lib/tagline-field/tagline-field';
 export * from './lib/swatches/swatches';
 export * from './lib/type-card/type-card';
 export * from './lib/app-icon/app-icon';

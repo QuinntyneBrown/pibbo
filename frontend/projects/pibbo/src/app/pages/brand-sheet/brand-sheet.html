@@ -11,6 +11,29 @@
         <p class="brand__tagline">{{ tagline() }}</p>
       </div>
     </div>
+    <div class="brand__tools">
+      @if (editing()) {
+        <pb-tagline-field
+          [tagline]="tagline()"
+          [invalid]="taglineStatus() === 'invalid'"
+          (saved)="saveTagline($event)"
+          (cancelled)="cancelTagline()"
+          (edited)="editedTagline()"
+        />
+      } @else {
+        <button type="button" class="chunky chunky--white brand__edit" (click)="editTagline()">
+          Edit tagline
+        </button>
+      }
+      <p class="brand__status" role="status">
+        @if (taglineStatus() === 'saved') {
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          Tagline saved.
+        }
+      </p>
+    </div>
   </section>
   <section class="brand__section" aria-labelledby="lockups-title">
     <h2 class="brand__h2" id="lockups-title">Lockups</h2>

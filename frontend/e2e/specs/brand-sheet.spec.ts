@@ -188,3 +188,164 @@ test.describe('The hero’s mood', () => {
     await expect(brand.mood('Hello')).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+test.describe('The tagline', () => {
+  const MINE = 'Counting and sounds, one step at a time.';
+
+  test('Given the brand sheet, when Edit tagline is touched, then the field labelled Tagline opens in its place with focus, holding the tagline, with its rule, Save tagline and Cancel', async ({
+    page,
+  }) => {
+    const brand = new BrandSheetPage(page);
+    await brand.openFromArea();
+    await expect(brand.edit).toHaveText('Edit tagline');
+
+    await brand.grownUp.touch(brand.edit);
+
+    const field = page.getByRole('textbox', { name: 'Tagline' });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue(USUAL);
+    await expect(brand.taglineInput).toHaveAccessibleDescription(
+      'Up to 60 letters, numbers and punctuation. Leave it empty for the usual line.',
+    );
+    await expect(brand.saveTagline).toHaveText('Save tagline');
+    await expect(brand.cancel).toHaveText('Cancel');
+    await expect(brand.edit).toHaveCount(0);
+    await expect(page.locator('[role="dialog"], dialog')).toHaveCount(0);
+  });
+
+  test('Given the field, when a tagline is saved, then it is kept on the device only, shown as text under the wordmark, "Tagline saved." is said, and it is there when the sheet opens again', async ({
+    page,
+  }) => {
+    const brand = new BrandSheetPage(page);
+    await brand.openFromArea();
+    await brand.grownUp.touch(brand.edit);
+
+    await brand.typeTagline(`  ${MINE.replace(', ', ',   ')} `);
+    await brand.grownUp.touch(brand.saveTagline);
+
+    await expect(brand.tagline).toHaveText(MINE);
+    await expect(brand.status).toHaveText('Tagline saved.');
+    await expect(brand.taglineInput).toHaveCount(0);
+    await expect(brand.edit).toBeFocused();
+    expect(await brand.keptTagline()).toBe(JSON.stringify(MINE));
+
+    await page.reload();
+    await brand.passGate();
+    await expect(brand.tagline).toHaveText(MINE);
+  });
+
+  test('Given the field, when Enter is pressed, then the tagline is saved as with Save tagline', async ({
+    page,
+  }) => {
+    const brand = new BrandSheetPage(page);
+    await brand.openFromArea();
+    await brand.grownUp.touch(brand.edit);
+
+    await brand.typeTagline(MINE);
+    await brand.taglineInput.press('Enter');
+
+    await expect(brand.tagline).toHaveText(MINE);
+    expect(await brand.keptTagline()).toBe(JSON.stringify(MINE));
+  });
+
+  test('Given the field, when a tagline with a picture is saved, then nothing changes on the device, the tagline shown stays, and the field is marked invalid with the rule in words; typing again takes the mark away', async ({
+    page,
+  }) => {
+    const brand = new BrandSheetPage(page);
+    await brand.openFromArea();
+    await brand.grownUp.touch(brand.edit);
+
+    await brand.typeTagline('Count with me! 🎉');
+    await brand.grownUp.touch(brand.saveTagline);
+
+    await expect(brand.taglineInput).toHaveAttribute('aria-invalid', 'true');
+    await expect(brand.taglineRule).toHaveText(
+      'Use letters, numbers and punctuation only, up to 60.',
+    );
+    await expect(brand.taglineRule.locator('.icon')).toHaveCount(1);
+    await expect(brand.tagline).toHaveText(USUAL);
+    await expect(brand.status).toHaveText('');
+    expect(await brand.keptTagline()).toBeNull();
+
+    await brand.taglineInput.press('End');
+    await brand.taglineInput.press('Backspace');
+    await expect(brand.taglineInput).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('Given a kept tagline, when an empty field is saved, then the usual tagline is back and nothing is kept', async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (line) => localStorage.setItem('pibbo:tagline', JSON.stringify(line)),
+      MINE,
+    );
+    const brand = new BrandSheetPage(page);
+    await brand.openFromArea();
+    await expect(brand.tagline).toHaveText(MINE);
+    await brand.grownUp.touch(brand.edit);
+    await expect(brand.taglineInput).toHaveValue(MINE);
+
+    await brand.taglineInput.fill('');
+    await brand.grownUp.touch(brand.saveTagline);
+
+    await expect(brand.tagline).toHaveText(USUAL);
+    await expect(brand.status).toHaveText('Tagline saved.');
+    expect(await page.evaluate(() => localStorage.getItem('pibbo:tagline'))).toBeNull();
+  });
+
+  test('Given the field, when Cancel is touched or Escape pressed, then it closes unchanged and focus is back on Edit tagline', async ({
+    page,
+  }) => {
+    const brand = new BrandSheetPage(page);
+    await brand.openFromArea();
+
+    await brand.grownUp.touch(brand.edit);
+    await brand.typeTagline(MINE);
+    await brand.grownUp.touch(brand.cancel);
+    await expect(brand.taglineInput).toHaveCount(0);
+    await expect(brand.edit).toBeFocused();
+    await expect(brand.tagline).toHaveText(USUAL);
+
+    await brand.grownUp.touch(brand.edit);
+    await brand.typeTagline(MINE);
+    await brand.taglineInput.press('Escape');
+    await expect(brand.taglineInput).toHaveCount(0);
+    await expect(brand.edit).toBeFocused();
+    await expect(brand.tagline).toHaveText(USUAL);
+    expect(await brand.keptTagline()).toBeNull();
+  });
+
+  test('Given a damaged stored tagline, when the sheet is shown, then the usual tagline shows, as text', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('pibbo:tagline', JSON.stringify('<img src=x onerror=alert(1)>')),
+    );
+    const brand = new BrandSheetPage(page);
+    await brand.openFromArea();
+
+    await expect(brand.tagline).toHaveText(USUAL);
+    await expect(page.locator('.brand img')).toHaveCount(0);
+  });
+
+  test('Given a kept tagline, when Clear progress is confirmed, then the confirmation names the tagline and it is erased', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('pibbo:tagline', '"Counting and sounds."');
+    });
+    const brand = new BrandSheetPage(page);
+    await brand.grownUp.openArea();
+
+    await brand.grownUp.touch(brand.grownUp.clear);
+    await expect(page.locator('.confirm__text')).toContainText('the brand sheet’s tagline');
+    await brand.grownUp.touch(brand.grownUp.confirmClear);
+    await expect(brand.grownUp.status).toHaveText('Progress cleared.');
+    expect(await brand.keptTagline()).toBeNull();
+
+    await brand.grownUp.touch(brand.open);
+    await expect(brand.tagline).toHaveText(USUAL);
+  });
+});
