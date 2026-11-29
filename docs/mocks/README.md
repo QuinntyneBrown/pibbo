@@ -175,14 +175,20 @@ prototype component (`ActivityShell` is `.shell`, `Chunky` is `.chunky`, `PairMa
 - **Try it from the results.** Try it opens Sound it out at "boat", and Leave returns to Home, as in the prototype. Next after the right picture starts the next round, as everywhere in Sound it out (ADR 0008); the prototype returned to Home.
 - **Silent e drawn for `L2-016` (journey 16).** The prototype's `magic-e` showed "cape" with the e greyed and disabled; `L2-016` asks the child to add and take away the e. `magic-e` now draws "cap" with its picture and the e tile waiting to be added (`tile--silent tile--next`, `aria-pressed=false`); the new `magic-e-on` draws "cape": the e dashed and pressed (`tile--added`), the a tile marked with a bar (`tile--changed`, `tile__mark`) and the picture a cape. Touching the e in either state opens the other. While the child picks the picture the rule and the tiles stay, the quiet e added and no longer a toggle, and the word's own picture is not shown beside them, so the pictures are a real choice between cap and cape (ADR 0021).
 - **Counting stamps on small toys.** At tile widths of 112 px or less, Count the toys and Count and write place the number inside the lower corner. The prototype centres the stamp, which can cover the whole illustration on a phone. Larger rug toys keep the centred stamp.
-- **Count the toys reconciled with `L2-001`, `L2-002`, `L2-025` and `L2-026` (journey 3).** The
-  prototype's Try again cleared the stamps and the chosen numeral; now nothing is cleared and
-  there is no Try again button: while Pibbo counts the toys again aloud, lighting each in turn
-  (`rug__toy--highlight`), the bar says "Let’s count them together." beside a disabled Check, and
-  then the numerals come back with none chosen, so no wrong numeral stays marked (`L2-002` #2).
-  A new `modelled` state shows the right numeral (`numeral--answer`) after the third wrong answer
-  (`L2-026` #2). The prototype's toy spots overlapped on a phone; toys now sit one per cell of a
-  4 x 3 grid (`rug__toy--0` to `--11`), each at least 60 px. Leave and replay grew to 60 px, and
+- **Count the toys reconciled with `L2-001`, `L2-002`, `L2-025` and `L2-026` (journey 3), then
+  with the prototype (issue #282, ADR 0038).** As in the prototype, a wrong answer has Pibbo say
+  "Hmm, let’s count them again." in the bar beside a disabled Check, and the count starts afresh:
+  the stamps clear, the tally is back to 0 and the toys wait to be touched again, while nothing
+  else is taken away (the round's step and every star stay); once every toy is counted again the
+  numerals come back with none chosen (`retry`). There is no Try again button and Pibbo no
+  longer counts aloud for the child (journey 3's "Let’s count them together." and
+  `rug__toy--highlight` are gone from this screen). A new `modelled` state shows the right
+  numeral (`numeral--answer`) after the third wrong answer (`L2-026` #2). The toys lie scattered
+  at fixed spots, as in the prototype, but at ten spots that keep each toy at least 60 px and
+  clear of its neighbours at every width (`rug__toy--0` to `--9`): the prototype's spots
+  overlapped on a phone. A round of n toys takes the first n spots of a fixed order, so any
+  count looks scattered, and lists them in reading order. From 40rem the rug is at least
+  18.75rem wide, so a fifth of it is a 60 px toy. Leave and replay grew to 60 px, and
   the speech bubble carries a picture of what is asked (`bubble__picture`). An uncounted toy is
   named by its picture ("Count this teddy"), and the rug is a group, "The rug, 7 toys", as in
   the product (the prototype gave it no name). A new `counted` state draws

@@ -12,7 +12,6 @@
   const total = Number.isInteger(requested) && requested >= 3 && requested <= 10
     ? requested : rug.children.length;
   const additions = ['teddy', 'ball', 'teddy'];
-  const highlighted = rug.querySelector('.rug__toy--highlight') !== null;
   const authoredCount = rug.querySelectorAll('button:disabled').length;
   while (rug.children.length < total) {
     const index = rug.children.length;
@@ -22,7 +21,12 @@
     rug.append(toy);
   }
   while (rug.children.length > total) rug.lastElementChild.remove();
+  // A round of n toys takes the first n of the ten fixed spots in this order, laid out in
+  // reading order, as Pibbo's domain does (RUG_SPOTS, SPOT_FILL): scattered for any n.
+  const fill = [5, 0, 6, 3, 8, 1, 2, 7, 4, 9];
+  const spots = fill.slice(0, total).sort((a, b) => a - b);
   const toys = Array.from(rug.children);
+  toys.forEach((toy, i) => { toy.className = toy.className.replace(/rug__toy--\d+/, 'rug__toy--' + spots[i]); });
   const entered = params.get('counted');
   let counted = total;
   if (tally) {
@@ -49,14 +53,15 @@
     } else badge?.remove();
   });
   if (tally) tally.textContent = counted;
-  if (highlighted && !rug.querySelector('.rug__toy--highlight')) toys[total - 1].classList.add('rug__toy--highlight');
-  const note = document.querySelector('.mock-note');
-  if (highlighted && note) note.textContent = note.textContent.replace('4 of 7', Math.min(4, total) + ' of ' + total);
   document.querySelectorAll('.choices .numeral').forEach((button, i) => { button.textContent = total - 1 + i; });
   const message = document.querySelector('.answer-bar__message');
   if (message) message.lastChild.textContent = message.lastChild.textContent.replace('7 toys', total + ' toys');
+  // A retry keeps how many wrong answers the round has had, so the third is modelled.
+  const attemptsSoFar = params.get('attempts');
   function roundState(values) {
-    return new URLSearchParams({ total, ...values }).toString();
+    const state = { total, ...values };
+    if (attemptsSoFar && !('attempts' in values)) state.attempts = attemptsSoFar;
+    return new URLSearchParams(state).toString();
   }
   if (params.has('total')) {
     document.querySelectorAll('.mock-bar__states a, .answer-bar a').forEach(link => {
@@ -84,8 +89,7 @@
     saved.every(i => Number.isInteger(i) && i >= 0 && i < toys.length);
 
   const check = document.querySelector('a[data-check-action]');
-  const retry = document.querySelector('.rug__toy--highlight');
-  if (!tally && (hasOrder || check || retry)) {
+  if (!tally && (hasOrder || check)) {
     const countedOrder = hasOrder ? saved : order;
     countedOrder.forEach((index, position) => {
       const toy = toys[index];
@@ -94,16 +98,6 @@
     });
     const previousAttempts = Number(params.get('attempts'));
     const attempts = [1, 2].includes(previousAttempts) ? previousAttempts : 0;
-    if (retry && document.querySelector('.answer-bar--retry button')) {
-      bindCountingHint(countedOrder.length, position => {
-        const next = countedOrder[position];
-        toys.forEach((toy, i) => toy.classList.toggle('rug__toy--highlight', i === next));
-      }, () => {
-        const choose = document.querySelector('.mock-bar a[href="choose.html"]');
-        choose.hash = roundState({ order: countedOrder.join(','), attempts: attempts || 1 });
-        choose.click();
-      }, hasOrder);
-    }
     if (check && hasOrder) {
       const button = document.createElement('button');
       button.className = check.className;
