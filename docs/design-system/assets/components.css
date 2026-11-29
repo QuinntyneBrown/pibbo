@@ -383,8 +383,17 @@ img { display: block; max-width: 100%; }
 .player__name--named { min-width: 0; max-width: 100%; flex-wrap: wrap; }
 .player__name--named .turn, .player__name--named .player__adds { flex: none; }
 .player__who { min-width: 0; max-width: 100%; overflow: hidden; font-family: var(--font-read); font-weight: var(--font-weight-bold); text-overflow: ellipsis; }
-.player__buttons { display: flex; gap: var(--space-2); }
-.round-btn { display: flex; width: var(--size-7); height: var(--size-7); align-items: center; justify-content: center; border: 0; border-radius: var(--radius-full); background: var(--color-surface); }
+/* Both players' + and − at once (ADR 0042): one pair on each side of the sum, under its player,
+   tinted as its player; a touch changes only that player's set. On a phone held upright the sum
+   takes its own line and the pairs share the line under it. */
+.turn-controls { display: flex; flex: none; gap: var(--gap-targets); }
+.turn-controls--star .round-btn { background: var(--color-count-soft); }
+.turn-controls--moon .round-btn { background: var(--color-reward-soft); }
+@media (max-width: 39.99rem) and (min-height: 30.01rem) {
+  .sum-row:has(.turn-controls) { flex-direction: row; flex-wrap: wrap; justify-content: space-between; width: 100%; row-gap: var(--space-2); column-gap: var(--gap-targets); }
+  .sum-row:has(.turn-controls) .sum { order: -1; flex-basis: 100%; text-align: center; }
+}
+.round-btn { display: flex; width: var(--size-10); height: var(--size-10); align-items: center; justify-content: center; border: 0; border-radius: var(--radius-full); background: var(--color-surface); }
 .round-btn:disabled { opacity: 0.4; }
 .player__ducks { display: grid; min-height: var(--size-12); margin-top: var(--space-3); grid-template-columns: repeat(5, 1fr); align-items: center; gap: var(--space-1); }
 .player__ducks .picture { background: transparent; }
