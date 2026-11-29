@@ -28,13 +28,17 @@ types, while `AGENTS.md` asks that whatever Pibbo shows is also said.
    "Child's name" section between Volume and Progress: a text field, Save name and, once a name
    is kept, Clear name. It is a step of the grown-up screen, behind the gate, like Clear
    progress (ADR 0029), not a dialog. The name is kept in `localStorage` under `pibbo:name`
-   through the existing `PROGRESS_STORE` contract; nothing new is bound and nothing is sent
-   anywhere. Clear name, saving an empty field and Clear progress each remove it.
+   through a contract of its own, `ChildNameStore` (`read`, `save`, `clear`) with the token
+   `CHILD_NAME_STORE` in `@pibbo/api`. `BrowserChildNameStore` implements it, and each screen
+   that shows the name (Home, Add together, the check game, the grown-up area) binds it in its
+   own `providers`, so none of it is in the initial bundle (`app.config.ts` binds every token
+   but those a lazy route binds). Nothing is sent anywhere. Clear name, saving an empty field
+   and Clear progress (which removes every `pibbo:` key but the volume) each remove it.
 2. **Checked before it is kept and before it is used.** `childName(value)` in
    `@pibbo/domain/storage` is a pure function: it trims, collapses spaces, and accepts only
    letters (any script, with their marks), spaces, hyphens and apostrophes, at most 20
    characters; anything else is `null`. The grown-up area saves only what it accepts and says
-   why otherwise; every screen reads the stored value through it, so a missing or damaged value
+   why otherwise; `BrowserChildNameStore.read` passes the stored value through it, so a missing or damaged value
    counts as no name. The name is always rendered as text (Angular interpolation), never markup.
 3. **Shown, never said.** The name is the one thing Pibbo shows and does not say. A line that
    carries it is said by its recording without the name: the results title shows "Look what

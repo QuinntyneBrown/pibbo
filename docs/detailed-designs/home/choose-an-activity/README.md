@@ -22,7 +22,7 @@ The feature is a vertical slice through the Angular workspace: the page in the `
 - **`ActivityCatalogue`** — data in `@pibbo/domain` listing groups, activities, their pictures, recordings and route paths.
 - **`AudioUnlock`** — part of the `AudioPlayer` implementation; the first touch on Home resumes the audio context.
 - **`GrownUpEntry`** — small corner control leading to the grown-up gate (`grown-up/grown-up-gate`). Deferred to journey 24.
-- **`ChildPill`** (`pb-child-pill`, `.pill--child`) — with a name a grown-up set (`L2-041`, ADR 0041), Home reads `pibbo:name` once through `childName` and shows, under the top bar in `.home__me`, the name's initial (`nameInitial`, upper case, hidden from a screen reader) in a leaf circle and the name as text. It is a label, not a button: it says nothing and takes no touch. A long name wraps. With no name, or a damaged one, nothing is drawn and Home is as before. The lesson card greeting "Hi Maya!" waits for the lesson card (issue #279).
+- **`ChildPill`** (`pb-child-pill`, `.pill--child`) — with a name a grown-up set (`L2-041`, ADR 0041), Home reads the name once from `CHILD_NAME_STORE` (bound by Home itself, checked with `childName`) and shows, under the top bar in `.home__me`, the name's initial (`nameInitial`, upper case, hidden from a screen reader) in a leaf circle and the name as text. It is a label, not a button: it says nothing and takes no touch. A long name wraps. With no name, or a damaged one, nothing is drawn and Home is as before. The lesson card greeting "Hi Maya!" waits for the lesson card (issue #279).
 
 ## Requirements
 
